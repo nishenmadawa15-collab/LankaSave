@@ -11,6 +11,8 @@ import {
   type CalculationResult,
 } from "@/lib/calculator";
 import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from "@/lib/draftStorage";
+import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
+import { matchPlans, type PlanMatch } from "@/lib/plans";
 import PlanMatches from "./PlanMatches";
 
 interface FormState {
@@ -211,6 +213,11 @@ export default function CalculatorWizard() {
     form.annualReturnPct,
     affordableContribution,
   ]);
+
+  const plans: PlanMatch[] = useMemo(() => {
+    if (form.liquidityNeed === "" || form.lossTolerance === "") return [];
+    return matchPlans(form.liquidityNeed, form.lossTolerance, Math.round(toNumber(form.months)) || 0);
+  }, [form.liquidityNeed, form.lossTolerance, form.months]);
 
   function goNext() {
     setTouchedSteps((prev) => new Set(prev).add(step));
@@ -503,6 +510,15 @@ export default function CalculatorWizard() {
               lossTolerance={form.lossTolerance}
               months={Math.round(toNumber(form.months)) || 0}
             />
+
+            {livePreview?.mode === "plan" && (
+              <ExportPlanSection
+                annualReturnPct={form.annualReturnPct}
+                startingBalance={toNumber(form.startingBalance)}
+                preview={livePreview}
+                plans={plans}
+              />
+            )}
           </div>
         )}
           </motion.div>
@@ -650,6 +666,136 @@ function LivePreviewPanel({
         )}
       </div>
     </aside>
+  );
+}
+
+function ExportPlanSection({
+  preview,
+  plans,
+  startingBalance,
+  annualReturnPct,
+}: {
+  preview: Extract<LivePreview, { mode: "plan" }>;
+  plans: PlanMatch[];
+  startingBalance: number;
+  annualReturnPct: string;
+}) {
+  const eligiblePlans = plans.filter((p) => p.eligible);
+  const generatedAt = new Date();
+  const generatedLabel = generatedAt.toLocaleDateString("en-LK", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  function handleDownloadCsv() {
+    const csv = buildPlanCsv({
+      generatedAt,
+      targetAmount: preview.targetAmount,
+      startingBalance,
+      months: preview.months,
+      monthlyContribution: preview.monthlyContribution,
+      annualReturnPct: Number(annualReturnPct) || 0,
+      result: preview.result,
+      eligiblePlans: plans,
+    });
+    downloadTextFile(`${planFileBaseName(generatedAt)}.csv`, csv, "text/csv;charset=utf-8");
+  }
+
+  return (
+    <div className="rounded-xl border border-border-soft bg-surface-card p-5">
+      <h4 className="font-semibold text-ink">Download or save your plan</h4>
+      <p className="mt-1 text-xs text-ink-muted">
+        A dated snapshot of this exact plan — your inputs, results and matched products. Nothing is sent anywhere;
+        both files are generated in your browser.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={handleDownloadCsv}
+          className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+        >
+          Download CSV
+        </button>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        >
+          Save as PDF
+        </button>
+      </div>
+
+      {/* Hidden on screen; shown only by the print stylesheet (globals.css) when "Save as PDF" triggers window.print(). */}
+      <div id="print-plan-summary" className="hidden print:block">
+        <h1 className="text-2xl font-bold text-ink">LankaSave — Your Savings Plan</h1>
+        <p className="mt-1 text-sm text-ink-muted">Generated {generatedLabel}</p>
+
+        <h2 className="mt-6 text-lg font-semibold text-ink">Your inputs</h2>
+        <table className="mt-2 w-full border-collapse text-sm">
+          <tbody>
+            <PrintRow label="Target amount" value={formatLKR(preview.targetAmount)} />
+            <PrintRow label="Starting balance" value={formatLKR(startingBalance)} />
+            <PrintRow label="Deadline" value={formatMonthsAsYears(preview.months)} />
+            <PrintRow label="Monthly contribution" value={formatLKR(preview.monthlyContribution)} />
+            <PrintRow label="Assumed annual return" value={`${annualReturnPct}%`} />
+          </tbody>
+        </table>
+
+        <h2 className="mt-6 text-lg font-semibold text-ink">Your results</h2>
+        <table className="mt-2 w-full border-collapse text-sm">
+          <tbody>
+            <PrintRow label="On track" value={preview.result.onTrack ? "Yes" : "No"} />
+            <PrintRow label="Projected balance" value={formatLKR(preview.result.projectedBalance)} />
+            <PrintRow label="Total contributed" value={formatLKR(preview.result.contributed)} />
+            <PrintRow label="Modeled growth" value={formatLKR(preview.result.modeledGrowth)} />
+            {!preview.result.onTrack && (
+              <PrintRow
+                label="Contribution needed instead"
+                value={`${formatLKR(preview.result.requiredContribution)}/mo`}
+              />
+            )}
+          </tbody>
+        </table>
+
+        {eligiblePlans.length > 0 && (
+          <>
+            <h2 className="mt-6 text-lg font-semibold text-ink">Suitable plan types</h2>
+            {eligiblePlans.map((plan) => (
+              <div key={plan.id} className="mt-3">
+                <p className="font-semibold text-ink">{plan.name}</p>
+                <table className="mt-1 w-full border-collapse text-sm">
+                  <tbody>
+                    {plan.candidateProducts.map((product) => (
+                      <PrintRow
+                        key={`${product.provider}-${product.category}`}
+                        label={`${product.provider} · ${product.category}`}
+                        value={product.rate}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </>
+        )}
+
+        <p className="mt-6 text-xs text-ink-muted">
+          Illustrative, deterministic calculation — not a promised return. Taxes, fees and inflation are excluded.
+          Verified product rates are dated snapshots — always confirm current rates with the provider before
+          investing. LankaSave is a research and product-design specification, not a licensed financial adviser.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PrintRow({ label, value }: { label: string; value: string }) {
+  return (
+    <tr className="border-b border-border-soft">
+      <td className="py-1.5 pr-4 text-ink-muted">{label}</td>
+      <td className="py-1.5 text-right font-semibold text-ink">{value}</td>
+    </tr>
   );
 }
 

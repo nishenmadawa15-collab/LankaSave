@@ -42,3 +42,21 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* "Save as PDF" support: print only the #print-plan-summary element (populated
+   by CalculatorWizard once a plan is computed), hiding the rest of the page. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-plan-summary,
+  #print-plan-summary * {
+    visibility: visible;
+  }
+  #print-plan-summary {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

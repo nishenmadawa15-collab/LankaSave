@@ -1,9 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorWizard from "@/components/calculator/CalculatorWizard";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { products, isNegativeRate } from "@/lib/products";
+import { guides } from "@/lib/guides";
 
 const cardHover =
   "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-lg hover:border-primary/40";
@@ -23,16 +25,6 @@ const steps = [
   { title: "Download or save", detail: "A dated PDF/CSV of the exact plan you selected." },
   { title: "Update progress", detail: "Track actual contributions against the original forecast." },
   { title: "Review your experience", detail: "Share a genuine review once you've used the planner." },
-];
-
-const guides = [
-  "Saving LKR 1 million from a salary",
-  "FD maturity versus monthly payout",
-  "AER explained",
-  "Bank money-market accounts versus unit trusts",
-  "Gold purchase and resale costs",
-  "Building an emergency fund",
-  "How tax and inflation affect your goal",
 ];
 
 export default function Home() {
@@ -292,23 +284,22 @@ export default function Home() {
                 Learning guides
               </h2>
               <p className="mt-3 text-ink-muted">
-                Original, Sri Lanka-specific explanations, reviewed for
-                accuracy with named sources — not a thin page generated for
-                every salary amount.
+                Original, Sri Lanka-specific explanations written to stay
+                accurate over time — not a thin page generated for every
+                salary amount.
               </p>
             </Reveal>
 
             <Reveal stagger={0.05} className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" as="ul">
               {guides.map((guide) => (
-                <RevealItem
-                  key={guide}
-                  as="li"
-                  className={`flex items-center justify-between gap-3 rounded-xl border border-border-soft bg-surface-card px-5 py-4 ${cardHover}`}
-                >
-                  <span className="text-sm font-medium text-ink">{guide}</span>
-                  <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-ink-muted">
-                    Coming soon
-                  </span>
+                <RevealItem key={guide.slug} as="li">
+                  <Link
+                    href={`/guides/${guide.slug}`}
+                    className={`block h-full rounded-xl border border-border-soft bg-surface-card px-5 py-4 ${cardHover}`}
+                  >
+                    <span className="text-sm font-medium text-ink">{guide.title}</span>
+                    <span className="mt-1.5 block text-xs text-ink-muted">{guide.readMinutes} min read</span>
+                  </Link>
                 </RevealItem>
               ))}
             </Reveal>
