@@ -8,9 +8,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { formatLKR, formatMonthsAsYears, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
+import { formatLKR, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatDuration, formatTemplate } from "@/lib/i18n/dictionary";
 
 interface ProjectionChartProps {
   targetAmount: number;
@@ -198,10 +198,10 @@ export default function ProjectionChart({
   }
 
   // ---- text ---------------------------------------------------------------
-  const timeLabel = (m: number) => (m === 0 ? c.today : formatTemplate(c.readoutTime, { month: m, time: formatMonthsAsYears(m) }));
+  const timeLabel = (m: number) => (m === 0 ? c.today : formatTemplate(c.readoutTime, { month: m, time: formatDuration(dict.duration, m) }));
   const summary =
     formatTemplate(c.summary, {
-      time: formatMonthsAsYears(horizon),
+      time: formatDuration(dict.duration, horizon),
       monthly: formatLKR(monthlyContribution),
       balance: formatLKR(final.balance),
       contributed: formatLKR(final.contributed),
@@ -209,7 +209,7 @@ export default function ProjectionChart({
     }) +
     " " +
     (reachedMonth !== null
-      ? formatTemplate(c.summaryReached, { target: formatLKR(targetAmount), reached: formatMonthsAsYears(reachedMonth) })
+      ? formatTemplate(c.summaryReached, { target: formatLKR(targetAmount), reached: formatDuration(dict.duration, reachedMonth) })
       : formatTemplate(c.summaryShort, {
           target: formatLKR(targetAmount),
           amount: formatLKR(Math.max(0, targetAmount - final.balance)),
@@ -419,7 +419,7 @@ export default function ProjectionChart({
                 strokeWidth={4}
                 strokeLinejoin="round"
               >
-                {formatTemplate(c.reachedIn, { time: formatMonthsAsYears(reachedMonth) })}
+                {formatTemplate(c.reachedIn, { time: formatDuration(dict.duration, reachedMonth) })}
               </text>
             </g>
           )}
@@ -470,7 +470,7 @@ export default function ProjectionChart({
             {tableRows.map((p) => (
               <tr key={p.month} className="border-t border-border-soft">
                 <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-medium">
-                  {p.month % 12 === 0 ? formatTemplate(c.yearTick, { n: p.month / 12 }) : formatMonthsAsYears(p.month)}
+                  {p.month % 12 === 0 ? formatTemplate(c.yearTick, { n: p.month / 12 }) : formatDuration(dict.duration, p.month)}
                 </th>
                 <td className="whitespace-nowrap px-3 py-1.5 text-right">{formatLKR(p.contributed)}</td>
                 <td className="whitespace-nowrap px-3 py-1.5 text-right">{formatLKR(p.balance - p.contributed)}</td>

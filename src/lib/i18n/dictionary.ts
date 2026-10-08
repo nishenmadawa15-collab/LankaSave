@@ -7,6 +7,14 @@ import type { Locale } from "./locale";
 
 export interface Dictionary {
   skipToContent: string;
+  /** Durations such as "3 years", "1 year 4 months" — see formatDuration. */
+  duration: {
+    year: string; // "{n} year"
+    years: string; // "{n} years"
+    month: string; // "{n} month"
+    months: string; // "{n} months"
+    yearsMonths: string; // "{y}y {m}m"
+  };
   nav: {
     howItWorks: string;
     products: string;
@@ -256,6 +264,13 @@ export interface Dictionary {
 
 const en: Dictionary = {
   skipToContent: "Skip to content",
+  duration: {
+    year: "{n} year",
+    years: "{n} years",
+    month: "{n} month",
+    months: "{n} months",
+    yearsMonths: "{y}y {m}m",
+  },
   nav: {
     howItWorks: "How it works",
     products: "Verified products",
@@ -527,6 +542,13 @@ const en: Dictionary = {
 
 const si: Dictionary = {
   skipToContent: "අන්තර්ගතයට යන්න",
+  duration: {
+    year: "අවුරුදු {n}",
+    years: "අවුරුදු {n}",
+    month: "මාස {n}",
+    months: "මාස {n}",
+    yearsMonths: "අවු. {y} මාස {m}",
+  },
   nav: {
     howItWorks: "මෙය ක්‍රියා කරන ආකාරය",
     products: "තහවුරු කළ නිෂ්පාදන",
@@ -796,6 +818,13 @@ const si: Dictionary = {
 
 const ta: Dictionary = {
   skipToContent: "உள்ளடக்கத்திற்குச் செல்",
+  duration: {
+    year: "{n} ஆண்டு",
+    years: "{n} ஆண்டுகள்",
+    month: "{n} மாதம்",
+    months: "{n} மாதங்கள்",
+    yearsMonths: "{y} ஆண்டு {m} மாதம்",
+  },
   nav: {
     howItWorks: "இது எவ்வாறு செயல்படுகிறது",
     products: "சரிபார்க்கப்பட்ட தயாரிப்புகள்",
@@ -1064,6 +1093,16 @@ const ta: Dictionary = {
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, si, ta };
+
+/** Localized duration for a whole number of months: "3 years", "අවුරුදු 2", "1 ஆண்டு 4 மாதம்". */
+export function formatDuration(d: Dictionary["duration"], totalMonths: number): string {
+  const months = Math.max(0, Math.round(totalMonths));
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  if (y === 0) return formatTemplate(m === 1 ? d.month : d.months, { n: m });
+  if (m === 0) return formatTemplate(y === 1 ? d.year : d.years, { n: y });
+  return formatTemplate(d.yearsMonths, { y, m });
+}
 
 export function formatTemplate(template: string, values: Record<string, string | number>): string {
   return Object.entries(values).reduce(

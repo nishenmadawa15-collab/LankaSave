@@ -16,7 +16,6 @@ import { caretAfterSignificant, fixMoney, groupMoney, sanitizeMoney, significant
 import {
   calculate,
   formatLKR,
-  formatMonthsAsYears,
   requiredMonthlyContribution,
   roundToCents,
   type CalculationResult,
@@ -25,7 +24,7 @@ import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from
 import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
 import { matchPlans, type PlanMatch } from "@/lib/plans";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
+import { formatDuration, formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
 import PlanMatches from "./PlanMatches";
 import ProjectionChart from "./ProjectionChart";
@@ -445,7 +444,7 @@ export default function CalculatorWizard() {
               className="sm:col-span-2"
               label={dict.wizard.step2.deadlineLabel}
               help={formatTemplate(dict.wizard.step2.deadlineHelp, {
-                years: formatMonthsAsYears(Math.max(0, Math.round(toNumber(form.months) || 0))),
+                years: formatDuration(dict.duration, Math.max(0, Math.round(toNumber(form.months) || 0))),
               })}
               error={touchedSteps.has(2) ? currentErrors.months : undefined}
             >
@@ -646,7 +645,7 @@ function LivePreviewPanel({
         ) : preview.mode === "required-only" ? (
           <div className="mt-4">
             <p className="text-xs text-ink-muted">
-              {formatTemplate(lp.requiredOnlyLead, { years: formatMonthsAsYears(preview.months) })}
+              {formatTemplate(lp.requiredOnlyLead, { years: formatDuration(dict.duration, preview.months) })}
             </p>
             <p className="tabular-nums mt-1 text-2xl font-bold text-ink">
               <AnimatedLKR value={preview.requiredContribution} />
@@ -672,7 +671,7 @@ function LivePreviewPanel({
             >
               {preview.result.onTrack
                 ? preview.result.monthsToTarget !== null
-                  ? formatTemplate(lp.onTrackReached, { time: formatMonthsAsYears(preview.result.monthsToTarget) })
+                  ? formatTemplate(lp.onTrackReached, { time: formatDuration(dict.duration, preview.result.monthsToTarget) })
                   : lp.onTrackDeadline
                 : formatTemplate(lp.shortBy, { amount: formatLKR(preview.targetAmount - preview.result.projectedBalance) })}
             </p>
@@ -784,7 +783,7 @@ function ExportPlanSection({
           <tbody>
             <PrintRow label={dict.wizard.step0.targetLabel} value={formatLKR(preview.targetAmount)} />
             <PrintRow label={dict.wizard.step0.startingLabel} value={formatLKR(startingBalance)} />
-            <PrintRow label={dict.wizard.step2.deadlineLabel} value={formatMonthsAsYears(preview.months)} />
+            <PrintRow label={dict.wizard.step2.deadlineLabel} value={formatDuration(dict.duration, preview.months)} />
             <PrintRow label={dict.wizard.step2.contributionLabel} value={formatLKR(preview.monthlyContribution)} />
             <PrintRow label={dict.wizard.step2.returnLabel} value={`${annualReturnPct}%`} />
           </tbody>

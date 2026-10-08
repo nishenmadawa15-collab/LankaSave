@@ -5,8 +5,13 @@ describe("sanitizeMoney", () => {
   it.each([
     ["1,234abc", "1234"],
     ["LKR 5,000", "5000"],
-    // A "." anywhere is taken as the decimal point, even inside a currency prefix.
-    ["Rs. 5,000", "0.50"],
+    // Pasted currency markers are dropped, so the dot in "Rs." isn't a decimal point.
+    ["Rs. 5,000", "5000"],
+    ["Rs.5,000.50", "5000.50"],
+    ["rs 12,500", "12500"],
+    ["5,000 LKR", "5000"],
+    ["රු. 7,500", "7500"],
+    ["ரூ. 7,500", "7500"],
     ["1.2.3", "1.23"],
     ["12.3456", "12.34"],
     ["007", "7"],

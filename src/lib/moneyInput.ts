@@ -3,8 +3,13 @@
 // existing parsing (toNumber) and saved drafts keep working; these only shape
 // what the user sees and types.
 
+// Currency markers people paste with an amount: "Rs. 5,000", "LKR 5,000", "රු. 5,000",
+// "ரூ. 5,000", "5,000 LKR". Removed first so the dot in "Rs." isn't read as a decimal point.
+const CURRENCY_MARKER = /(?:^|\s)(?:lkr|rs\.?|රු\.?|ரூ\.?)(?=\s|\d|$)/giu;
+
 /** Keep digits and a single ".", at most 2 decimals, no redundant leading zeros. */
 export function sanitizeMoney(input: string): string {
+  input = input.replace(CURRENCY_MARKER, " ");
   let out = "";
   let seenDot = false;
   let decimals = 0;
