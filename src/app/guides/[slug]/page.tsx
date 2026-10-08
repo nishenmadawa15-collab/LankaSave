@@ -39,24 +39,33 @@ export default async function GuidePage({
     <>
       <SiteHeader />
       <main id="main-content" className="flex-1">
+        <header className="bg-hero text-white">
+          <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
+            <Link
+              href="/#learning"
+              className="inline-flex min-h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
+            >
+              ← Learning guides
+            </Link>
+            <Reveal className="mt-6">
+              <h1 className="text-3xl font-extrabold leading-tight sm:text-[2.6rem]">{guide.title}</h1>
+              <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{guide.summary}</p>
+              <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+                {guide.readMinutes} min read
+              </p>
+            </Reveal>
+          </div>
+        </header>
+
         <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-          <Link href="/#learning" className="text-sm font-medium text-primary hover:underline">
-            ← Learning guides
-          </Link>
-
-          <Reveal className="mt-4">
-            <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">{guide.title}</h1>
-            <p className="mt-3 text-base text-ink-muted sm:text-lg">{guide.summary}</p>
-            <p className="mt-3 text-xs text-ink-muted">{guide.readMinutes} min read</p>
-          </Reveal>
-
-          <Reveal stagger={0.08} className="mt-10 space-y-8">
+          <Reveal stagger={0.08} className="space-y-10">
             {guide.sections.map((section) => (
               <section key={section.heading}>
-                <h2 className="text-xl font-bold text-ink">{section.heading}</h2>
+                <h2 className="border-l-4 border-gold pl-4 text-xl font-bold text-ink sm:text-2xl">{section.heading}</h2>
                 <div className="mt-3 space-y-3">
                   {section.body.map((paragraph, i) => (
-                    <p key={i} className="text-ink-muted">
+                    <p key={i} className="text-[1.05rem] leading-relaxed text-ink-muted">
                       {paragraph}
                     </p>
                   ))}
@@ -65,7 +74,7 @@ export default async function GuidePage({
             ))}
           </Reveal>
 
-          <div className="mt-10 rounded-xl border border-border-soft bg-accent-soft/60 p-5 text-sm text-ink-muted">
+          <div className="mt-12 rounded-2xl border border-border-soft bg-accent-soft/60 p-5 text-sm leading-relaxed text-ink-muted">
             Original, Sri Lanka-specific explanation — not personalized financial advice, and not a substitute for
             checking current rates, tax rules and product terms with your provider.
           </div>
@@ -78,7 +87,7 @@ export default async function GuidePage({
                   <li key={g.slug}>
                     <Link
                       href={`/guides/${g.slug}`}
-                      className="block h-full rounded-xl border border-border-soft bg-surface-card p-4 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+                      className="block h-full rounded-2xl border border-border-soft bg-surface-card p-4 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
                     >
                       {g.title}
                     </Link>

@@ -29,6 +29,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // <html lang> drives the per-script fonts and line height in globals.css, and
+  // tells screen readers which language to read the page in.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   function setLocale(next: Locale) {
     setLocaleState(next);
     try {

@@ -22,8 +22,16 @@ export interface Dictionary {
     mobileLanguageLine: string;
     mobileAccountsLine: string;
     languageSwitcherLabel: string;
+    themeToggleLabel: string;
+    themeLight: string;
+    themeDark: string;
+    backToTop: string;
+    sectionTabsLabel: string;
   };
   hero: {
+    eyebrow: string;
+    trustNoSignup: string;
+    trustNoBankDetails: string;
     heading: string;
     paragraph: string;
     ctaPrimary: string;
@@ -52,6 +60,14 @@ export interface Dictionary {
   products: {
     heading: string;
     paragraph: string;
+    filterAll: string;
+    filterFixedDeposit: string;
+    filterMoneyMarket: string;
+    filterGrowth: string;
+    colProvider: string;
+    colRate: string;
+    colBasis: string;
+    colDate: string;
   };
   howItWorks: {
     heading: string;
@@ -233,8 +249,16 @@ const en: Dictionary = {
     mobileLanguageLine: "සිංහල · English · தமிழ்",
     mobileAccountsLine: "Accounts, sign-in and saved plans are coming soon.",
     languageSwitcherLabel: "Language",
+    themeToggleLabel: "Switch colour theme",
+    themeLight: "Light",
+    themeDark: "Dark",
+    backToTop: "Back to top",
+    sectionTabsLabel: "On this page",
   },
   hero: {
+    eyebrow: "Sri Lanka's savings goal planner",
+    trustNoSignup: "No sign-up",
+    trustNoBankDetails: "No bank details",
     heading: "Know how much to save, and when you'll reach your goal.",
     paragraph:
       "Enter your income and expenses, set a target, and see an affordable monthly contribution — plus verified, dated Sri Lankan savings and deposit options to compare. No bank credentials, no NIC, no obligation.",
@@ -266,6 +290,14 @@ const en: Dictionary = {
       "The same budget-to-goal approach works for shop owners and the self-employed planning stock, equipment or a cash buffer — alongside freelance and irregular income, not just a fixed salary.",
   },
   products: {
+    filterAll: "All",
+    filterFixedDeposit: "Fixed deposits",
+    filterMoneyMarket: "Money market",
+    filterGrowth: "Growth funds",
+    colProvider: "Provider",
+    colRate: "Rate",
+    colBasis: "Basis",
+    colDate: "Date",
     heading: "Verified product snapshot",
     paragraph:
       "A limited source snapshot, checked 4 October 2026 — not an exhaustive ranking of Sri Lanka's savings and investment market. An effective date is distinct from the date a page was checked. Always confirm current rates and conditions with the provider before investing.",
@@ -466,8 +498,16 @@ const si: Dictionary = {
     mobileLanguageLine: "සිංහල · English · தமிழ்",
     mobileAccountsLine: "ගිණුම්, පිවිසීම සහ සුරකින ලද සැලසුම් ළඟදීම.",
     languageSwitcherLabel: "භාෂාව",
+    themeToggleLabel: "වර්ණ තේමාව මාරු කරන්න",
+    themeLight: "ආලෝක",
+    themeDark: "අඳුරු",
+    backToTop: "ඉහළට",
+    sectionTabsLabel: "මෙම පිටුවේ",
   },
   hero: {
+    eyebrow: "ශ්‍රී ලංකාවේ ඉතිරිකිරීම් ඉලක්ක සැලසුම්කරු",
+    trustNoSignup: "ලියාපදිංචියක් අවශ්‍ය නැත",
+    trustNoBankDetails: "බැංකු විස්තර අවශ්‍ය නැත",
     heading: "කොපමණ ඉතිරි කළ යුතුද, ඔබේ ඉලක්කයට කවදා ළඟා වේද යන්න දැන ගන්න.",
     paragraph:
       "ඔබේ ආදායම සහ වියදම් ඇතුළත් කර, ඉලක්කයක් සකස් කර, දරාගත හැකි මාසික දායකත්වයක් බලන්න — සංසන්දනය කළ හැකි තහවුරු කළ, දින සටහන් කළ ශ්‍රී ලාංකික ඉතුරුම් හා තැන්පතු විකල්ප සමඟ. බැංකු අක්තපත්‍ර අවශ්‍ය නැත, හැඳුනුම්පත් අංකය අවශ්‍ය නැත, කිසිදු බැඳීමක් නැත.",
@@ -498,6 +538,14 @@ const si: Dictionary = {
       "එකම අයවැයෙන්-ඉලක්කයට ප්‍රවේශය වෙළඳසැල් හිමියන්ට සහ තොග, උපකරණ හෝ මුදල් සංචිතයක් සැලසුම් කරන ස්වයං රැකියා ලාභීන්ට ද ක්‍රියාත්මක වේ — ස්ථාවර වැටුපකට පමණක් නොව, ස්වාධීන හා අක්‍රමවත් ආදායමටද අදාළව.",
   },
   products: {
+    filterAll: "සියල්ල",
+    filterFixedDeposit: "ස්ථාවර තැන්පතු",
+    filterMoneyMarket: "මුදල් වෙළඳපොළ",
+    filterGrowth: "වර්ධන අරමුදල්",
+    colProvider: "ආයතනය",
+    colRate: "අනුපාතය",
+    colBasis: "පදනම",
+    colDate: "දිනය",
     heading: "තහවුරු කළ නිෂ්පාදන දළ විශ්ලේෂණය",
     paragraph:
       "සීමිත මූලාශ්‍ර දළ විශ්ලේෂණයක්, 2026 ඔක්තෝබර් 4 දින පරීක්ෂා කරන ලදී — ශ්‍රී ලංකාවේ ඉතුරුම් හා ආයෝජන වෙළඳපොළේ සම්පූර්ණ ශ්‍රේණිගත කිරීමක් නොවේ. ක්‍රියාත්මක දිනය පිටුව පරීක්ෂා කළ දිනයට වඩා වෙනස් වේ. ආයෝජනය කිරීමට පෙර සැමවිටම වත්මන් අනුපාත සහ කොන්දේසි සපයන්නා සමඟ තහවුරු කර ගන්න.",
@@ -697,8 +745,16 @@ const ta: Dictionary = {
     mobileLanguageLine: "සිංහල · English · தமிழ்",
     mobileAccountsLine: "கணக்குகள், உள்நுழைவு மற்றும் சேமிக்கப்பட்ட திட்டங்கள் விரைவில் வருகின்றன.",
     languageSwitcherLabel: "மொழி",
+    themeToggleLabel: "வண்ண தீமை மாற்று",
+    themeLight: "ஒளி",
+    themeDark: "இருள்",
+    backToTop: "மேலே செல்",
+    sectionTabsLabel: "இந்தப் பக்கத்தில்",
   },
   hero: {
+    eyebrow: "இலங்கையின் சேமிப்பு இலக்கு திட்டமிடுபவர்",
+    trustNoSignup: "பதிவு தேவையில்லை",
+    trustNoBankDetails: "வங்கி விவரங்கள் தேவையில்லை",
     heading: "எவ்வளவு சேமிக்க வேண்டும், எப்போது உங்கள் இலக்கை அடைவீர்கள் என்பதை அறியுங்கள்.",
     paragraph:
       "உங்கள் வருமானம் மற்றும் செலவுகளை உள்ளிட்டு, ஒரு இலக்கை அமைத்து, ஏற்கக்கூடிய மாதாந்திர பங்களிப்பைப் பாருங்கள் — ஒப்பிடக்கூடிய சரிபார்க்கப்பட்ட, தேதியிடப்பட்ட இலங்கை சேமிப்பு மற்றும் வைப்பு விருப்பங்களுடன். வங்கி நற்சான்றிதழ்கள் தேவையில்லை, அடையாள அட்டை எண் தேவையில்லை, கடப்பாடு இல்லை.",
@@ -729,6 +785,14 @@ const ta: Dictionary = {
       "கடை உரிமையாளர்கள் மற்றும் சரக்கு, உபகரணங்கள் அல்லது பண இருப்பைத் திட்டமிடும் சுயதொழில் செய்பவர்களுக்கும் — நிலையான சம்பளத்திற்கு மட்டுமல்லாமல் ஃப்ரீலான்ஸ் மற்றும் முறையற்ற வருமானத்திற்கும் — இதே பட்ஜெட்-முதல்-இலக்கு அணுகுமுறை செயல்படும்.",
   },
   products: {
+    filterAll: "அனைத்தும்",
+    filterFixedDeposit: "நிலையான வைப்புகள்",
+    filterMoneyMarket: "பணச் சந்தை",
+    filterGrowth: "வளர்ச்சி நிதிகள்",
+    colProvider: "வழங்குநர்",
+    colRate: "விகிதம்",
+    colBasis: "அடிப்படை",
+    colDate: "தேதி",
     heading: "சரிபார்க்கப்பட்ட தயாரிப்பு தோற்றம்",
     paragraph:
       "ஒரு வரையறுக்கப்பட்ட மூல தோற்றம், 2026 அக்டோபர் 4 அன்று சரிபார்க்கப்பட்டது — இலங்கையின் சேமிப்பு மற்றும் முதலீட்டுச் சந்தையின் முழுமையான தரவரிசை அல்ல. நடைமுறைப்படுத்தப்பட்ட தேதி பக்கம் சரிபார்க்கப்பட்ட தேதியிலிருந்து வேறுபட்டது. முதலீடு செய்வதற்கு முன் எப்போதும் வழங்குநரிடம் தற்போதைய விகிதங்கள் மற்றும் நிபந்தனைகளை உறுதிப்படுத்திக் கொள்ளவும்.",

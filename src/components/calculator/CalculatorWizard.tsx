@@ -270,7 +270,7 @@ export default function CalculatorWizard() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-    <div className="rounded-2xl border border-border-soft bg-surface-card p-6 sm:p-8">
+    <div className="rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5 sm:p-8">
       <h3 id={headingId} className="sr-only">
         Goal calculator
       </h3>
@@ -312,7 +312,7 @@ export default function CalculatorWizard() {
         ))}
       </ol>
 
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border-soft bg-surface p-3">
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border-soft bg-surface-sunken p-3">
         <label className="flex items-start gap-2 text-xs">
           <input
             type="checkbox"
@@ -350,7 +350,7 @@ export default function CalculatorWizard() {
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="mt-5 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger"
         >
           <p className="font-semibold">{dict.wizard.fixErrors}</p>
           <ul className="mt-1 list-inside list-disc">
@@ -424,7 +424,7 @@ export default function CalculatorWizard() {
               {affordableContribution === null ? (
                 <p className="text-ink-muted">{dict.wizard.step1.affordablePlaceholder}</p>
               ) : affordableContribution < 0 ? (
-                <p className="font-medium text-red-700">
+                <p className="font-medium text-danger">
                   {formatTemplate(dict.wizard.step1.affordableNegative, {
                     amount: formatLKR(Math.abs(affordableContribution)),
                   })}
@@ -485,10 +485,10 @@ export default function CalculatorWizard() {
                 {liquidityOptions.map((opt) => (
                   <label
                     key={opt.value}
-                    className={`min-h-11 flex cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-medium ${
+                    className={`min-h-12 flex cursor-pointer items-center justify-center rounded-2xl border-2 px-3 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
                       form.liquidityNeed === opt.value
                         ? "border-primary bg-accent-soft text-primary"
-                        : "border-border-soft text-ink-muted"
+                        : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
                     }`}
                   >
                     <input
@@ -512,10 +512,10 @@ export default function CalculatorWizard() {
                 {lossOptions.map((opt) => (
                   <label
                     key={opt.value}
-                    className={`min-h-11 flex cursor-pointer items-center justify-center rounded-lg border px-3 text-center text-sm font-medium ${
+                    className={`min-h-12 flex cursor-pointer items-center justify-center rounded-2xl border-2 px-3 py-2 text-center text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
                       form.lossTolerance === opt.value
                         ? "border-primary bg-accent-soft text-primary"
-                        : "border-border-soft text-ink-muted"
+                        : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
                     }`}
                   >
                     <input
@@ -557,7 +557,7 @@ export default function CalculatorWizard() {
           type="button"
           onClick={goBack}
           disabled={step === 0}
-          className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink disabled:opacity-40"
+          className="min-h-12 rounded-full border border-border-soft px-6 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft disabled:opacity-40 disabled:hover:bg-transparent"
         >
           {dict.wizard.back}
         </button>
@@ -565,7 +565,7 @@ export default function CalculatorWizard() {
           <button
             type="button"
             onClick={goNext}
-            className="min-h-11 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="min-h-12 rounded-full bg-primary px-8 text-sm font-bold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:bg-primary-hover motion-safe:hover:-translate-y-0.5"
           >
             {dict.wizard.next}
           </button>
@@ -577,7 +577,7 @@ export default function CalculatorWizard() {
               setTouchedSteps(new Set());
               setStep(0);
             }}
-            className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink hover:bg-accent-soft"
+            className="min-h-12 rounded-full border border-border-soft px-6 text-sm font-semibold text-ink hover:bg-accent-soft"
           >
             {dict.wizard.startOver}
           </button>
@@ -601,18 +601,19 @@ function LivePreviewPanel({
   const lp = dict.wizard.livePreview;
 
   return (
-    <aside className="lg:sticky lg:top-20">
-      <div className="relative overflow-hidden rounded-2xl border border-border-soft bg-surface-card p-5 shadow-sm">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-2xl"
-        />
-        <div className="flex items-center gap-2">
+    <aside className="lg:sticky lg:top-32">
+      <div className="relative overflow-hidden rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5">
+        {/* Brand-band header strip */}
+        <div className="bg-hero relative -mx-5 -mt-5 mb-1 flex items-center gap-2 overflow-hidden px-5 py-3.5 text-white">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[14px] border-white/10"
+          />
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
           </span>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{lp.badge}</h4>
+          <h4 className="relative text-xs font-bold uppercase tracking-wider">{lp.badge}</h4>
         </div>
 
         {!preview ? (
@@ -656,7 +657,7 @@ function LivePreviewPanel({
             />
 
             <p
-              className={`mt-2 text-xs font-medium ${preview.result.onTrack ? "text-primary" : "text-amber-700"}`}
+              className={`mt-2 text-xs font-medium ${preview.result.onTrack ? "text-primary" : "text-warn"}`}
             >
               {preview.result.onTrack
                 ? preview.result.monthsToTarget !== null
@@ -677,7 +678,7 @@ function LivePreviewPanel({
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.modeledGrowth}</dt>
                 <dd
-                  className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-red-700" : "text-ink"}`}
+                  className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-danger" : "text-ink"}`}
                 >
                   {formatLKR(preview.result.modeledGrowth)}
                 </dd>
@@ -742,21 +743,21 @@ function ExportPlanSection({
   }
 
   return (
-    <div className="rounded-xl border border-border-soft bg-surface-card p-5">
+    <div className="rounded-2xl border border-border-soft bg-surface-sunken p-5">
       <h4 className="font-semibold text-ink">{ex.heading}</h4>
       <p className="mt-1 text-xs text-ink-muted">{ex.description}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={handleDownloadCsv}
-          className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+          className="min-h-11 rounded-full border border-border-soft bg-surface-card px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
         >
           {ex.downloadCsv}
         </button>
         <button
           type="button"
           onClick={() => window.print()}
-          className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           {ex.savePdf}
         </button>
@@ -869,11 +870,11 @@ function Field({
       <div>{field}</div>
       <div>
         {error ? (
-          <p id={noteId} className="text-xs font-medium text-red-700">
+          <p id={noteId} className="text-xs font-medium text-danger">
             {error}
           </p>
         ) : help ? (
-          <p id={noteId} className={`text-xs ${warn ? "font-medium text-amber-700" : "text-ink-muted"}`}>
+          <p id={noteId} className={`text-xs ${warn ? "font-medium text-warn" : "text-ink-muted"}`}>
             {help}
           </p>
         ) : null}
@@ -1167,7 +1168,7 @@ function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {
         className="h-2 overflow-hidden rounded-full bg-accent-soft"
       >
         <motion.div
-          className={`h-full rounded-full ${onTrack ? "bg-primary" : "bg-amber-500"}`}
+          className={`h-full rounded-full ${onTrack ? "bg-primary" : "bg-gold"}`}
           initial={{ width: 0 }}
           animate={{ width: `${pct * 100}%` }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}

@@ -1,15 +1,60 @@
 @import "tailwindcss";
 
+/* Dark mode follows the data-theme attribute set on <html> by the theme script in
+   layout.tsx (saved choice, else the OS preference). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --ink: #0b1825;
-  --ink-muted: #4a5a68;
-  --surface: #faf8f3;
+  color-scheme: light;
+
+  --ink: #10201b;
+  --ink-muted: #52645d;
+  --surface: #f6f8f5;
   --surface-card: #ffffff;
-  --accent-soft: #e8f2ee;
-  --primary: #087f5b;
-  --primary-hover: #066a4c;
+  --surface-sunken: #eef3ef;
+  --accent-soft: #e3f3ea;
+  --primary: #0b7a55;
+  --primary-hover: #086445;
   --primary-foreground: #ffffff;
-  --border-soft: #e4ddcf;
+  --border-soft: #dfe7e2;
+  --gold: #f6b93b;
+  --gold-hover: #eca722;
+  --gold-foreground: #241a00;
+  --danger: #b4322a;
+  --danger-soft: #fdecea;
+  --warn: #9a5700;
+  --warn-soft: #fff4e0;
+  --hero-from: #043a2b;
+  --hero-via: #0a6b4b;
+  --hero-to: #0c7a70;
+
+  --font-body: var(--font-jakarta), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-yaldevi), var(--font-anek-tamil), system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: #e6efea;
+  --ink-muted: #9db1a8;
+  --surface: #0a1411;
+  --surface-card: #111e1a;
+  --surface-sunken: #0d1915;
+  --accent-soft: #15322a;
+  --primary: #34c38f;
+  --primary-hover: #52d6a4;
+  --primary-foreground: #03140d;
+  --border-soft: #223731;
+  --gold: #f6c453;
+  --gold-hover: #ffd270;
+  --gold-foreground: #241a00;
+  --danger: #ff8f85;
+  --danger-soft: #3a1714;
+  --warn: #ffc56b;
+  --warn-soft: #33240c;
+  --hero-from: #03211a;
+  --hero-via: #06503d;
+  --hero-to: #085a54;
 }
 
 @theme inline {
@@ -17,21 +62,86 @@
   --color-ink-muted: var(--ink-muted);
   --color-surface: var(--surface);
   --color-surface-card: var(--surface-card);
+  --color-surface-sunken: var(--surface-sunken);
   --color-accent-soft: var(--accent-soft);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-border-soft: var(--border-soft);
-  --font-sans: var(--font-noto-sans), var(--font-noto-sans-sinhala), var(--font-noto-sans-tamil);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+html {
+  scroll-padding-top: 8rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--surface);
   color: var(--ink);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.012em;
+  word-spacing: 0.06em;
+}
+
+/* Plus Jakarta Sans sets words close together; open them up slightly for easier
+   reading in English body text. */
+html:lang(en) body {
+  word-spacing: 0.035em;
+}
+
+/* Sinhala and Tamil scripts have tall stacked vowel signs: give them more line
+   height and drop the tight Latin letter-spacing so glyphs never collide. */
+html:lang(si) body,
+html:lang(ta) body {
+  line-height: 1.7;
+}
+html:lang(si) :is(h1, h2, h3, h4),
+html:lang(ta) :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+  word-spacing: normal;
+  line-height: 1.4;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bg-hero {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--hero-to) 70%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--hero-from), var(--hero-via) 55%, var(--hero-to));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -46,6 +156,15 @@ body {
 /* "Save as PDF" support: print only the #print-plan-summary element (populated
    by CalculatorWizard once a plan is computed), hiding the rest of the page. */
 @media print {
+  /* Always print in the light palette, even when the dark theme is on screen. */
+  :root,
+  [data-theme="dark"] {
+    --ink: #10201b;
+    --ink-muted: #52645d;
+    --surface: #ffffff;
+    --surface-card: #ffffff;
+    --border-soft: #dfe7e2;
+  }
   body * {
     visibility: hidden;
   }

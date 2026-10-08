@@ -38,12 +38,12 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
       {/* Soft colour wash behind the photo */}
       <div aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10">
         <motion.div
-          className="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/20 blur-3xl"
+          className="absolute right-0 top-0 h-48 w-48 rounded-full bg-gold/25 blur-3xl"
           animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute bottom-0 left-4 h-40 w-40 rounded-full bg-amber-300/30 blur-3xl"
+          className="absolute bottom-0 left-4 h-40 w-40 rounded-full bg-teal-300/20 blur-3xl"
           animate={{ scale: [1.1, 1, 1.1] }}
           transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -51,7 +51,7 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
 
       <motion.div
         style={{ rotateX, rotateY }}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-xl shadow-ink/10 ring-1 ring-ink/5"
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15"
       >
         <motion.div
           className="absolute inset-[-8%]"

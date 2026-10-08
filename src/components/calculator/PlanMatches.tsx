@@ -92,7 +92,7 @@ function CandidateList({ products, bestRateLabel }: { products: Product[]; bestR
                   </span>
                 )}
               </span>
-              <span className={`tabular-nums shrink-0 font-semibold ${isNegative ? "text-red-700" : "text-ink"}`}>
+              <span className={`tabular-nums shrink-0 font-semibold ${isNegative ? "text-danger" : "text-ink"}`}>
                 {product.rate}
               </span>
             </div>

@@ -1,69 +1,85 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
+import BrandLogo from "./BrandLogo";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/dictionary";
 
 export default function SiteFooter() {
   const dict = useDictionary();
 
+  const linkClass = "inline-flex min-h-9 items-center text-white/75 transition-colors hover:text-white";
+
   return (
-    <footer id="methodology" className="border-t border-border-soft bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer id="methodology" className="bg-hero relative overflow-hidden pb-24 text-white md:pb-0">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
+
+      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
-            <Image
-              src="/images/lankasave-logo.png"
-              alt="LankaSave"
-              width={210}
-              height={70}
-              className="h-7 w-auto"
-            />
-            <p className="mt-3 max-w-xs text-sm text-ink-muted">{dict.footer.tagline}</p>
+            <BrandLogo variant="light" className="h-8 w-auto" />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">{dict.footer.tagline}</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-ink">{dict.footer.methodologyHeading}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+            <h3 className="text-sm font-bold text-gold">{dict.footer.methodologyHeading}</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-white/75">
               {dict.footer.methodologyItems.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex gap-2">
+                  <CheckIcon />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-ink">{dict.footer.planningToolsHeading}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+            <h3 className="text-sm font-bold text-gold">{dict.footer.planningToolsHeading}</h3>
+            <ul className="mt-3 space-y-1 text-sm">
               <li>
-                <a href="#calculator" className="hover:text-ink">
+                <Link href="/#calculator" className={linkClass}>
                   {dict.footer.planningToolsBudget}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#products" className="hover:text-ink">
+                <Link href="/#products" className={linkClass}>
                   {dict.footer.planningToolsProducts}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#learning" className="hover:text-ink">
+                <Link href="/#learning" className={linkClass}>
                   {dict.footer.planningToolsLearning}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-ink">{dict.footer.languagesHeading}</h3>
-            <p className="mt-3 text-sm text-ink-muted">{dict.header.mobileLanguageLine}</p>
-            <p className="mt-1 text-xs text-ink-muted">{dict.footer.languagesDetail}</p>
+            <h3 className="text-sm font-bold text-gold">{dict.footer.languagesHeading}</h3>
+            <p className="mt-4 text-xs text-white/75">{dict.footer.languagesDetail}</p>
+            {/* The switcher uses theme tokens; re-map them so it reads on the dark band. */}
+            <div className="mt-3 [--border-soft:rgb(255_255_255/0.2)] [--ink-muted:rgb(255_255_255/0.75)] [--ink:#fff] [--primary:var(--gold)] [--primary-foreground:var(--gold-foreground)]">
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-border-soft pt-6 text-xs text-ink-muted">
+        <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
           <p>{dict.footer.legal1}</p>
           <p className="mt-2">{formatTemplate(dict.footer.legal2, { year: new Date().getFullYear() })}</p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gold">
+      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
