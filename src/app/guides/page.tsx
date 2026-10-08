@@ -4,7 +4,8 @@ import SiteFooter from "@/components/SiteFooter";
 import GuideIndex from "@/components/guides/GuideIndex";
 
 export const metadata: Metadata = {
-  title: "Learning guides — LankaSave",
+  title: "Learning guides",
+  alternates: { canonical: "/guides" },
   description: "Original, Sri Lanka-specific savings and investment explainers.",
 };
 

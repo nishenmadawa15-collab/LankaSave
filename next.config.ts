@@ -44,6 +44,13 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // One self-contained Node.js server (.next/standalone/server.js + traced
+  // node_modules) — what cPanel "Setup Node.js App" (Passenger) runs. See
+  // scripts/package-standalone.mjs and docs/DEPLOY.md.
+  // Left unset on Netlify (its build sets NETLIFY=true): Netlify's Next.js
+  // runtime chooses its own output mode, so the preview builds exactly as it
+  // did before this setting existed.
+  output: process.env.NETLIFY === "true" ? undefined : "standalone",
   agentRules: false,
   poweredByHeader: false,
   async headers() {

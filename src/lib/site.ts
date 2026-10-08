@@ -1,0 +1,115 @@
+// Public site identity used by metadata, the sitemap, robots.txt and the manifest.
+//
+// The production domain isn't bought yet. Everything that needs an absolute URL
+// reads SITE_URL, so switching domain later is one environment variable:
+//   NEXT_PUBLIC_SITE_URL=https://lankasave.lk
+// (set it on every deployment — the real host AND the Netlify preview — so
+// canonical URLs always point at the real domain).
+
+export const DEFAULT_SITE_URL = "https://lankasave.netlify.app";
+
+export const SITE_NAME = "LankaSave";
+
+export const SITE_DESCRIPTION =
+  "Plan your savings goal in LKR — in Sinhala, English and Tamil. Enter your budget, set a goal and compare dated, sourced Sri Lankan deposit and savings products.";
+
+/** Normalise an origin: trim, require http(s), drop any trailing slash/path. Falls back on bad input. */
+export function resolveSiteUrl(raw: string | undefined): string {
+  const value = raw?.trim();
+  if (!value) return DEFAULT_SITE_URL;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return DEFAULT_SITE_URL;
+    return url.origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+export function isNetlifyHost(siteUrl: string): boolean {
+  try {
+    return new URL(siteUrl).hostname.endsWith(".netlify.app");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether search engines may index this deployment.
+ *
+ * - `SITE_NOINDEX=true` always blocks indexing (any host — e.g. a staging copy).
+ * - A build running on Netlify (Netlify sets `NETLIFY=true`) whose SITE_URL is
+ *   NOT a *.netlify.app address is a preview mirror of the real domain: it must
+ *   not compete with it in search, so it is noindexed (its canonical URLs already
+ *   point at the real domain).
+ * - Otherwise indexing is allowed. Today, with no domain bought, the Netlify site
+ *   is the only public copy, so it stays indexable.
+ */
+export function isIndexable(env: Record<string, string | undefined>, siteUrl: string): boolean {
+  if (env.SITE_NOINDEX === "true") return false;
+  if (env.NETLIFY === "true" && !isNetlifyHost(siteUrl)) return false;
+  return true;
+}
+
+export const SITE_INDEXABLE = isIndexable(process.env, SITE_URL);
+
+/** Public, crawlable routes (besides the individual guides). */
+export const PUBLIC_ROUTES = ["/", "/guides", "/privacy", "/terms"] as const;
+
+/** Private or utility routes that must never be indexed. */
+export const PRIVATE_ROUTE_PREFIXES = [
+  "/api/",
+  "/account",
+  "/sign-in",
+  "/sign-up",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+] as const;
+
+export function absoluteUrl(path: string, siteUrl: string = SITE_URL): string {
+  return new URL(path, siteUrl).toString();
+}
+
+// ---- sitemap.xml / robots.txt builders (pure, so they can be unit-tested) ----
+
+export interface SitemapEntry {
+  url: string;
+  lastModified?: string;
+  changeFrequency?: "daily" | "weekly" | "monthly" | "yearly";
+  priority?: number;
+}
+
+export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated: string): SitemapEntry[] {
+  return [
+    { url: absoluteUrl("/", siteUrl), changeFrequency: "weekly", priority: 1 },
+    { url: absoluteUrl("/guides", siteUrl), changeFrequency: "monthly", priority: 0.8 },
+    ...guideSlugs.map((slug) => ({
+      url: absoluteUrl(`/guides/${slug}`, siteUrl),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    { url: absoluteUrl("/privacy", siteUrl), lastModified: legalUpdated, changeFrequency: "yearly", priority: 0.3 },
+    { url: absoluteUrl("/terms", siteUrl), lastModified: legalUpdated, changeFrequency: "yearly", priority: 0.3 },
+  ];
+}
+
+export interface RobotsConfig {
+  rules: { userAgent: string; allow: string; disallow: string[] };
+  sitemap?: string;
+  host?: string;
+}
+
+/**
+ * Crawling stays allowed even on a noindexed preview: crawlers must be able to
+ * fetch pages to see their `noindex` tag (a robots.txt block alone can leave bare
+ * URLs in search results). Only indexable deployments advertise a sitemap.
+ */
+export function buildRobots(siteUrl: string, indexable: boolean): RobotsConfig {
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: [...PRIVATE_ROUTE_PREFIXES] },
+    ...(indexable ? { sitemap: absoluteUrl("/sitemap.xml", siteUrl), host: siteUrl } : {}),
+  };
+}

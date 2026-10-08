@@ -18,7 +18,8 @@ export async function generateMetadata({
   const guide = getGuide(slug);
   if (!guide) return {};
   return {
-    title: `${guide.title} — LankaSave`,
+    title: guide.title,
+    alternates: { canonical: `/guides/${slug}` },
     description: guide.summary,
   };
 }

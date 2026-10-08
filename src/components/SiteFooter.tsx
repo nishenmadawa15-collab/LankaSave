@@ -5,10 +5,14 @@ import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/dictionary";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { legalUi } from "@/lib/legalContent";
 
 /** `reserveMobileBar`: leave room under the footer for the homepage's fixed mobile action bar. */
 export default function SiteFooter({ reserveMobileBar = false }: { reserveMobileBar?: boolean }) {
   const dict = useDictionary();
+  const { locale } = useLocale();
+  const legal = legalUi[locale];
 
   const linkClass = "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white";
 
@@ -71,6 +75,20 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
         </div>
 
         <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
+          <nav aria-label={legal.legalHeading} className="mb-4">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
+              <li>
+                <Link href="/privacy" className={linkClass}>
+                  {legal.privacyLink}
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className={linkClass}>
+                  {legal.termsLink}
+                </Link>
+              </li>
+            </ul>
+          </nav>
           <p>{dict.footer.legal1}</p>
           <p className="mt-2">{formatTemplate(dict.footer.legal2, { year: new Date().getFullYear() })}</p>
         </div>

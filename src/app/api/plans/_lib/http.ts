@@ -1,0 +1,83 @@
+// Request/response helpers shared by the plans and account API routes (server-only).
+import { auth, appOrigin } from "@/lib/auth";
+
+export const BODY_LIMIT_BYTES = 16 * 1024;
+
+const NO_STORE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } as const;
+
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...NO_STORE, ...headers },
+  });
+}
+
+export function errorResponse(code: string, status: number): Response {
+  return json({ error: code }, status);
+}
+
+export function noContent(): Response {
+  return new Response(null, { status: 204, headers: NO_STORE });
+}
+
+/** Signed-in user's id, or null. */
+export async function getUserId(request: Request): Promise<string | null> {
+  const session = await auth.api.getSession({ headers: request.headers });
+  return session?.user?.id ?? null;
+}
+
+/** State-changing requests must come from our own pages (CSRF defence). */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  return origin !== null && origin === appOrigin();
+}
+
+export type BodyResult = { ok: true; value: unknown } | { ok: false; response: Response };
+
+/** Read a JSON body of at most BODY_LIMIT_BYTES without buffering more than that. */
+export async function readJsonBody(request: Request): Promise<BodyResult> {
+  const type = request.headers.get("content-type") ?? "";
+  if (!/^application\/json\b/i.test(type)) {
+    return { ok: false, response: errorResponse("unsupported_media_type", 415) };
+  }
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declared) && declared > BODY_LIMIT_BYTES) {
+    return { ok: false, response: errorResponse("too_large", 413) };
+  }
+  if (!request.body) return { ok: false, response: errorResponse("invalid_json", 400) };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > BODY_LIMIT_BYTES) {
+      await reader.cancel().catch(() => {});
+      return { ok: false, response: errorResponse("too_large", 413) };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
+  } catch {
+    return { ok: false, response: errorResponse("invalid_json", 400) };
+  }
+}
+
+/** Run a handler, turning unexpected exceptions into a generic 500. */
+export async function guard(handler: () => Promise<Response>): Promise<Response> {
+  try {
+    return await handler();
+  } catch (error) {
+    console.error("[api] unexpected error:", error instanceof Error ? error.message : error);
+    return errorResponse("server_error", 500);
+  }
+}

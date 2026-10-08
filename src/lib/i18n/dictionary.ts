@@ -7,6 +7,7 @@ import type { Locale } from "./locale";
 
 export interface Dictionary {
   skipToContent: string;
+  account: AccountDictionary;
   /** Durations such as "3 years", "1 year 4 months" — see formatDuration. */
   duration: {
     year: string; // "{n} year"
@@ -261,8 +262,906 @@ export interface Dictionary {
   };
 }
 
+/** Strings for accounts: sign-in/up, email links, the account page, the header menu and saving plans. */
+export interface AccountDictionary {
+  common: {
+    emailLabel: string;
+    passwordLabel: string;
+    nameLabel: string;
+    show: string;
+    hide: string;
+    showPassword: string;
+    hidePassword: string;
+    backHome: string;
+    cancel: string;
+    errors: {
+      rateLimited: string;
+      network: string;
+      generic: string;
+    };
+    passwordRules: {
+      heading: string;
+      minLength: string;
+      maxLength: string;
+      notPersonal: string;
+      tip: string;
+    };
+  };
+  comingSoon: {
+    title: string;
+    body: string;
+    cta: string;
+  };
+  signIn: {
+    title: string;
+    lead: string;
+    submit: string;
+    submitting: string;
+    forgot: string;
+    noAccount: string;
+    createAccount: string;
+    failed: string;
+    notVerifiedTitle: string;
+    notVerifiedBody: string;
+    resend: string;
+    resending: string;
+    resent: string;
+    alreadySignedIn: string;
+  };
+  signUp: {
+    title: string;
+    lead: string;
+    nameHelp: string;
+    nameRequired: string;
+    nameTooLong: string;
+    emailRequired: string;
+    invalidEmail: string;
+    passwordTooShort: string;
+    passwordTooLong: string;
+    consent: string; // "I agree to the {terms} and have read the {privacy}."
+    termsLink: string;
+    privacyLink: string;
+    consentRequired: string;
+    submit: string;
+    submitting: string;
+    haveAccount: string;
+    signInLink: string;
+    checkTitle: string;
+    checkBody: string; // "If {email} can be used ..."
+    checkSpam: string;
+    useDifferent: string;
+  };
+  verify: {
+    title: string;
+    verifying: string;
+    successTitle: string;
+    successBody: string;
+    goToAccount: string;
+    planGoal: string;
+    expiredTitle: string;
+    expiredBody: string;
+    invalidTitle: string;
+    invalidBody: string;
+    missingTitle: string;
+    missingBody: string;
+    resendSubmit: string;
+    resent: string;
+    signInInstead: string;
+  };
+  forgot: {
+    title: string;
+    lead: string;
+    submit: string;
+    submitting: string;
+    sentTitle: string;
+    sentBody: string; // "If an account uses {email}, ..."
+    backToSignIn: string;
+  };
+  reset: {
+    title: string;
+    lead: string;
+    newPassword: string;
+    confirmPassword: string;
+    mismatch: string;
+    submit: string;
+    submitting: string;
+    successTitle: string;
+    successBody: string;
+    signIn: string;
+    invalidTitle: string;
+    invalidBody: string;
+    requestNew: string;
+    missingBody: string;
+  };
+  page: {
+    title: string;
+    greeting: string; // "Hello, {name}"
+    lead: string;
+    checking: string;
+    redirecting: string;
+  };
+  plans: {
+    heading: string;
+    count: string; // "{count} of {max} saved plans"
+    empty: string;
+    emptyBody: string;
+    emptyCta: string;
+    target: string;
+    deadline: string;
+    monthly: string;
+    updated: string; // "Updated {date}"
+    open: string;
+    opening: string;
+    rename: string;
+    renameLabel: string;
+    save: string;
+    saving: string;
+    delete: string;
+    deleteConfirm: string; // "Delete “{name}”? ..."
+    deleteYes: string;
+    deleting: string;
+    loadError: string;
+    retry: string;
+    renamed: string;
+    deleted: string;
+    openError: string;
+    notFound: string;
+    nameInvalid: string;
+    actionError: string;
+  };
+  profile: {
+    heading: string;
+    nameLabel: string;
+    emailLabel: string;
+    verified: string;
+    unverified: string;
+    resend: string;
+    resent: string;
+    passwordHeading: string;
+    currentPassword: string;
+    newPassword: string;
+    revokeOthers: string;
+    changeSubmit: string;
+    changing: string;
+    changed: string;
+    wrongPassword: string;
+    languageHeading: string;
+    languageHelp: string;
+    languageSaved: string;
+    languageError: string;
+  };
+  data: {
+    heading: string;
+    exportTitle: string;
+    exportBody: string;
+    exportButton: string;
+    exporting: string;
+    exportError: string;
+    deleteTitle: string;
+    deleteBody: string;
+    deleteOpen: string;
+    deletePassword: string;
+    deleteConfirmLabel: string; // "Type {word} to confirm"
+    deleteWordMismatch: string; // "Type {word} exactly to confirm."
+    deleteButton: string;
+    deleting: string;
+    deleteWrongPassword: string;
+    deleted: string;
+  };
+  header: {
+    signIn: string;
+    myPlans: string;
+    signOut: string;
+    signingOut: string;
+    accountMenu: string; // "Account menu for {name}"
+    utilitySignedOut: string;
+    utilitySignedIn: string; // "Signed in as {name}"
+  };
+  save: {
+    heading: string;
+    signedOutBody: string;
+    signInCta: string;
+    createAccount: string;
+    checking: string;
+    nameLabel: string;
+    defaultName: string; // "Plan · {date}"
+    save: string;
+    saving: string;
+    update: string; // "Update “{name}”"
+    saveAsNew: string;
+    editing: string; // "This plan is saved in your account as “{name}”."
+    saved: string;
+    updated: string;
+    viewPlans: string;
+    limit: string; // "... limit of {max} saved plans ..."
+    sessionEnded: string;
+    notFound: string;
+    nameInvalid: string;
+    error: string;
+    loadedNotice: string; // "Loaded your saved plan “{name}”."
+    returnedNotice: string;
+  };
+}
+
+/** The confirmation word typed to delete an account — Latin letters in every language, so any keyboard can type it. */
+export const DELETE_CONFIRM_WORD = "DELETE";
+
+const enAccount: AccountDictionary = {
+  common: {
+    emailLabel: "Email address",
+    passwordLabel: "Password",
+    nameLabel: "Your name",
+    show: "Show",
+    hide: "Hide",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    backHome: "Back to home",
+    cancel: "Cancel",
+    errors: {
+      rateLimited: "Too many attempts. Please wait a few minutes and try again.",
+      network: "We couldn't reach LankaSave. Check your connection and try again.",
+      generic: "Something went wrong on our side. Please try again in a moment.",
+    },
+    passwordRules: {
+      heading: "Your password needs",
+      minLength: "At least 10 characters",
+      maxLength: "No more than 128 characters",
+      notPersonal: "Not your name or email (recommended)",
+      tip: "A short phrase of three or four unrelated words is easy to remember and hard to guess.",
+    },
+  },
+  comingSoon: {
+    title: "Accounts are coming soon",
+    body: "Soon you'll be able to save your plans and open them on any device. The planner already works without an account, and nothing you enter leaves your browser.",
+    cta: "Plan my goal",
+  },
+  signIn: {
+    title: "Sign in",
+    lead: "Welcome back. Sign in to see your saved plans.",
+    submit: "Sign in",
+    submitting: "Signing in…",
+    forgot: "Forgot your password?",
+    noAccount: "New to LankaSave?",
+    createAccount: "Create an account",
+    failed: "That email and password don't match. Check them and try again.",
+    notVerifiedTitle: "Please verify your email first",
+    notVerifiedBody:
+      "Open the link we emailed you to finish setting up your account. It can take a minute to arrive, so check your spam folder too.",
+    resend: "Send a new link",
+    resending: "Sending…",
+    resent: "If your account still needs verifying, a new link is on its way. It works for 1 hour.",
+    alreadySignedIn: "You're already signed in. Taking you there…",
+  },
+  signUp: {
+    title: "Create your account",
+    lead: "Save your plans and open them on any device. Free, and no bank details needed.",
+    nameHelp: "What should we call you? Up to 100 characters.",
+    nameRequired: "Enter your name.",
+    nameTooLong: "Please use a name of 100 characters or fewer.",
+    emailRequired: "Enter your email address.",
+    invalidEmail: "Enter a valid email address, like name@example.com.",
+    passwordTooShort: "Your password needs at least 10 characters.",
+    passwordTooLong: "Your password can have at most 128 characters.",
+    consent: "I agree to the {terms} and have read the {privacy}.",
+    termsLink: "Terms of use",
+    privacyLink: "Privacy policy",
+    consentRequired: "Please tick the box to agree before continuing.",
+    submit: "Create account",
+    submitting: "Creating your account…",
+    haveAccount: "Already have an account?",
+    signInLink: "Sign in",
+    checkTitle: "Check your inbox",
+    checkBody:
+      "If {email} can be used for a new account, we've sent it a link to verify your email. Open it within 1 hour to finish signing up.",
+    checkSpam: "Can't find it? Check your spam or promotions folder, or send a new link.",
+    useDifferent: "Use a different email",
+  },
+  verify: {
+    title: "Verify your email",
+    verifying: "Checking your link…",
+    successTitle: "Your email is verified",
+    successBody: "Welcome to LankaSave. You're now signed in.",
+    goToAccount: "Go to my account",
+    planGoal: "Plan a goal",
+    expiredTitle: "This link has expired",
+    expiredBody: "Verification links work for 1 hour. Enter your email and we'll send you a new one.",
+    invalidTitle: "This link can't be used",
+    invalidBody: "It may have been copied incompletely or already used. Enter your email and we'll send you a new link.",
+    missingTitle: "This link is incomplete",
+    missingBody: "Open the link straight from the email we sent you, or ask for a new one below.",
+    resendSubmit: "Send a new link",
+    resent: "If that email belongs to an account that still needs verifying, a new link is on its way.",
+    signInInstead: "Already verified? Sign in",
+  },
+  forgot: {
+    title: "Reset your password",
+    lead: "Enter the email you signed up with and we'll send you a link to choose a new password.",
+    submit: "Send reset link",
+    submitting: "Sending…",
+    sentTitle: "Check your inbox",
+    sentBody: "If an account uses {email}, we've sent it a password reset link. It works for 1 hour.",
+    backToSignIn: "Back to sign in",
+  },
+  reset: {
+    title: "Choose a new password",
+    lead: "Pick a password you don't use anywhere else.",
+    newPassword: "New password",
+    confirmPassword: "Confirm new password",
+    mismatch: "The two passwords don't match.",
+    submit: "Save new password",
+    submitting: "Saving…",
+    successTitle: "Password changed",
+    successBody: "For your safety we've signed you out on every device. Sign in with your new password.",
+    signIn: "Sign in",
+    invalidTitle: "This reset link can't be used",
+    invalidBody: "Reset links work once, for 1 hour. Ask for a new one to continue.",
+    requestNew: "Ask for a new link",
+    missingBody: "This link is incomplete. Open it straight from the email, or ask for a new one.",
+  },
+  page: {
+    title: "My account",
+    greeting: "Hello, {name}",
+    lead: "Your saved plans and account settings, in one place.",
+    checking: "Checking your sign-in…",
+    redirecting: "Taking you to sign in…",
+  },
+  plans: {
+    heading: "Saved plans",
+    count: "{count} of {max} saved plans",
+    empty: "No saved plans yet",
+    emptyBody: "Work through the calculator, then choose “Save to my account” on the review step.",
+    emptyCta: "Plan a goal",
+    target: "Target",
+    deadline: "Deadline",
+    monthly: "Monthly saving",
+    updated: "Updated {date}",
+    open: "Open",
+    opening: "Opening…",
+    rename: "Rename",
+    renameLabel: "Plan name",
+    save: "Save",
+    saving: "Saving…",
+    delete: "Delete",
+    deleteConfirm: "Delete “{name}”? This can't be undone.",
+    deleteYes: "Yes, delete",
+    deleting: "Deleting…",
+    loadError: "We couldn't load your plans.",
+    retry: "Try again",
+    renamed: "Plan renamed.",
+    deleted: "Plan deleted.",
+    openError: "We couldn't open that plan. Please try again.",
+    notFound: "That plan no longer exists.",
+    nameInvalid: "Give the plan a name of up to 80 characters.",
+    actionError: "That didn't work. Please try again.",
+  },
+  profile: {
+    heading: "Profile and security",
+    nameLabel: "Name",
+    emailLabel: "Email",
+    verified: "Verified",
+    unverified: "Not verified yet",
+    resend: "Resend verification email",
+    resent: "If your email still needs verifying, a new link is on its way.",
+    passwordHeading: "Change password",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    revokeOthers: "Also sign me out on all other devices",
+    changeSubmit: "Change password",
+    changing: "Changing…",
+    changed: "Your password has been changed.",
+    wrongPassword: "Your current password is incorrect.",
+    languageHeading: "Language",
+    languageHelp: "Used on this site and for the emails we send you.",
+    languageSaved: "Language preference saved.",
+    languageError: "We couldn't save your language preference. Please try again.",
+  },
+  data: {
+    heading: "Your data",
+    exportTitle: "Download my data",
+    exportBody: "Export a copy of your profile and all your saved plans as a JSON file to keep.",
+    exportButton: "Download my data",
+    exporting: "Preparing…",
+    exportError: "We couldn't prepare your download. Please try again.",
+    deleteTitle: "Delete account",
+    deleteBody:
+      "This permanently deletes your account and every saved plan, and can't be undone. You may want to download your data first.",
+    deleteOpen: "Delete my account…",
+    deletePassword: "Your password",
+    deleteConfirmLabel: "Type {word} to confirm",
+    deleteWordMismatch: "Type {word} exactly to confirm.",
+    deleteButton: "Permanently delete my account",
+    deleting: "Deleting…",
+    deleteWrongPassword: "That password is incorrect.",
+    deleted: "Your account has been deleted. Taking you to the home page…",
+  },
+  header: {
+    signIn: "Sign in",
+    myPlans: "My plans",
+    signOut: "Sign out",
+    signingOut: "Signing out…",
+    accountMenu: "Account menu for {name}",
+    utilitySignedOut: "Free account: save your plans and open them anywhere",
+    utilitySignedIn: "Signed in as {name}",
+  },
+  save: {
+    heading: "Save to my account",
+    signedOutBody: "Sign in to keep this plan and open it again on any device. Your entries will be waiting when you come back.",
+    signInCta: "Sign in to save",
+    createAccount: "Create a free account",
+    checking: "Checking your sign-in…",
+    nameLabel: "Plan name",
+    defaultName: "Plan · {date}",
+    save: "Save to my account",
+    saving: "Saving…",
+    update: "Update “{name}”",
+    saveAsNew: "Save as a new plan",
+    editing: "This plan is saved in your account as “{name}”.",
+    saved: "Saved to your account.",
+    updated: "Plan updated.",
+    viewPlans: "View my plans",
+    limit: "You've reached the limit of {max} saved plans. Delete one on your account page to save another.",
+    sessionEnded: "Your session has ended. Please sign in again to save.",
+    notFound: "That saved plan no longer exists. Save this as a new plan instead.",
+    nameInvalid: "Give the plan a name of up to 80 characters.",
+    error: "We couldn't save right now. Please try again.",
+    loadedNotice: "Loaded your saved plan “{name}”.",
+    returnedNotice: "Your entries are back. You can save this plan to your account now.",
+  },
+};
+
+const siAccount: AccountDictionary = {
+  common: {
+    emailLabel: "ඊමේල් ලිපිනය",
+    passwordLabel: "මුරපදය",
+    nameLabel: "ඔබේ නම",
+    show: "පෙන්වන්න",
+    hide: "සඟවන්න",
+    showPassword: "මුරපදය පෙන්වන්න",
+    hidePassword: "මුරපදය සඟවන්න",
+    backHome: "මුල් පිටුවට",
+    cancel: "අවලංගු කරන්න",
+    errors: {
+      rateLimited: "උත්සාහයන් වැඩියි. මිනිත්තු කිහිපයක් රැඳී සිට නැවත උත්සාහ කරන්න.",
+      network: "LankaSave වෙත සම්බන්ධ විය නොහැකි විය. ඔබේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+      generic: "අපේ පැත්තෙන් දෝෂයක් සිදු විය. මොහොතකින් නැවත උත්සාහ කරන්න.",
+    },
+    passwordRules: {
+      heading: "ඔබේ මුරපදයට අවශ්‍ය දේ",
+      minLength: "අවම වශයෙන් අක්ෂර 10ක්",
+      maxLength: "අක්ෂර 128කට නොවැඩි",
+      notPersonal: "ඔබේ නම හෝ ඊමේල් ලිපිනය නොවීම (නිර්දේශිතයි)",
+      tip: "එකිනෙකට සම්බන්ධ නැති වචන තුනක් හෝ හතරක කෙටි වාක්‍යයක් මතක තබා ගැනීමට පහසු වන අතර අනුමාන කිරීමට අපහසුයි.",
+    },
+  },
+  comingSoon: {
+    title: "ගිණුම් ළඟදීම",
+    body: "ඉක්මනින්ම ඔබේ සැලසුම් සුරැකීමට සහ ඕනෑම උපාංගයකින් ඒවා විවෘත කිරීමට හැකි වේ. සැලසුම්කරු දැනටමත් ගිණුමක් නොමැතිව ක්‍රියා කරයි; ඔබ ඇතුළත් කරන කිසිවක් ඔබේ බ්‍රවුසරයෙන් පිටතට නොයයි.",
+    cta: "මගේ ඉලක්කය සැලසුම් කරන්න",
+  },
+  signIn: {
+    title: "පුරනය වන්න",
+    lead: "නැවත සාදරයෙන් පිළිගනිමු. ඔබේ සුරකින ලද සැලසුම් බැලීමට පුරනය වන්න.",
+    submit: "පුරනය වන්න",
+    submitting: "පුරනය වෙමින්…",
+    forgot: "මුරපදය අමතකද?",
+    noAccount: "LankaSave වෙත අලුත්ද?",
+    createAccount: "ගිණුමක් සාදන්න",
+    failed: "එම ඊමේල් ලිපිනය සහ මුරපදය නොගැළපේ. ඒවා පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+    notVerifiedTitle: "කරුණාකර පළමුව ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න",
+    notVerifiedBody:
+      "ඔබේ ගිණුම සකසා අවසන් කිරීමට අප ඊමේල් කළ සබැඳිය විවෘත කරන්න. එය ලැබීමට මිනිත්තුවක් පමණ ගත විය හැකි බැවින් spam ෆෝල්ඩරයද පරීක්ෂා කරන්න.",
+    resend: "නව සබැඳියක් යවන්න",
+    resending: "යවමින්…",
+    resent: "ඔබේ ගිණුම තවම තහවුරු කළ යුතු නම්, නව සබැඳියක් එවමින් පවතී. එය පැය 1ක් වලංගුයි.",
+    alreadySignedIn: "ඔබ දැනටමත් පුරනය වී ඇත. ඔබව එහි රැගෙන යමින්…",
+  },
+  signUp: {
+    title: "ඔබේ ගිණුම සාදන්න",
+    lead: "ඔබේ සැලසුම් සුරකින්න, ඕනෑම උපාංගයකින් විවෘත කරන්න. නොමිලේ, බැංකු විස්තර අවශ්‍ය නැත.",
+    nameHelp: "අපි ඔබව අමතන්නේ කෙසේද? අක්ෂර 100ක් දක්වා.",
+    nameRequired: "ඔබේ නම ඇතුළත් කරන්න.",
+    nameTooLong: "කරුණාකර අක්ෂර 100ක් හෝ ඊට අඩු නමක් භාවිත කරන්න.",
+    emailRequired: "ඔබේ ඊමේල් ලිපිනය ඇතුළත් කරන්න.",
+    invalidEmail: "name@example.com වැනි වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.",
+    passwordTooShort: "ඔබේ මුරපදයට අවම වශයෙන් අක්ෂර 10ක් අවශ්‍යයි.",
+    passwordTooLong: "ඔබේ මුරපදයට උපරිම අක්ෂර 128ක් තිබිය හැක.",
+    consent: "මම {terms} වලට එකඟ වන අතර {privacy} කියවා ඇත්තෙමි.",
+    termsLink: "භාවිත නියමයන්",
+    privacyLink: "පෞද්ගලිකත්ව ප්‍රතිපත්තිය",
+    consentRequired: "ඉදිරියට යාමට පෙර එකඟතාවය සඳහා කොටුව සලකුණු කරන්න.",
+    submit: "ගිණුම සාදන්න",
+    submitting: "ඔබේ ගිණුම සාදමින්…",
+    haveAccount: "දැනටමත් ගිණුමක් තිබේද?",
+    signInLink: "පුරනය වන්න",
+    checkTitle: "ඔබේ ඊමේල් පරීක්ෂා කරන්න",
+    checkBody:
+      "{email} නව ගිණුමක් සඳහා භාවිත කළ හැකි නම්, ඊමේල් තහවුරු කිරීමේ සබැඳියක් අපි එයට යවා ඇත්තෙමු. ලියාපදිංචිය අවසන් කිරීමට පැය 1ක් ඇතුළත එය විවෘත කරන්න.",
+    checkSpam: "හමු නොවුණාද? spam හෝ promotions ෆෝල්ඩරය පරීක්ෂා කරන්න, නැතහොත් නව සබැඳියක් යවන්න.",
+    useDifferent: "වෙනත් ඊමේල් ලිපිනයක් භාවිත කරන්න",
+  },
+  verify: {
+    title: "ඔබේ ඊමේල් තහවුරු කරන්න",
+    verifying: "ඔබේ සබැඳිය පරීක්ෂා කරමින්…",
+    successTitle: "ඔබේ ඊමේල් ලිපිනය තහවුරු විය",
+    successBody: "LankaSave වෙත සාදරයෙන් පිළිගනිමු. ඔබ දැන් පුරනය වී ඇත.",
+    goToAccount: "මගේ ගිණුමට යන්න",
+    planGoal: "ඉලක්කයක් සැලසුම් කරන්න",
+    expiredTitle: "මෙම සබැඳිය කල් ඉකුත් වී ඇත",
+    expiredBody: "තහවුරු කිරීමේ සබැඳි පැය 1ක් පමණක් වලංගුයි. ඔබේ ඊමේල් ලිපිනය ඇතුළත් කළොත් අපි නව සබැඳියක් එවන්නෙමු.",
+    invalidTitle: "මෙම සබැඳිය භාවිත කළ නොහැක",
+    invalidBody:
+      "එය අසම්පූර්ණව පිටපත් වී හෝ දැනටමත් භාවිත වී තිබිය හැක. ඔබේ ඊමේල් ලිපිනය ඇතුළත් කළොත් අපි නව සබැඳියක් එවන්නෙමු.",
+    missingTitle: "මෙම සබැඳිය අසම්පූර්ණයි",
+    missingBody: "අප එවූ ඊමේල් පණිවිඩයෙන්ම සබැඳිය විවෘත කරන්න, නැතහොත් පහතින් නව සබැඳියක් ඉල්ලන්න.",
+    resendSubmit: "නව සබැඳියක් යවන්න",
+    resent: "එම ඊමේල් ලිපිනය තවම තහවුරු කළ යුතු ගිණුමකට අයත් නම්, නව සබැඳියක් එවමින් පවතී.",
+    signInInstead: "දැනටමත් තහවුරු කළාද? පුරනය වන්න",
+  },
+  forgot: {
+    title: "ඔබේ මුරපදය යළි සකසන්න",
+    lead: "ලියාපදිංචි වූ ඊමේල් ලිපිනය ඇතුළත් කරන්න. නව මුරපදයක් තෝරා ගැනීමට අපි ඔබට සබැඳියක් එවන්නෙමු.",
+    submit: "යළි සැකසීමේ සබැඳිය යවන්න",
+    submitting: "යවමින්…",
+    sentTitle: "ඔබේ ඊමේල් පරීක්ෂා කරන්න",
+    sentBody: "{email} භාවිත කරන ගිණුමක් ඇත්නම්, මුරපදය යළි සැකසීමේ සබැඳියක් අපි එයට යවා ඇත්තෙමු. එය පැය 1ක් වලංගුයි.",
+    backToSignIn: "පුරනය වීමට ආපසු",
+  },
+  reset: {
+    title: "නව මුරපදයක් තෝරන්න",
+    lead: "වෙනත් කිසිම තැනක භාවිත නොකරන මුරපදයක් තෝරන්න.",
+    newPassword: "නව මුරපදය",
+    confirmPassword: "නව මුරපදය තහවුරු කරන්න",
+    mismatch: "මුරපද දෙක නොගැළපේ.",
+    submit: "නව මුරපදය සුරකින්න",
+    submitting: "සුරකිමින්…",
+    successTitle: "මුරපදය වෙනස් විය",
+    successBody: "ඔබේ ආරක්ෂාව සඳහා සියලු උපාංගවලින් අපි ඔබව ඉවත් කළෙමු. නව මුරපදයෙන් පුරනය වන්න.",
+    signIn: "පුරනය වන්න",
+    invalidTitle: "මෙම යළි සැකසීමේ සබැඳිය භාවිත කළ නොහැක",
+    invalidBody: "යළි සැකසීමේ සබැඳි එක් වරක් පමණක්, පැය 1ක් ඇතුළත ක්‍රියා කරයි. ඉදිරියට යාමට නව සබැඳියක් ඉල්ලන්න.",
+    requestNew: "නව සබැඳියක් ඉල්ලන්න",
+    missingBody: "මෙම සබැඳිය අසම්පූර්ණයි. ඊමේල් පණිවිඩයෙන්ම එය විවෘත කරන්න, නැතහොත් නව සබැඳියක් ඉල්ලන්න.",
+  },
+  page: {
+    title: "මගේ ගිණුම",
+    greeting: "ආයුබෝවන්, {name}",
+    lead: "ඔබේ සුරකින ලද සැලසුම් සහ ගිණුම් සැකසුම් එකම තැනක.",
+    checking: "ඔබේ පුරනය පරීක්ෂා කරමින්…",
+    redirecting: "ඔබව පුරනය වීමට රැගෙන යමින්…",
+  },
+  plans: {
+    heading: "සුරකින ලද සැලසුම්",
+    count: "සුරකින ලද සැලසුම් {count} / {max}",
+    empty: "තවම සුරකින ලද සැලසුම් නැත",
+    emptyBody: "ගණකය සම්පූර්ණ කර, සමාලෝචන පියවරේදී “මගේ ගිණුමට සුරකින්න” තෝරන්න.",
+    emptyCta: "ඉලක්කයක් සැලසුම් කරන්න",
+    target: "ඉලක්කය",
+    deadline: "කාල සීමාව",
+    monthly: "මාසික ඉතිරිකිරීම",
+    updated: "යාවත්කාලීන කළේ {date}",
+    open: "විවෘත කරන්න",
+    opening: "විවෘත කරමින්…",
+    rename: "නම වෙනස් කරන්න",
+    renameLabel: "සැලසුමේ නම",
+    save: "සුරකින්න",
+    saving: "සුරකිමින්…",
+    delete: "මකන්න",
+    deleteConfirm: "“{name}” මකන්නද? මෙය ආපසු හැරවිය නොහැක.",
+    deleteYes: "ඔව්, මකන්න",
+    deleting: "මකමින්…",
+    loadError: "ඔබේ සැලසුම් ලබා ගත නොහැකි විය.",
+    retry: "නැවත උත්සාහ කරන්න",
+    renamed: "සැලසුමේ නම වෙනස් කළා.",
+    deleted: "සැලසුම මැකුවා.",
+    openError: "එම සැලසුම විවෘත කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    notFound: "එම සැලසුම තවදුරටත් නොපවතී.",
+    nameInvalid: "සැලසුමට අක්ෂර 80ක් දක්වා නමක් දෙන්න.",
+    actionError: "එය සාර්ථක නොවීය. නැවත උත්සාහ කරන්න.",
+  },
+  profile: {
+    heading: "පැතිකඩ සහ ආරක්ෂාව",
+    nameLabel: "නම",
+    emailLabel: "ඊමේල්",
+    verified: "තහවුරුයි",
+    unverified: "තවම තහවුරු කර නැත",
+    resend: "තහවුරු කිරීමේ ඊමේල් නැවත යවන්න",
+    resent: "ඔබේ ඊමේල් ලිපිනය තවම තහවුරු කළ යුතු නම්, නව සබැඳියක් එවමින් පවතී.",
+    passwordHeading: "මුරපදය වෙනස් කරන්න",
+    currentPassword: "වත්මන් මුරපදය",
+    newPassword: "නව මුරපදය",
+    revokeOthers: "අනෙක් සියලු උපාංගවලින්ද මාව ඉවත් කරන්න",
+    changeSubmit: "මුරපදය වෙනස් කරන්න",
+    changing: "වෙනස් කරමින්…",
+    changed: "ඔබේ මුරපදය වෙනස් කරන ලදී.",
+    wrongPassword: "ඔබේ වත්මන් මුරපදය වැරදියි.",
+    languageHeading: "භාෂාව",
+    languageHelp: "මෙම වෙබ් අඩවියේ සහ අප ඔබට එවන ඊමේල් සඳහා භාවිත වේ.",
+    languageSaved: "භාෂා මනාපය සුරැකිණි.",
+    languageError: "ඔබේ භාෂා මනාපය සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.",
+  },
+  data: {
+    heading: "ඔබේ දත්ත",
+    exportTitle: "මගේ දත්ත බාගන්න",
+    exportBody: "ඔබේ පැතිකඩෙහි සහ සියලු සුරකින ලද සැලසුම්වල පිටපතක් JSON ගොනුවක් ලෙස අපනයනය කර තබා ගන්න.",
+    exportButton: "මගේ දත්ත බාගන්න",
+    exporting: "සූදානම් කරමින්…",
+    exportError: "ඔබේ බාගැනීම සූදානම් කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    deleteTitle: "ගිණුම මකන්න",
+    deleteBody:
+      "මෙය ඔබේ ගිණුම සහ සියලු සුරකින ලද සැලසුම් ස්ථිරවම මකා දමන අතර ආපසු හැරවිය නොහැක. පළමුව ඔබේ දත්ත බාගැනීම සලකා බලන්න.",
+    deleteOpen: "මගේ ගිණුම මකන්න…",
+    deletePassword: "ඔබේ මුරපදය",
+    deleteConfirmLabel: "තහවුරු කිරීමට {word} ලෙස ටයිප් කරන්න",
+    deleteWordMismatch: "තහවුරු කිරීමට {word} ලෙසම ටයිප් කරන්න.",
+    deleteButton: "මගේ ගිණුම ස්ථිරවම මකන්න",
+    deleting: "මකමින්…",
+    deleteWrongPassword: "එම මුරපදය වැරදියි.",
+    deleted: "ඔබේ ගිණුම මකා දමන ලදී. ඔබව මුල් පිටුවට රැගෙන යමින්…",
+  },
+  header: {
+    signIn: "පුරනය වන්න",
+    myPlans: "මගේ සැලසුම්",
+    signOut: "ඉවත් වන්න",
+    signingOut: "ඉවත් වෙමින්…",
+    accountMenu: "{name} සඳහා ගිණුම් මෙනුව",
+    utilitySignedOut: "නොමිලේ ගිණුමක්: ඔබේ සැලසුම් සුරකින්න, ඕනෑම තැනක විවෘත කරන්න",
+    utilitySignedIn: "{name} ලෙස පුරනය වී ඇත",
+  },
+  save: {
+    heading: "මගේ ගිණුමට සුරකින්න",
+    signedOutBody:
+      "මෙම සැලසුම තබා ගැනීමට සහ ඕනෑම උපාංගයකින් නැවත විවෘත කිරීමට පුරනය වන්න. ඔබ ආපසු එන විට ඔබේ ඇතුළත් කිරීම් මෙහි රැඳී ඇත.",
+    signInCta: "සුරැකීමට පුරනය වන්න",
+    createAccount: "නොමිලේ ගිණුමක් සාදන්න",
+    checking: "ඔබේ පුරනය පරීක්ෂා කරමින්…",
+    nameLabel: "සැලසුමේ නම",
+    defaultName: "සැලසුම · {date}",
+    save: "මගේ ගිණුමට සුරකින්න",
+    saving: "සුරකිමින්…",
+    update: "“{name}” යාවත්කාලීන කරන්න",
+    saveAsNew: "නව සැලසුමක් ලෙස සුරකින්න",
+    editing: "මෙම සැලසුම ඔබේ ගිණුමේ “{name}” ලෙස සුරැකී ඇත.",
+    saved: "ඔබේ ගිණුමට සුරැකිණි.",
+    updated: "සැලසුම යාවත්කාලීන විය.",
+    viewPlans: "මගේ සැලසුම් බලන්න",
+    limit: "ඔබ සුරකින ලද සැලසුම් {max} සීමාවට ළඟා වී ඇත. තවත් එකක් සුරැකීමට ඔබේ ගිණුම් පිටුවෙන් එකක් මකන්න.",
+    sessionEnded: "ඔබේ සැසිය අවසන් වී ඇත. සුරැකීමට නැවත පුරනය වන්න.",
+    notFound: "එම සුරකින ලද සැලසුම තවදුරටත් නොපවතී. ඒ වෙනුවට මෙය නව සැලසුමක් ලෙස සුරකින්න.",
+    nameInvalid: "සැලසුමට අක්ෂර 80ක් දක්වා නමක් දෙන්න.",
+    error: "දැන් සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    loadedNotice: "ඔබේ සුරකින ලද සැලසුම “{name}” විවෘත කළා.",
+    returnedNotice: "ඔබේ ඇතුළත් කිරීම් නැවත මෙහි ඇත. දැන් ඔබට මෙම සැලසුම ඔබේ ගිණුමට සුරැකිය හැක.",
+  },
+};
+
+const taAccount: AccountDictionary = {
+  common: {
+    emailLabel: "மின்னஞ்சல் முகவரி",
+    passwordLabel: "கடவுச்சொல்",
+    nameLabel: "உங்கள் பெயர்",
+    show: "காட்டு",
+    hide: "மறை",
+    showPassword: "கடவுச்சொல்லைக் காட்டு",
+    hidePassword: "கடவுச்சொல்லை மறை",
+    backHome: "முகப்புக்குத் திரும்பு",
+    cancel: "ரத்துசெய்",
+    errors: {
+      rateLimited: "அதிகமான முயற்சிகள். சில நிமிடங்கள் காத்திருந்து மீண்டும் முயலவும்.",
+      network: "LankaSave-ஐ அடைய முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
+      generic: "எங்கள் பக்கத்தில் ஏதோ தவறு நடந்தது. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+    },
+    passwordRules: {
+      heading: "உங்கள் கடவுச்சொல்லுக்குத் தேவை",
+      minLength: "குறைந்தது 10 எழுத்துகள்",
+      maxLength: "128 எழுத்துகளுக்கு மேல் இல்லை",
+      notPersonal: "உங்கள் பெயர் அல்லது மின்னஞ்சல் அல்ல (பரிந்துரைக்கப்படுகிறது)",
+      tip: "தொடர்பில்லாத மூன்று அல்லது நான்கு சொற்களைக் கொண்ட சிறு தொடர் நினைவில் வைக்க எளிது, ஊகிக்கக் கடினம்.",
+    },
+  },
+  comingSoon: {
+    title: "கணக்குகள் விரைவில்",
+    body: "விரைவில் உங்கள் திட்டங்களைச் சேமித்து எந்தச் சாதனத்திலும் திறக்க முடியும். திட்டமிடுபவர் ஏற்கனவே கணக்கு இல்லாமல் செயல்படுகிறது; நீங்கள் உள்ளிடும் எதுவும் உங்கள் உலாவியை விட்டு வெளியேறாது.",
+    cta: "என் இலக்கைத் திட்டமிடுங்கள்",
+  },
+  signIn: {
+    title: "உள்நுழை",
+    lead: "மீண்டும் வருக. உங்கள் சேமித்த திட்டங்களைப் பார்க்க உள்நுழையவும்.",
+    submit: "உள்நுழை",
+    submitting: "உள்நுழைகிறது…",
+    forgot: "கடவுச்சொல் மறந்துவிட்டதா?",
+    noAccount: "LankaSave-க்குப் புதியவரா?",
+    createAccount: "கணக்கை உருவாக்கு",
+    failed: "அந்த மின்னஞ்சலும் கடவுச்சொல்லும் பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
+    notVerifiedTitle: "முதலில் உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+    notVerifiedBody:
+      "உங்கள் கணக்கை அமைத்து முடிக்க, நாங்கள் மின்னஞ்சலில் அனுப்பிய இணைப்பைத் திறக்கவும். அது வர ஒரு நிமிடம் ஆகலாம், எனவே spam கோப்புறையையும் பார்க்கவும்.",
+    resend: "புதிய இணைப்பை அனுப்பு",
+    resending: "அனுப்புகிறது…",
+    resent: "உங்கள் கணக்கு இன்னும் சரிபார்க்கப்பட வேண்டியிருந்தால், புதிய இணைப்பு வந்துகொண்டிருக்கிறது. அது 1 மணி நேரம் செல்லுபடியாகும்.",
+    alreadySignedIn: "நீங்கள் ஏற்கனவே உள்நுழைந்துள்ளீர்கள். உங்களை அங்கே அழைத்துச் செல்கிறோம்…",
+  },
+  signUp: {
+    title: "உங்கள் கணக்கை உருவாக்குங்கள்",
+    lead: "உங்கள் திட்டங்களைச் சேமித்து எந்தச் சாதனத்திலும் திறக்கலாம். இலவசம், வங்கி விவரங்கள் தேவையில்லை.",
+    nameHelp: "உங்களை எப்படி அழைக்கலாம்? 100 எழுத்துகள் வரை.",
+    nameRequired: "உங்கள் பெயரை உள்ளிடவும்.",
+    nameTooLong: "100 எழுத்துகள் அல்லது அதற்குக் குறைவான பெயரைப் பயன்படுத்தவும்.",
+    emailRequired: "உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+    invalidEmail: "name@example.com போன்ற சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+    passwordTooShort: "உங்கள் கடவுச்சொல்லில் குறைந்தது 10 எழுத்துகள் இருக்க வேண்டும்.",
+    passwordTooLong: "உங்கள் கடவுச்சொல்லில் அதிகபட்சம் 128 எழுத்துகள் இருக்கலாம்.",
+    consent: "{terms} ஐ ஏற்கிறேன், {privacy} ஐப் படித்துள்ளேன்.",
+    termsLink: "பயன்பாட்டு விதிமுறைகள்",
+    privacyLink: "தனியுரிமைக் கொள்கை",
+    consentRequired: "தொடர்வதற்கு முன் ஒப்புதல் பெட்டியைத் தேர்ந்தெடுக்கவும்.",
+    submit: "கணக்கை உருவாக்கு",
+    submitting: "உங்கள் கணக்கை உருவாக்குகிறது…",
+    haveAccount: "ஏற்கனவே கணக்கு உள்ளதா?",
+    signInLink: "உள்நுழை",
+    checkTitle: "உங்கள் மின்னஞ்சலைப் பாருங்கள்",
+    checkBody:
+      "{email} புதிய கணக்கிற்குப் பயன்படுத்தக்கூடியதாக இருந்தால், உங்கள் மின்னஞ்சலைச் சரிபார்க்கும் இணைப்பை அதற்கு அனுப்பியுள்ளோம். பதிவை முடிக்க 1 மணி நேரத்திற்குள் அதைத் திறக்கவும்.",
+    checkSpam: "கிடைக்கவில்லையா? spam அல்லது promotions கோப்புறையைப் பார்க்கவும், அல்லது புதிய இணைப்பை அனுப்பவும்.",
+    useDifferent: "வேறு மின்னஞ்சலைப் பயன்படுத்து",
+  },
+  verify: {
+    title: "உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+    verifying: "உங்கள் இணைப்பைச் சரிபார்க்கிறது…",
+    successTitle: "உங்கள் மின்னஞ்சல் சரிபார்க்கப்பட்டது",
+    successBody: "LankaSave-க்கு வரவேற்கிறோம். நீங்கள் இப்போது உள்நுழைந்துள்ளீர்கள்.",
+    goToAccount: "என் கணக்கிற்குச் செல்",
+    planGoal: "ஒரு இலக்கைத் திட்டமிடு",
+    expiredTitle: "இந்த இணைப்பு காலாவதியாகிவிட்டது",
+    expiredBody: "சரிபார்ப்பு இணைப்புகள் 1 மணி நேரம் மட்டுமே செல்லுபடியாகும். உங்கள் மின்னஞ்சலை உள்ளிட்டால் புதிய இணைப்பை அனுப்புவோம்.",
+    invalidTitle: "இந்த இணைப்பைப் பயன்படுத்த முடியாது",
+    invalidBody:
+      "அது முழுமையாக நகலெடுக்கப்படாமலோ ஏற்கனவே பயன்படுத்தப்பட்டோ இருக்கலாம். உங்கள் மின்னஞ்சலை உள்ளிட்டால் புதிய இணைப்பை அனுப்புவோம்.",
+    missingTitle: "இந்த இணைப்பு முழுமையற்றது",
+    missingBody: "நாங்கள் அனுப்பிய மின்னஞ்சலிலிருந்தே இணைப்பைத் திறக்கவும், அல்லது கீழே புதிய இணைப்பைக் கோரவும்.",
+    resendSubmit: "புதிய இணைப்பை அனுப்பு",
+    resent: "அந்த மின்னஞ்சல் இன்னும் சரிபார்க்கப்பட வேண்டிய கணக்கிற்குரியதாக இருந்தால், புதிய இணைப்பு வந்துகொண்டிருக்கிறது.",
+    signInInstead: "ஏற்கனவே சரிபார்த்துவிட்டீர்களா? உள்நுழையவும்",
+  },
+  forgot: {
+    title: "உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்",
+    lead: "நீங்கள் பதிவுசெய்த மின்னஞ்சலை உள்ளிடவும். புதிய கடவுச்சொல்லைத் தேர்வுசெய்ய ஓர் இணைப்பை அனுப்புவோம்.",
+    submit: "மீட்டமைப்பு இணைப்பை அனுப்பு",
+    submitting: "அனுப்புகிறது…",
+    sentTitle: "உங்கள் மின்னஞ்சலைப் பாருங்கள்",
+    sentBody: "{email} ஐப் பயன்படுத்தும் கணக்கு இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பை அதற்கு அனுப்பியுள்ளோம். அது 1 மணி நேரம் செல்லுபடியாகும்.",
+    backToSignIn: "உள்நுழைவுக்குத் திரும்பு",
+  },
+  reset: {
+    title: "புதிய கடவுச்சொல்லைத் தேர்வுசெய்யவும்",
+    lead: "வேறு எங்கும் பயன்படுத்தாத கடவுச்சொல்லைத் தேர்வுசெய்யவும்.",
+    newPassword: "புதிய கடவுச்சொல்",
+    confirmPassword: "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்",
+    mismatch: "இரண்டு கடவுச்சொற்களும் பொருந்தவில்லை.",
+    submit: "புதிய கடவுச்சொல்லைச் சேமி",
+    submitting: "சேமிக்கிறது…",
+    successTitle: "கடவுச்சொல் மாற்றப்பட்டது",
+    successBody: "உங்கள் பாதுகாப்புக்காக எல்லாச் சாதனங்களிலிருந்தும் உங்களை வெளியேற்றியுள்ளோம். புதிய கடவுச்சொல்லுடன் உள்நுழையவும்.",
+    signIn: "உள்நுழை",
+    invalidTitle: "இந்த மீட்டமைப்பு இணைப்பைப் பயன்படுத்த முடியாது",
+    invalidBody: "மீட்டமைப்பு இணைப்புகள் ஒருமுறை மட்டும், 1 மணி நேரத்திற்குள் செயல்படும். தொடர புதிய இணைப்பைக் கோரவும்.",
+    requestNew: "புதிய இணைப்பைக் கோரு",
+    missingBody: "இந்த இணைப்பு முழுமையற்றது. மின்னஞ்சலிலிருந்தே அதைத் திறக்கவும், அல்லது புதிய இணைப்பைக் கோரவும்.",
+  },
+  page: {
+    title: "என் கணக்கு",
+    greeting: "வணக்கம், {name}",
+    lead: "உங்கள் சேமித்த திட்டங்களும் கணக்கு அமைப்புகளும் ஒரே இடத்தில்.",
+    checking: "உங்கள் உள்நுழைவைச் சரிபார்க்கிறது…",
+    redirecting: "உள்நுழைவுப் பக்கத்திற்கு அழைத்துச் செல்கிறோம்…",
+  },
+  plans: {
+    heading: "சேமித்த திட்டங்கள்",
+    count: "{max} இல் {count} திட்டங்கள் சேமிக்கப்பட்டுள்ளன",
+    empty: "இன்னும் சேமித்த திட்டங்கள் இல்லை",
+    emptyBody: "கணிப்பானை முடித்து, மதிப்பாய்வுப் படியில் “என் கணக்கில் சேமி” என்பதைத் தேர்வுசெய்யவும்.",
+    emptyCta: "ஒரு இலக்கைத் திட்டமிடு",
+    target: "இலக்கு",
+    deadline: "காலக்கெடு",
+    monthly: "மாதாந்திரச் சேமிப்பு",
+    updated: "புதுப்பிக்கப்பட்டது {date}",
+    open: "திற",
+    opening: "திறக்கிறது…",
+    rename: "பெயர் மாற்று",
+    renameLabel: "திட்டத்தின் பெயர்",
+    save: "சேமி",
+    saving: "சேமிக்கிறது…",
+    delete: "நீக்கு",
+    deleteConfirm: "“{name}” ஐ நீக்கவா? இதைத் திரும்பப் பெற முடியாது.",
+    deleteYes: "ஆம், நீக்கு",
+    deleting: "நீக்குகிறது…",
+    loadError: "உங்கள் திட்டங்களை ஏற்ற முடியவில்லை.",
+    retry: "மீண்டும் முயல்க",
+    renamed: "திட்டத்தின் பெயர் மாற்றப்பட்டது.",
+    deleted: "திட்டம் நீக்கப்பட்டது.",
+    openError: "அந்தத் திட்டத்தைத் திறக்க முடியவில்லை. மீண்டும் முயலவும்.",
+    notFound: "அந்தத் திட்டம் இப்போது இல்லை.",
+    nameInvalid: "திட்டத்திற்கு 80 எழுத்துகள் வரையிலான பெயரைக் கொடுக்கவும்.",
+    actionError: "அது வெற்றிபெறவில்லை. மீண்டும் முயலவும்.",
+  },
+  profile: {
+    heading: "சுயவிவரமும் பாதுகாப்பும்",
+    nameLabel: "பெயர்",
+    emailLabel: "மின்னஞ்சல்",
+    verified: "சரிபார்க்கப்பட்டது",
+    unverified: "இன்னும் சரிபார்க்கப்படவில்லை",
+    resend: "சரிபார்ப்பு மின்னஞ்சலை மீண்டும் அனுப்பு",
+    resent: "உங்கள் மின்னஞ்சல் இன்னும் சரிபார்க்கப்பட வேண்டியிருந்தால், புதிய இணைப்பு வந்துகொண்டிருக்கிறது.",
+    passwordHeading: "கடவுச்சொல்லை மாற்று",
+    currentPassword: "தற்போதைய கடவுச்சொல்",
+    newPassword: "புதிய கடவுச்சொல்",
+    revokeOthers: "மற்ற எல்லாச் சாதனங்களிலிருந்தும் என்னை வெளியேற்று",
+    changeSubmit: "கடவுச்சொல்லை மாற்று",
+    changing: "மாற்றுகிறது…",
+    changed: "உங்கள் கடவுச்சொல் மாற்றப்பட்டது.",
+    wrongPassword: "உங்கள் தற்போதைய கடவுச்சொல் தவறானது.",
+    languageHeading: "மொழி",
+    languageHelp: "இந்தத் தளத்திலும் நாங்கள் அனுப்பும் மின்னஞ்சல்களிலும் பயன்படுத்தப்படும்.",
+    languageSaved: "மொழி விருப்பம் சேமிக்கப்பட்டது.",
+    languageError: "உங்கள் மொழி விருப்பத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+  },
+  data: {
+    heading: "உங்கள் தரவு",
+    exportTitle: "என் தரவைப் பதிவிறக்கு",
+    exportBody: "உங்கள் சுயவிவரம் மற்றும் எல்லாச் சேமித்த திட்டங்களின் நகலை JSON கோப்பாக ஏற்றுமதி செய்து வைத்துக்கொள்ளுங்கள்.",
+    exportButton: "என் தரவைப் பதிவிறக்கு",
+    exporting: "தயாராகிறது…",
+    exportError: "உங்கள் பதிவிறக்கத்தைத் தயாரிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+    deleteTitle: "கணக்கை நீக்கு",
+    deleteBody:
+      "இது உங்கள் கணக்கையும் எல்லாச் சேமித்த திட்டங்களையும் நிரந்தரமாக நீக்கும்; திரும்பப் பெற முடியாது. முதலில் உங்கள் தரவைப் பதிவிறக்குவது நல்லது.",
+    deleteOpen: "என் கணக்கை நீக்கு…",
+    deletePassword: "உங்கள் கடவுச்சொல்",
+    deleteConfirmLabel: "உறுதிப்படுத்த {word} என்று தட்டச்சு செய்யவும்",
+    deleteWordMismatch: "உறுதிப்படுத்த {word} என்று சரியாகத் தட்டச்சு செய்யவும்.",
+    deleteButton: "என் கணக்கை நிரந்தரமாக நீக்கு",
+    deleting: "நீக்குகிறது…",
+    deleteWrongPassword: "அந்தக் கடவுச்சொல் தவறானது.",
+    deleted: "உங்கள் கணக்கு நீக்கப்பட்டது. முகப்புப் பக்கத்திற்கு அழைத்துச் செல்கிறோம்…",
+  },
+  header: {
+    signIn: "உள்நுழை",
+    myPlans: "என் திட்டங்கள்",
+    signOut: "வெளியேறு",
+    signingOut: "வெளியேறுகிறது…",
+    accountMenu: "{name} க்கான கணக்கு மெனு",
+    utilitySignedOut: "இலவசக் கணக்கு: உங்கள் திட்டங்களைச் சேமித்து எங்கும் திறக்கலாம்",
+    utilitySignedIn: "{name} ஆக உள்நுழைந்துள்ளீர்கள்",
+  },
+  save: {
+    heading: "என் கணக்கில் சேமி",
+    signedOutBody:
+      "இந்தத் திட்டத்தை வைத்திருக்கவும் எந்தச் சாதனத்திலும் மீண்டும் திறக்கவும் உள்நுழையவும். நீங்கள் திரும்பி வரும்போது உங்கள் உள்ளீடுகள் இங்கேயே இருக்கும்.",
+    signInCta: "சேமிக்க உள்நுழை",
+    createAccount: "இலவசக் கணக்கை உருவாக்கு",
+    checking: "உங்கள் உள்நுழைவைச் சரிபார்க்கிறது…",
+    nameLabel: "திட்டத்தின் பெயர்",
+    defaultName: "திட்டம் · {date}",
+    save: "என் கணக்கில் சேமி",
+    saving: "சேமிக்கிறது…",
+    update: "“{name}” ஐப் புதுப்பி",
+    saveAsNew: "புதிய திட்டமாகச் சேமி",
+    editing: "இந்தத் திட்டம் உங்கள் கணக்கில் “{name}” என்ற பெயரில் சேமிக்கப்பட்டுள்ளது.",
+    saved: "உங்கள் கணக்கில் சேமிக்கப்பட்டது.",
+    updated: "திட்டம் புதுப்பிக்கப்பட்டது.",
+    viewPlans: "என் திட்டங்களைப் பார்",
+    limit: "{max} சேமித்த திட்டங்கள் என்ற வரம்பை அடைந்துவிட்டீர்கள். இன்னொன்றைச் சேமிக்க உங்கள் கணக்குப் பக்கத்தில் ஒன்றை நீக்கவும்.",
+    sessionEnded: "உங்கள் அமர்வு முடிந்துவிட்டது. சேமிக்க மீண்டும் உள்நுழையவும்.",
+    notFound: "அந்தச் சேமித்த திட்டம் இப்போது இல்லை. பதிலாக இதைப் புதிய திட்டமாகச் சேமிக்கவும்.",
+    nameInvalid: "திட்டத்திற்கு 80 எழுத்துகள் வரையிலான பெயரைக் கொடுக்கவும்.",
+    error: "இப்போது சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+    loadedNotice: "உங்கள் சேமித்த திட்டம் “{name}” ஏற்றப்பட்டது.",
+    returnedNotice: "உங்கள் உள்ளீடுகள் மீண்டும் இங்கே உள்ளன. இப்போது இந்தத் திட்டத்தை உங்கள் கணக்கில் சேமிக்கலாம்.",
+  },
+};
+
 const en: Dictionary = {
   skipToContent: "Skip to content",
+  account: enAccount,
   duration: {
     year: "{n} year",
     years: "{n} years",
@@ -307,7 +1206,7 @@ const en: Dictionary = {
   calculatorSection: {
     heading: "Plan your goal",
     paragraph:
-      "Four short steps: your goal, your budget, a contribution and deadline, then liquidity and risk. Every result is a deterministic calculation from what you enter — no account, no bank details, nothing saved beyond this browser tab.",
+      "Four short steps: your goal, your budget, a contribution and deadline, then liquidity and risk. Every result is a deterministic calculation from what you enter — no account or bank details needed, and nothing leaves this browser unless you choose to save the plan to an account.",
     workedExampleHeading: "A worked example: reaching LKR 1,000,000",
     workedExampleParagraph:
       "For a LKR 45,000 monthly salary: no starting balance, fixed month-end contributions, a constant hypothetical annual return. Taxes, fees and inflation are excluded from this simple illustration.",
@@ -540,6 +1439,7 @@ const en: Dictionary = {
 
 const si: Dictionary = {
   skipToContent: "අන්තර්ගතයට යන්න",
+  account: siAccount,
   duration: {
     year: "අවුරුදු {n}",
     years: "අවුරුදු {n}",
@@ -583,7 +1483,7 @@ const si: Dictionary = {
   calculatorSection: {
     heading: "ඔබේ ඉලක්කය සැලසුම් කරන්න",
     paragraph:
-      "කෙටි පියවර හතරක්: ඔබේ ඉලක්කය, ඔබේ අයවැය, දායකත්වයක් සහ අවසන් දිනය, පසුව ද්‍රවශීලතාවය සහ අවදානම. සෑම ප්‍රතිඵලයක්ම ඔබ ඇතුළත් කරන දේ මත පදනම් වූ නිශ්චිත ගණනය කිරීමකි — ගිණුමක් අවශ්‍ය නැත, බැංකු විස්තර අවශ්‍ය නැත, මෙම බ්‍රව්සර් ටැබයෙන් ඔබ්බට කිසිවක් සුරැකෙන්නේ නැත.",
+      "කෙටි පියවර හතරක්: ඔබේ ඉලක්කය, ඔබේ අයවැය, දායකත්වයක් සහ අවසන් දිනය, පසුව ද්‍රවශීලතාවය සහ අවදානම. සෑම ප්‍රතිඵලයක්ම ඔබ ඇතුළත් කරන දේ මත පදනම් වූ නිශ්චිත ගණනය කිරීමකි — ගිණුමක් හෝ බැංකු විස්තර අවශ්‍ය නැත, ඔබ සැලසුම ගිණුමකට සුරැකීමට තෝරා ගන්නේ නම් මිස කිසිවක් මෙම බ්‍රව්සරයෙන් පිටතට යන්නේ නැත.",
     workedExampleHeading: "ක්‍රියාත්මක උදාහරණයක්: රු. 1,000,000 ට ළඟා වීම",
     workedExampleParagraph:
       "මාසික වැටුප රු. 45,000 ක් සඳහා: ආරම්භක ශේෂයක් නැත, ස්ථාවර මාස අවසාන දායකත්ව, ස්ථාවර නිදර්ශනාත්මක වාර්ෂික ප්‍රතිලාභයක්. බදු, ගාස්තු සහ උද්ධමනය මෙම සරල නිදර්ශනයෙන් බැහැර කර ඇත.",
@@ -815,6 +1715,7 @@ const si: Dictionary = {
 
 const ta: Dictionary = {
   skipToContent: "உள்ளடக்கத்திற்குச் செல்",
+  account: taAccount,
   duration: {
     year: "{n} ஆண்டு",
     years: "{n} ஆண்டுகள்",
@@ -858,7 +1759,7 @@ const ta: Dictionary = {
   calculatorSection: {
     heading: "உங்கள் இலக்கைத் திட்டமிடுங்கள்",
     paragraph:
-      "நான்கு குறுகிய படிகள்: உங்கள் இலக்கு, உங்கள் பட்ஜெட், ஒரு பங்களிப்பு மற்றும் காலக்கெடு, பின்னர் திரவத்தன்மை மற்றும் இடர். ஒவ்வொரு முடிவும் நீங்கள் உள்ளிடுவதை அடிப்படையாகக் கொண்ட உறுதியான கணக்கீடு — கணக்கு தேவையில்லை, வங்கி விவரங்கள் தேவையில்லை, இந்த உலாவி தாவலைத் தாண்டி எதுவும் சேமிக்கப்படாது.",
+      "நான்கு குறுகிய படிகள்: உங்கள் இலக்கு, உங்கள் பட்ஜெட், ஒரு பங்களிப்பு மற்றும் காலக்கெடு, பின்னர் திரவத்தன்மை மற்றும் இடர். ஒவ்வொரு முடிவும் நீங்கள் உள்ளிடுவதை அடிப்படையாகக் கொண்ட உறுதியான கணக்கீடு — கணக்கோ வங்கி விவரங்களோ தேவையில்லை; திட்டத்தைக் கணக்கில் சேமிக்க நீங்கள் தேர்வு செய்தால் மட்டுமே எதுவும் இந்த உலாவியை விட்டு வெளியேறும்.",
     workedExampleHeading: "ஒரு செயல்முறை உதாரணம்: ரூ. 1,000,000 ஐ அடைதல்",
     workedExampleParagraph:
       "மாதாந்திர ரூ. 45,000 சம்பளத்திற்கு: தொடக்க இருப்பு இல்லை, நிலையான மாத இறுதி பங்களிப்புகள், நிலையான கற்பனையான வருடாந்திர வருவாய். வரி, கட்டணங்கள் மற்றும் பணவீக்கம் இந்த எளிய விளக்கத்திலிருந்து விலக்கப்பட்டுள்ளன.",

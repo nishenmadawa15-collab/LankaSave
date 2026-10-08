@@ -9,6 +9,13 @@ import ThemeToggle from "./ThemeToggle";
 import { usePathname } from "next/navigation";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useActiveSection } from "@/lib/useActiveSection";
+import { ACCOUNTS_ENABLED } from "./account/config";
+import {
+  AccountLocaleSync,
+  HeaderAccountDesktop,
+  HeaderAccountMobile,
+  HeaderAccountUtilityText,
+} from "./account/HeaderAccount";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -89,7 +96,11 @@ export default function SiteHeader() {
         <div className="mx-auto flex h-10 max-w-6xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
           <p className="flex items-center gap-2 font-medium text-ink-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-            {dict.header.accountsComingSoon}
+            {ACCOUNTS_ENABLED ? (
+              <HeaderAccountUtilityText />
+            ) : (
+              dict.header.accountsComingSoon
+            )}
           </p>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
@@ -141,7 +152,9 @@ export default function SiteHeader() {
             ))}
           </nav>
 
+          {/* Everything in here counts toward the nav-fit measurement above, account controls included. */}
           <div ref={actionsRef} inert={!navFits} className={`hidden shrink-0 items-center gap-3 lg:flex ${desktopHidden}`}>
+            {ACCOUNTS_ENABLED && <HeaderAccountDesktop />}
             <Link
               href="/#calculator"
               className="group inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gold px-5 text-sm font-bold text-gold-foreground shadow-sm shadow-gold/30 transition-all motion-safe:duration-150 hover:bg-gold-hover hover:shadow-md motion-safe:hover:-translate-y-0.5"
@@ -228,7 +241,11 @@ export default function SiteHeader() {
                     <LanguageSwitcher />
                     <ThemeToggle withLabel />
                   </div>
-                  <span className="text-xs font-medium text-ink-muted">{dict.header.mobileAccountsLine}</span>
+                  {ACCOUNTS_ENABLED ? (
+                    <HeaderAccountMobile onNavigate={() => setMenuOpen(false)} />
+                  ) : (
+                    <span className="text-xs font-medium text-ink-muted">{dict.header.mobileAccountsLine}</span>
+                  )}
                   <Link
                     href="/#calculator"
                     onClick={() => setMenuOpen(false)}
@@ -243,6 +260,7 @@ export default function SiteHeader() {
           )}
         </AnimatePresence>
       </header>
+      {ACCOUNTS_ENABLED && <AccountLocaleSync />}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yald
 import { MotionConfig } from "framer-motion";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { themeInitScript } from "@/lib/themeScript";
+import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // English: Plus Jakarta Sans. Sinhala: Noto Sans Sinhala for body text (most legible
@@ -40,10 +41,50 @@ const anekTamil = Anek_Tamil({
   display: "swap",
 });
 
+// Titles: pages set a short title ("Privacy policy"); the template adds the brand.
+// Open Graph / Twitter titles and descriptions are deliberately not set here, so
+// each page's own title and description flow into its share cards. No canonical
+// here either — a canonical in the root layout would be inherited by every page.
 export const metadata: Metadata = {
-  title: "LankaSave — Plan your savings goal",
-  description:
-    "A Sri Lanka-first savings and investment goal planner. Enter your budget, set a goal and compare verified, dated deposit and savings products.",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: "LankaSave — Savings & investment goal planner for Sri Lanka",
+    template: "%s — LankaSave",
+  },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "savings calculator Sri Lanka",
+    "savings goal planner",
+    "fixed deposit Sri Lanka",
+    "FD rates Sri Lanka",
+    "LKR savings plan",
+    "investment planner Sri Lanka",
+    "Sinhala",
+    "Tamil",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_LK",
+    alternateLocale: ["si_LK", "ta_LK"],
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
+  formatDetection: { telephone: false, email: false, address: false },
+  // See isIndexable() in src/lib/site.ts: a Netlify preview of a real domain is noindexed.
+  robots: SITE_INDEXABLE
+    ? { index: true, follow: true }
+    : { index: false, follow: true, googleBot: { index: false, follow: true } },
 };
 
 export const viewport: Viewport = {

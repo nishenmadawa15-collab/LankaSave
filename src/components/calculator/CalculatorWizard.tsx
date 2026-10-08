@@ -26,6 +26,9 @@ import { matchPlans, type PlanMatch } from "@/lib/plans";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatDuration, formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
+import { ACCOUNTS_ENABLED } from "@/components/account/config";
+import { takeOpenPlan, takeReturnForm } from "@/components/account/openPlan";
+import SaveToAccount, { type LoadedPlanRef } from "@/components/account/SaveToAccount";
 import PlanMatches from "./PlanMatches";
 import ProjectionChart from "./ProjectionChart";
 
@@ -133,6 +136,10 @@ export default function CalculatorWizard() {
   const [touchedSteps, setTouchedSteps] = useState<Set<number>>(new Set());
   const [saveEnabled, setSaveEnabled] = useState(false);
   const [restoredNotice, setRestoredNotice] = useState(false);
+  // A plan opened from the account page (Update vs. Save as new), and its notices.
+  const [loadedPlan, setLoadedPlan] = useState<LoadedPlanRef | null>(null);
+  const [loadedNotice, setLoadedNotice] = useState<string | null>(null);
+  const [returnedNotice, setReturnedNotice] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
 
@@ -142,8 +149,29 @@ export default function CalculatorWizard() {
   // doing this during render would cause a hydration mismatch instead.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (!hasSaveConsent()) return;
-    setSaveEnabled(true);
+    const consent = hasSaveConsent();
+    if (consent) setSaveEnabled(true);
+    if (ACCOUNTS_ENABLED) {
+      // A plan opened from the account page wins over the browser draft, and so
+      // do entries kept while the visitor signed in to save them. Both are
+      // read once and removed (see takeOpenPlan / takeReturnForm).
+      const opened = takeOpenPlan();
+      if (opened) {
+        setForm(sanitizeDraftForm(opened.inputs));
+        setStep(0);
+        setLoadedPlan({ id: opened.id, name: opened.name });
+        setLoadedNotice(opened.name);
+        return;
+      }
+      const returned = takeReturnForm();
+      if (returned) {
+        setForm(sanitizeDraftForm(returned));
+        setStep(3);
+        setReturnedNotice(true);
+        return;
+      }
+    }
+    if (!consent) return;
     const draft = loadDraft<unknown>();
     if (draft) {
       setForm(sanitizeDraftForm(draft.form));
@@ -172,6 +200,13 @@ export default function CalculatorWizard() {
     setTouchedSteps(new Set());
     setStep(0);
     setRestoredNotice(false);
+    forgetLoadedPlan();
+  }
+
+  function forgetLoadedPlan() {
+    setLoadedPlan(null);
+    setLoadedNotice(null);
+    setReturnedNotice(false);
   }
 
   const affordableContribution = useMemo(() => {
@@ -383,6 +418,24 @@ export default function CalculatorWizard() {
         </div>
       )}
 
+      {loadedNotice !== null && (
+        <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-accent-soft px-4 py-2 text-xs text-ink">
+          <span className="min-w-0 break-words">{formatTemplate(dict.account.save.loadedNotice, { name: loadedNotice })}</span>
+          <button type="button" onClick={() => setLoadedNotice(null)} className="min-h-10 shrink-0 font-semibold text-primary">
+            {dict.wizard.dismiss}
+          </button>
+        </div>
+      )}
+
+      {returnedNotice && (
+        <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-accent-soft px-4 py-2 text-xs text-ink">
+          <span>{dict.account.save.returnedNotice}</span>
+          <button type="button" onClick={() => setReturnedNotice(false)} className="min-h-10 shrink-0 font-semibold text-primary">
+            {dict.wizard.dismiss}
+          </button>
+        </div>
+      )}
+
       {showSummary && (
         <div
           ref={summaryRef}
@@ -582,6 +635,9 @@ export default function CalculatorWizard() {
                 startingBalance={toNumber(form.startingBalance)}
                 preview={livePreview}
                 plans={plans}
+                form={form}
+                loadedPlan={loadedPlan}
+                onLoadedPlanChange={setLoadedPlan}
               />
             )}
           </div>
@@ -624,6 +680,7 @@ export default function CalculatorWizard() {
               setForm(initialState);
               setTouchedSteps(new Set());
               setStep(0);
+              forgetLoadedPlan();
             }}
             className="min-h-12 rounded-full border border-border-soft px-6 text-sm font-semibold text-ink hover:bg-accent-soft"
           >
@@ -759,11 +816,17 @@ function ExportPlanSection({
   plans,
   startingBalance,
   annualReturnPct,
+  form,
+  loadedPlan,
+  onLoadedPlanChange,
 }: {
   preview: Extract<LivePreview, { mode: "plan" }>;
   plans: PlanMatch[];
   startingBalance: number;
   annualReturnPct: string;
+  form: FormState;
+  loadedPlan: LoadedPlanRef | null;
+  onLoadedPlanChange: (plan: LoadedPlanRef | null) => void;
 }) {
   const dict = useDictionary();
   const ex = dict.wizard.exportSection;
@@ -810,6 +873,10 @@ function ExportPlanSection({
           {ex.savePdf}
         </button>
       </div>
+
+      {ACCOUNTS_ENABLED && (
+        <SaveToAccount inputs={form} loadedPlan={loadedPlan} onLoadedPlanChange={onLoadedPlanChange} />
+      )}
 
       {/* Hidden on screen; shown only by the print stylesheet (globals.css) when "Save as PDF" triggers window.print(). */}
       <div id="print-plan-summary" className="hidden print:block">

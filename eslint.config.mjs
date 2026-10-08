@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Hosting bundle built by scripts/package-standalone.mjs
+    "dist/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

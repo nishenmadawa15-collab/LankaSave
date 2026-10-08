@@ -1,0 +1,186 @@
+"use client";
+
+import Link from "next/link";
+import { Fragment } from "react";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import {
+  draftNotices,
+  legalUi,
+  privacyContent,
+  splitPlaceholders,
+  termsContent,
+  type LegalBlock,
+} from "@/lib/legalContent";
+
+export type LegalKind = "privacy" | "terms";
+
+const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
+  privacy: { kind: "terms", href: "/terms" },
+  terms: { kind: "privacy", href: "/privacy" },
+};
+
+/**
+ * Privacy policy / terms of use, in the visitor's language. The server renders
+ * English (like every page); the saved language is applied once mounted.
+ */
+export default function LegalDocumentView({ kind }: { kind: LegalKind }) {
+  const { locale } = useLocale();
+  const ui = legalUi[locale];
+  const doc = (kind === "privacy" ? privacyContent : termsContent)[locale];
+  const other = OTHER[kind];
+  const otherTitle = other.kind === "privacy" ? ui.privacyLink : ui.termsLink;
+
+  return (
+    <div lang={locale === "en" ? undefined : locale}>
+      <header className="bg-hero text-white">
+        <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
+          >
+            {ui.backHome}
+          </Link>
+          <h1 className="mt-6 text-3xl font-extrabold leading-tight sm:text-[2.6rem]">{doc.title}</h1>
+          <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{doc.summary}</p>
+          <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+            {ui.lastUpdatedLabel}: {ui.lastUpdatedDate}
+          </p>
+        </div>
+      </header>
+
+      <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+        {/* Draft notice — always shown in all three languages. */}
+        <div
+          role="note"
+          className="space-y-1.5 rounded-xl border-2 border-dashed border-warn/60 bg-warn-soft px-4 py-3 text-sm font-semibold leading-relaxed text-warn"
+        >
+          {draftNotices.map((notice) => (
+            <p key={notice.locale} lang={notice.locale}>
+              {notice.text}
+            </p>
+          ))}
+        </div>
+
+        {ui.translationNote && (
+          <p
+            role="note"
+            className="mt-4 rounded-xl border border-dashed border-gold/60 bg-surface-card px-4 py-3 text-sm leading-relaxed text-ink-muted"
+          >
+            {ui.translationNote}
+          </p>
+        )}
+
+        <p className="mt-4 text-xs leading-relaxed text-ink-muted">
+          <mark className="rounded bg-gold/30 px-1 text-ink">[…]</mark> {ui.placeholderNote}
+        </p>
+
+        <section aria-labelledby="legal-in-short" className="mt-10 rounded-2xl border border-border-soft bg-accent-soft/60 p-5 sm:p-6">
+          <h2 id="legal-in-short" className="text-lg font-bold text-ink">
+            {ui.inShort}
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {doc.highlights.map((item, i) => (
+              <li key={i} className="flex gap-2.5 text-[0.98rem] leading-relaxed text-ink-muted">
+                <CheckIcon />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <nav aria-labelledby="legal-toc" className="mt-10">
+          <h2 id="legal-toc" className="text-sm font-bold uppercase tracking-wide text-ink-muted">
+            {ui.onThisPage}
+          </h2>
+          <ol className="mt-2 grid gap-x-6 sm:grid-cols-2">
+            {doc.sections.map((section, i) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="flex min-h-10 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span className="tabular-nums w-5 shrink-0 text-ink-muted">{i + 1}.</span>
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="mt-12 space-y-10">
+          {doc.sections.map((section, i) => (
+            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`}>
+              <h2
+                id={`${section.id}-heading`}
+                className="border-l-4 border-gold pl-4 text-xl font-bold text-ink sm:text-2xl"
+              >
+                <span className="tabular-nums">{i + 1}.</span> {section.heading}
+              </h2>
+              <div className="mt-3 space-y-3">
+                {section.blocks.map((block, j) => (
+                  <Block key={j} block={block} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-border-soft pt-8">
+          <span className="text-sm text-ink-muted">{ui.alsoRead}:</span>
+          <Link
+            href={other.href}
+            className="inline-flex min-h-11 items-center rounded-full border border-border-soft bg-surface-card px-5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-accent-soft"
+          >
+            {otherTitle}
+          </Link>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function Block({ block }: { block: LegalBlock }) {
+  if (typeof block === "string") {
+    return (
+      <p className="text-[1.02rem] leading-relaxed text-ink-muted">
+        <RichText text={block} />
+      </p>
+    );
+  }
+  return (
+    <ul className="list-disc space-y-2 pl-6 text-[1.02rem] leading-relaxed text-ink-muted marker:text-primary">
+      {block.list.map((item, i) => (
+        <li key={i}>
+          <RichText text={item} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Renders [[placeholder]] markers as highlighted text so reviewers can't miss them. */
+export function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {splitPlaceholders(text).map((part, i) =>
+        part.placeholder ? (
+          <mark key={i} className="rounded bg-gold/30 px-1 font-semibold text-ink">
+            {part.text}
+          </mark>
+        ) : (
+          <Fragment key={i}>{part.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary">
+      <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15" />
+      <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

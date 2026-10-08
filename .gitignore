@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# hosting bundle built by scripts/package-standalone.mjs
+/dist/
+
+# the example env file has no secrets and must be committed
+!.env.example
