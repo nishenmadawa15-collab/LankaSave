@@ -123,3 +123,35 @@ export function formatLKR(amount: number): string {
     maximumFractionDigits: 2,
   }).format(roundToCents(amount));
 }
+
+export interface ProjectionPoint {
+  /** Month index, 0 = today (before any contribution). */
+  month: number;
+  /** Modeled balance at the end of this month. */
+  balance: number;
+  /** Starting balance plus contributions made so far (no growth). */
+  contributed: number;
+}
+
+/**
+ * Month-by-month balance path for charting, months 0..`months` inclusive. Uses the same
+ * month-end compounding as futureValue (closed form per month, so it matches it exactly
+ * at every point rather than accumulating rounding drift).
+ */
+export function projectionSeries(
+  startingBalance: number,
+  monthlyContribution: number,
+  annualReturnPct: number,
+  months: number
+): ProjectionPoint[] {
+  const total = Math.max(0, Math.floor(months));
+  const points: ProjectionPoint[] = [];
+  for (let month = 0; month <= total; month++) {
+    points.push({
+      month,
+      balance: futureValue(startingBalance, monthlyContribution, annualReturnPct, month),
+      contributed: roundToCents(startingBalance + monthlyContribution * month),
+    });
+  }
+  return points;
+}

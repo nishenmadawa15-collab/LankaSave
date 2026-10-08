@@ -198,6 +198,28 @@ export interface Dictionary {
       printPlansHeading: string;
       printDisclaimer: string;
     };
+    chart: {
+      title: string;
+      legendContributions: string;
+      legendProjected: string;
+      legendGrowth: string;
+      target: string; // "Target {amount}"
+      reachedIn: string; // "Reached in {time}"
+      today: string;
+      yearTick: string; // "Year {n}"
+      monthTick: string; // "Month {n}"
+      readoutTime: string; // "Month {month} · {time}"
+      hint: string;
+      showTable: string;
+      hideTable: string;
+      tableTime: string;
+      tableContributed: string;
+      tableProjected: string;
+      tableGrowth: string;
+      summary: string; // "After {time}, saving {monthly} a month, ... {balance} ... {contributed} ... {growth}."
+      summaryReached: string; // "The {target} target is reached in {reached}."
+      summaryShort: string; // "That is {amount} short of the {target} target."
+    };
   };
   planMatches: {
     intro: string;
@@ -447,6 +469,28 @@ const en: Dictionary = {
       printDisclaimer:
         "Illustrative, deterministic calculation — not a promised return. Taxes, fees and inflation are excluded. Verified product rates are dated snapshots — always confirm current rates with the provider before investing. LankaSave is a research and product-design specification, not a licensed financial adviser.",
     },
+    chart: {
+      title: "Your balance over time",
+      legendContributions: "Your contributions",
+      legendProjected: "Projected balance",
+      legendGrowth: "Modeled growth",
+      target: "Target {amount}",
+      reachedIn: "Reached in {time}",
+      today: "Today",
+      yearTick: "Year {n}",
+      monthTick: "Month {n}",
+      readoutTime: "Month {month} · {time}",
+      hint: "Tap or drag across the chart, or focus it and use the arrow keys, to see any month.",
+      showTable: "Show as table",
+      hideTable: "Hide table",
+      tableTime: "Time",
+      tableContributed: "You contributed",
+      tableProjected: "Projected balance",
+      tableGrowth: "Modeled growth",
+      summary: "After {time}, saving {monthly} a month, your projected balance is {balance}: {contributed} from you and {growth} in modeled growth.",
+      summaryReached: "The {target} target is reached in {reached}.",
+      summaryShort: "That is {amount} short of the {target} target.",
+    },
   },
   planMatches: {
     intro: "Answer the liquidity and loss-tolerance questions above to see which of the three plan types may fit.",
@@ -694,6 +738,28 @@ const si: Dictionary = {
       printDisclaimer:
         "නිදර්ශනාත්මක, නිශ්චිත ගණනයකි — පොරොන්දු වූ ප්‍රතිලාභයක් නොවේ. බදු, ගාස්තු සහ උද්ධමනය බැහැර කර ඇත. තහවුරු කළ නිෂ්පාදන අනුපාත දින සටහන් කළ දත්ත සාම්පල වේ — ආයෝජනය කිරීමට පෙර සැමවිටම වත්මන් අනුපාත සපයන්නා සමඟ තහවුරු කර ගන්න. LankaSave යනු බලපත්‍රලාභී මූල්‍ය උපදේශකයෙකු නොව, පර්යේෂණ හා නිෂ්පාදන-සැලසුම් පිරිවිතරයකි.",
     },
+    chart: {
+      title: "කාලයත් සමඟ ඔබේ ශේෂය",
+      legendContributions: "ඔබේ දායකත්වය",
+      legendProjected: "පුරෝකථිත ශේෂය",
+      legendGrowth: "ආදර්ශිත වර්ධනය",
+      target: "ඉලක්කය {amount}",
+      reachedIn: "{time} තුළ ළඟා වේ",
+      today: "අද",
+      yearTick: "වසර {n}",
+      monthTick: "මාසය {n}",
+      readoutTime: "මාසය {month} · {time}",
+      hint: "ඕනෑම මාසයක් බැලීමට ප්‍රස්තාරය මත තට්ටු කරන්න හෝ ඇදගෙන යන්න, නැතහොත් එය තෝරා ඊතල යතුරු භාවිත කරන්න.",
+      showTable: "වගුවක් ලෙස පෙන්වන්න",
+      hideTable: "වගුව සඟවන්න",
+      tableTime: "කාලය",
+      tableContributed: "ඔබේ දායකත්වය",
+      tableProjected: "පුරෝකථිත ශේෂය",
+      tableGrowth: "ආදර්ශිත වර්ධනය",
+      summary: "මසකට {monthly} බැගින් ඉතිරි කළහොත්, {time} කට පසු ඔබේ පුරෝකථිත ශේෂය {balance} වේ: ඉන් {contributed} ඔබෙන් වන අතර {growth} ආදර්ශිත වර්ධනයයි.",
+      summaryReached: "{target} ඉලක්කයට {reached} තුළ ළඟා වේ.",
+      summaryShort: "එය {target} ඉලක්කයට වඩා {amount} කින් අඩුයි.",
+    },
   },
   planMatches: {
     intro: "සුදුසු සැලසුම් වර්ග තුනෙන් කුමක් ගැලපේදැයි බැලීමට ඉහත ද්‍රවශීලතා සහ අලාභ ඉවසීම් ප්‍රශ්නවලට පිළිතුරු දෙන්න.",
@@ -940,6 +1006,28 @@ const ta: Dictionary = {
       printPlansHeading: "பொருத்தமான திட்ட வகைகள்",
       printDisclaimer:
         "விளக்கமான, உறுதியான கணக்கீடு — உறுதியளிக்கப்பட்ட வருவாய் அல்ல. வரி, கட்டணங்கள் மற்றும் பணவீக்கம் விலக்கப்பட்டுள்ளன. சரிபார்க்கப்பட்ட தயாரிப்பு விகிதங்கள் தேதியிடப்பட்ட தரவு எடுத்துக்காட்டுகள் — முதலீடு செய்வதற்கு முன் எப்போதும் வழங்குநரிடம் தற்போதைய விகிதங்களை உறுதிப்படுத்திக் கொள்ளவும். LankaSave ஒரு உரிமம் பெற்ற நிதி ஆலோசகர் அல்ல, ஆராய்ச்சி மற்றும் தயாரிப்பு-வடிவமைப்பு விவரக்குறிப்பு ஆகும்.",
+    },
+    chart: {
+      title: "காலப்போக்கில் உங்கள் இருப்பு",
+      legendContributions: "உங்கள் பங்களிப்புகள்",
+      legendProjected: "கணிக்கப்பட்ட இருப்பு",
+      legendGrowth: "மாதிரி வளர்ச்சி",
+      target: "இலக்கு {amount}",
+      reachedIn: "{time} இல் அடையப்படும்",
+      today: "இன்று",
+      yearTick: "ஆண்டு {n}",
+      monthTick: "மாதம் {n}",
+      readoutTime: "மாதம் {month} · {time}",
+      hint: "எந்த மாதத்தையும் பார்க்க வரைபடத்தில் தட்டவும் அல்லது இழுக்கவும், அல்லது அதைத் தேர்ந்தெடுத்து அம்புக்குறி விசைகளைப் பயன்படுத்தவும்.",
+      showTable: "அட்டவணையாகக் காட்டு",
+      hideTable: "அட்டவணையை மறை",
+      tableTime: "காலம்",
+      tableContributed: "உங்கள் பங்களிப்பு",
+      tableProjected: "கணிக்கப்பட்ட இருப்பு",
+      tableGrowth: "மாதிரி வளர்ச்சி",
+      summary: "மாதம் {monthly} சேமித்தால், {time} பிறகு உங்கள் கணிக்கப்பட்ட இருப்பு {balance}: அதில் {contributed} உங்களிடமிருந்து, {growth} மாதிரி வளர்ச்சி.",
+      summaryReached: "{target} இலக்கு {reached} இல் அடையப்படும்.",
+      summaryShort: "இது {target} இலக்கை விட {amount} குறைவு.",
     },
   },
   planMatches: {

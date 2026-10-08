@@ -28,6 +28,7 @@ import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
 import PlanMatches from "./PlanMatches";
+import ProjectionChart from "./ProjectionChart";
 
 interface FormState {
   targetAmount: string;
@@ -551,6 +552,16 @@ export default function CalculatorWizard() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {livePreview?.mode === "plan" && (step === 2 || step === 3) && (
+        <ProjectionChart
+          targetAmount={livePreview.targetAmount}
+          startingBalance={toNumber(form.startingBalance)}
+          monthlyContribution={livePreview.monthlyContribution}
+          annualReturnPct={toNumber(form.annualReturnPct)}
+          months={livePreview.months}
+        />
+      )}
 
       <div className="mt-8 flex items-center justify-between gap-3">
         <button
