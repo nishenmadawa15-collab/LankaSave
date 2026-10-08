@@ -1,0 +1,125 @@
+// Budget/goal calculation engine — spec section 9.
+// Pure functions, no React/DOM — keeps the math independently testable
+// against month-by-month iteration per the section 12 acceptance checks.
+
+const MAX_MONTHS_SEARCH = 1200; // 100-year practical search cap
+
+/** Round a money amount to the nearest cent, avoiding float drift across compounding/summation. */
+export function roundToCents(amount: number): number {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+export interface CalculationInputs {
+  targetAmount: number;
+  startingBalance: number;
+  months: number;
+  monthlyContribution: number;
+  annualReturnPct: number;
+}
+
+export interface CalculationResult {
+  monthlyRate: number;
+  projectedBalance: number;
+  contributed: number;
+  modeledGrowth: number;
+  requiredContribution: number;
+  monthsToTarget: number | null;
+  onTrack: boolean;
+}
+
+export function monthlyRateFromAnnual(annualReturnPct: number): number {
+  return Math.pow(1 + annualReturnPct / 100, 1 / 12) - 1;
+}
+
+export function futureValue(
+  startingBalance: number,
+  monthlyContribution: number,
+  annualReturnPct: number,
+  months: number
+): number {
+  if (months <= 0) return roundToCents(startingBalance);
+  if (annualReturnPct === 0) {
+    return roundToCents(startingBalance + monthlyContribution * months);
+  }
+  const r = monthlyRateFromAnnual(annualReturnPct);
+  const growth = Math.pow(1 + r, months);
+  return roundToCents(startingBalance * growth + (monthlyContribution * (growth - 1)) / r);
+}
+
+/** Monthly contribution required to hit targetAmount in exactly `months`, clamped to zero. */
+export function requiredMonthlyContribution(
+  targetAmount: number,
+  startingBalance: number,
+  annualReturnPct: number,
+  months: number
+): number {
+  if (months <= 0) {
+    return targetAmount > startingBalance ? Infinity : 0;
+  }
+  if (annualReturnPct === 0) {
+    return roundToCents(Math.max(0, (targetAmount - startingBalance) / months));
+  }
+  const r = monthlyRateFromAnnual(annualReturnPct);
+  const growth = Math.pow(1 + r, months);
+  const fvStart = startingBalance * growth;
+  const required = ((targetAmount - fvStart) * r) / (growth - 1);
+  return roundToCents(Math.max(0, required));
+}
+
+/** First whole month the balance reaches targetAmount, iterating month by month. Null if unreached within the search cap. */
+export function monthsToReachTarget(
+  targetAmount: number,
+  startingBalance: number,
+  monthlyContribution: number,
+  annualReturnPct: number,
+  maxMonths: number = MAX_MONTHS_SEARCH
+): number | null {
+  if (startingBalance >= targetAmount) return 0;
+  const r = monthlyRateFromAnnual(annualReturnPct);
+  let balance = startingBalance;
+  for (let month = 1; month <= maxMonths; month++) {
+    balance = roundToCents(
+      annualReturnPct === 0 ? balance + monthlyContribution : balance * (1 + r) + monthlyContribution
+    );
+    if (balance >= targetAmount) return month;
+  }
+  return null;
+}
+
+export function calculate(inputs: CalculationInputs): CalculationResult {
+  const { targetAmount, startingBalance, months, monthlyContribution, annualReturnPct } = inputs;
+  const projectedBalance = futureValue(startingBalance, monthlyContribution, annualReturnPct, months);
+  const contributed = roundToCents(startingBalance + monthlyContribution * months);
+  const modeledGrowth = roundToCents(projectedBalance - contributed);
+  const requiredContribution = requiredMonthlyContribution(targetAmount, startingBalance, annualReturnPct, months);
+  const monthsToTarget = monthsToReachTarget(targetAmount, startingBalance, monthlyContribution, annualReturnPct);
+  const onTrack = projectedBalance >= targetAmount - 0.005;
+
+  return {
+    monthlyRate: monthlyRateFromAnnual(annualReturnPct),
+    projectedBalance,
+    contributed,
+    modeledGrowth,
+    requiredContribution,
+    monthsToTarget,
+    onTrack,
+  };
+}
+
+export function formatMonthsAsYears(months: number): string {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  if (y === 0) return `${m} month${m === 1 ? "" : "s"}`;
+  if (m === 0) return `${y} year${y === 1 ? "" : "s"}`;
+  return `${y}y ${m}m`;
+}
+
+export function formatLKR(amount: number): string {
+  if (!Number.isFinite(amount)) return "—";
+  return new Intl.NumberFormat("en-LK", {
+    style: "currency",
+    currency: "LKR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(roundToCents(amount));
+}

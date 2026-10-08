@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LankaSave
 
-## Getting Started
+Landing page prototype for LankaSave — a provider-neutral Sri Lanka savings
+and investment goal planner. See `Sri-Lanka-Savings-Website-Plan (3).md` for
+the full product specification.
 
-First, run the development server:
+This is a static front-end prototype only: no accounts, calculator logic,
+database or backend. It renders the homepage design from the spec (section
+16/26) using the approved brand assets.
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/page.tsx` — homepage sections (hero, calculator teaser, verified
+  product snapshot, how-it-works, learning guides, reviews empty state)
+- `src/components/SiteHeader.tsx` — sticky nav with accessible mobile menu
+- `src/components/SiteFooter.tsx` — methodology/footer links
+- `src/app/globals.css` — design tokens (colors, type) from spec section 16
+- `public/images/` — family hero, small-business, and logo assets
 
-## Learn More
+## Next steps
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Per the spec's phased plan, later work is a separate effort: the real
+budget/goal calculator engine, verified product data, authentication,
+admin panel, trilingual (Sinhala/English/Tamil) content, and PDF/CSV export.
