@@ -3,19 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-
-const navLinks = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#products", label: "Verified products" },
-  { href: "#learning", label: "Learning" },
-  { href: "#reviews", label: "Reviews" },
-  { href: "#methodology", label: "Methodology" },
-];
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useDictionary } from "@/lib/i18n/useDictionary";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const dict = useDictionary();
+
+  const navLinks = [
+    { href: "#how-it-works", label: dict.nav.howItWorks },
+    { href: "#products", label: dict.nav.products },
+    { href: "#learning", label: dict.nav.learning },
+    { href: "#reviews", label: dict.nav.reviews },
+    { href: "#methodology", label: dict.nav.methodology },
+  ];
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -39,7 +42,7 @@ export default function SiteHeader() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
-        Skip to content
+        {dict.skipToContent}
       </a>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="LankaSave home">
@@ -66,14 +69,15 @@ export default function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <LanguageSwitcher />
           <span className="rounded-full border border-border-soft px-3 py-1.5 text-xs font-medium text-ink-muted">
-            Accounts coming soon
+            {dict.header.accountsComingSoon}
           </span>
           <a
             href="#calculator"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors motion-safe:duration-150 hover:bg-primary-hover"
           >
-            Plan my goal
+            {dict.header.planMyGoal}
           </a>
         </div>
 
@@ -83,7 +87,7 @@ export default function SiteHeader() {
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-label={menuOpen ? dict.header.closeMenu : dict.header.openMenu}
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-soft text-ink lg:hidden"
         >
           {menuOpen ? (
@@ -127,18 +131,14 @@ export default function SiteHeader() {
             ))}
           </nav>
           <div className="mt-4 flex flex-col gap-3 border-t border-border-soft pt-4">
-            <span className="text-xs font-medium text-ink-muted">
-              සිංහල · English · தமிழ் — full trilingual support planned
-            </span>
-            <span className="text-xs font-medium text-ink-muted">
-              Accounts, sign-in and saved plans are coming soon.
-            </span>
+            <LanguageSwitcher />
+            <span className="text-xs font-medium text-ink-muted">{dict.header.mobileAccountsLine}</span>
             <a
               href="#calculator"
               onClick={() => setMenuOpen(false)}
               className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground"
             >
-              Plan my goal
+              {dict.header.planMyGoal}
             </a>
           </div>
         </div>

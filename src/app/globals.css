@@ -22,7 +22,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-border-soft: var(--border-soft);
-  --font-sans: var(--font-noto-sans);
+  --font-sans: var(--font-noto-sans), var(--font-noto-sans-sinhala), var(--font-noto-sans-tamil);
 }
 
 body {

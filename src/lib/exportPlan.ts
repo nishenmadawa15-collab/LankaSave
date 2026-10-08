@@ -2,7 +2,7 @@
 // No backend: everything here runs in the browser against data already on screen.
 
 import { formatLKR, formatMonthsAsYears, type CalculationResult } from "./calculator";
-import type { PlanMatch } from "./plans";
+import type { Product } from "./products";
 
 export interface PlanExportData {
   generatedAt: Date;
@@ -12,7 +12,8 @@ export interface PlanExportData {
   monthlyContribution: number;
   annualReturnPct: number;
   result: CalculationResult;
-  eligiblePlans: PlanMatch[];
+  /** Plan names already resolved to the user's language by the caller. */
+  eligiblePlans: { name: string; eligible: boolean; candidateProducts: Product[] }[];
 }
 
 function csvEscape(value: string): string {

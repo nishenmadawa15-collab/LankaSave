@@ -1,0 +1,901 @@
+// Trilingual UI dictionary. Covers the interactive product end-to-end: nav,
+// footer, hero, the calculator wizard and its live preview/export, and plan
+// matching. Long-form learning-guide articles are intentionally NOT translated
+// here — see src/lib/guides.ts's header comment for why.
+
+import type { Locale } from "./locale";
+
+export interface Dictionary {
+  skipToContent: string;
+  nav: {
+    howItWorks: string;
+    products: string;
+    learning: string;
+    reviews: string;
+    methodology: string;
+  };
+  header: {
+    accountsComingSoon: string;
+    planMyGoal: string;
+    openMenu: string;
+    closeMenu: string;
+    mobileLanguageLine: string;
+    mobileAccountsLine: string;
+    languageSwitcherLabel: string;
+  };
+  hero: {
+    heading: string;
+    paragraph: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    disclaimer: string;
+    liveBadgeLine1: string;
+    liveBadgeLine2: string;
+  };
+  calculatorSection: {
+    heading: string;
+    paragraph: string;
+    workedExampleHeading: string;
+    workedExampleParagraph: string;
+    tableCaption: string;
+    tableHeaders: {
+      monthlySaving: string;
+      salaryShare: string;
+      at0: string;
+      at8: string;
+      at10: string;
+    };
+    tableFootnote: string;
+    businessHeading: string;
+    businessParagraph: string;
+  };
+  products: {
+    heading: string;
+    paragraph: string;
+  };
+  howItWorks: {
+    heading: string;
+    paragraph: string;
+    steps: { title: string; detail: string }[];
+  };
+  learning: {
+    heading: string;
+    paragraph: string;
+    minRead: string; // "{n} min read" — {n} replaced at render time
+  };
+  reviews: {
+    heading: string;
+    noReviews: string;
+    noReviewsDetail: string;
+  };
+  footer: {
+    tagline: string;
+    methodologyHeading: string;
+    methodologyItems: string[];
+    planningToolsHeading: string;
+    planningToolsBudget: string;
+    planningToolsProducts: string;
+    planningToolsLearning: string;
+    languagesHeading: string;
+    languagesDetail: string;
+    legal1: string;
+    legal2: string; // "© {year} LankaSave. ..." — {year} replaced at render time
+  };
+  wizard: {
+    validation: {
+      required: string; // "Enter {label}."
+      mustBeNumber: string; // "{label} must be a number."
+      mustBeAtLeast: string; // "{label} must be at least {min}."
+      mustBeAtMost: string; // "{label} must be at most {max}."
+      labels: {
+        targetAmount: string;
+        startingBalance: string;
+        monthlyIncome: string;
+        monthlyExpenses: string;
+        monthlyDebt: string;
+        monthlyBuffer: string;
+        months: string;
+        monthlyContribution: string;
+        annualReturnPct: string;
+      };
+    };
+    stepLabels: string[];
+    saveTitle: string;
+    saveDescription: string;
+    clearDraft: string;
+    restoredNotice: string;
+    dismiss: string;
+    fixErrors: string;
+    back: string;
+    next: string;
+    startOver: string;
+    step0: {
+      targetLabel: string;
+      targetHelp: string;
+      startingLabel: string;
+      startingHelp: string;
+    };
+    step1: {
+      incomeLabel: string;
+      incomeHelp: string;
+      expensesLabel: string;
+      expensesHelp: string;
+      debtLabel: string;
+      debtHelp: string;
+      bufferLabel: string;
+      bufferHelp: string;
+      affordablePlaceholder: string;
+      affordableNegative: string; // "Your expenses... exceed your income by {amount} a month. Consider..."
+      affordablePositive: string; // "Affordable monthly contribution: {amount}. You can use this..."
+    };
+    step2: {
+      deadlineLabel: string;
+      deadlineHelp: string; // "{years} from now."
+      contributionLabel: string;
+      contributionHelpDefault: string;
+      contributionHelpWarn: string;
+      returnLabel: string;
+      returnHelp: string;
+    };
+    step3: {
+      liquidityLegend: string;
+      liquidityHelp: string;
+      liquidityAnytime: string;
+      liquiditySome: string;
+      liquidityLocked: string;
+      lossLegend: string;
+      lossHelp: string;
+      lossNo: string;
+      lossYes: string;
+    };
+    livePreview: {
+      badge: string;
+      placeholder: string;
+      requiredOnlyLead: string; // "To reach your goal in {years}, save"
+      perMonth: string;
+      requiredOnlyNote: string;
+      projectedBalance: string;
+      onTrackReached: string; // "On track — reached in {time}"
+      onTrackDeadline: string;
+      shortBy: string; // "Short by {amount}"
+      monthlyContribution: string;
+      totalContributed: string;
+      modeledGrowth: string;
+      needInstead: string;
+      usingAffordableNote: string;
+      hypotheticalNote: string; // "Hypothetical {rate}% annual return. Illustrative, not a promised outcome."
+    };
+    exportSection: {
+      heading: string;
+      description: string;
+      downloadCsv: string;
+      savePdf: string;
+      printTitle: string;
+      printGenerated: string; // "Generated {date}"
+      printInputsHeading: string;
+      printResultsHeading: string;
+      printPlansHeading: string;
+      printDisclaimer: string;
+    };
+  };
+  planMatches: {
+    intro: string;
+    introEmpty: string;
+    noMatch: string;
+    heading: string;
+    matches: string;
+    notShown: string;
+    bestRate: string;
+    capitalPreservation: {
+      name: string;
+      purpose: string;
+      limitation: string;
+      reasonYes: string;
+      reasonDefault: string;
+    };
+    flexibleSavings: {
+      name: string;
+      purpose: string;
+      limitation: string;
+      reasonLocked: string;
+      reasonDefault: string;
+    };
+    longTermGrowth: {
+      name: string;
+      purpose: string;
+      limitation: string;
+      reasonNotYes: string;
+      reasonShort: string;
+      reasonDefault: string;
+    };
+  };
+}
+
+const en: Dictionary = {
+  skipToContent: "Skip to content",
+  nav: {
+    howItWorks: "How it works",
+    products: "Verified products",
+    learning: "Learning",
+    reviews: "Reviews",
+    methodology: "Methodology",
+  },
+  header: {
+    accountsComingSoon: "Accounts coming soon",
+    planMyGoal: "Plan my goal",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    mobileLanguageLine: "සිංහල · English · தமிழ்",
+    mobileAccountsLine: "Accounts, sign-in and saved plans are coming soon.",
+    languageSwitcherLabel: "Language",
+  },
+  hero: {
+    heading: "Know how much to save, and when you'll reach your goal.",
+    paragraph:
+      "Enter your income and expenses, set a target, and see an affordable monthly contribution — plus verified, dated Sri Lankan savings and deposit options to compare. No bank credentials, no NIC, no obligation.",
+    ctaPrimary: "Plan my goal",
+    ctaSecondary: "See how it works",
+    disclaimer:
+      "Research and product specification stage. Calculations shown are illustrative; live product data and accounts are not yet active.",
+    liveBadgeLine1: "Your result, live",
+    liveBadgeLine2: "Updates as you type",
+  },
+  calculatorSection: {
+    heading: "Plan your goal",
+    paragraph:
+      "Four short steps: your goal, your budget, a contribution and deadline, then liquidity and risk. Every result is a deterministic calculation from what you enter — no account, no bank details, nothing saved beyond this browser tab.",
+    workedExampleHeading: "A worked example: reaching LKR 1,000,000",
+    workedExampleParagraph:
+      "For a LKR 45,000 monthly salary: no starting balance, fixed month-end contributions, a constant hypothetical annual return. Taxes, fees and inflation are excluded from this simple illustration.",
+    tableCaption: "Years to reach LKR 1,000,000 at different monthly savings amounts and hypothetical return rates",
+    tableHeaders: {
+      monthlySaving: "Monthly saving",
+      salaryShare: "Salary share",
+      at0: "At 0% return",
+      at8: "At hypothetical 8%",
+      at10: "At hypothetical 10%",
+    },
+    tableFootnote: "Hypothetical scenarios, not promised returns. Use the calculator above for your own income, expenses and goal.",
+    businessHeading: "Saving for a business goal too",
+    businessParagraph:
+      "The same budget-to-goal approach works for shop owners and the self-employed planning stock, equipment or a cash buffer — alongside freelance and irregular income, not just a fixed salary.",
+  },
+  products: {
+    heading: "Verified product snapshot",
+    paragraph:
+      "A limited source snapshot, checked 4 October 2026 — not an exhaustive ranking of Sri Lanka's savings and investment market. An effective date is distinct from the date a page was checked. Always confirm current rates and conditions with the provider before investing.",
+  },
+  howItWorks: {
+    heading: "How planning works",
+    paragraph:
+      "Seven steps from budget to tracked progress. Up to three suitable plans are shown — never the same three investments for every person, and never a forced risk escalation to hit an unrealistic date.",
+    steps: [
+      { title: "Enter your budget", detail: "Income, recurring costs and an affordable monthly buffer." },
+      { title: "Set your goal", detail: "Target amount, deadline, starting balance and liquidity needs." },
+      {
+        title: "Compare up to three suitable plans",
+        detail: "Capital Preservation, Flexible Savings or Long-Term Growth — only the plans that pass eligibility.",
+      },
+      { title: "Select and inspect a plan", detail: "See candidate products, assumptions, fees and stress scenarios before choosing." },
+      { title: "Download or save", detail: "A dated PDF/CSV of the exact plan you selected." },
+      { title: "Update progress", detail: "Track actual contributions against the original forecast." },
+      { title: "Review your experience", detail: "Share a genuine review once you've used the planner." },
+    ],
+  },
+  learning: {
+    heading: "Learning guides",
+    paragraph: "Original, Sri Lanka-specific explanations written to stay accurate over time — not a thin page generated for every salary amount.",
+    minRead: "{n} min read",
+  },
+  reviews: {
+    heading: "User reviews",
+    noReviews: "No reviews yet.",
+    noReviewsDetail:
+      "LankaSave hasn't launched. Once signed-in users complete a planning session, genuine reviews will appear here — rating, date and review type always shown, never prefilled or purchased.",
+  },
+  footer: {
+    tagline: "A provider-neutral savings and investment goal planner for Sri Lanka. Research and product specification stage — not yet a deployed service.",
+    methodologyHeading: "Methodology",
+    methodologyItems: ["Calculation method & assumptions", "Source & data freshness policy", "Product coverage & corrections"],
+    planningToolsHeading: "Planning tools",
+    planningToolsBudget: "Budget & goal planner",
+    planningToolsProducts: "Verified product comparison",
+    planningToolsLearning: "Learning guides",
+    languagesHeading: "Languages",
+    languagesDetail: "Full trilingual interface, security flows and reports are a launch requirement, in progress.",
+    legal1:
+      "LankaSave is a research and product-design specification, not a licensed financial adviser or a deployed live data service. Published product figures are dated snapshots — always confirm current rates and conditions with the provider before investing.",
+    legal2: "© {year} LankaSave. Working brand name; domain, company-name and trademark checks are not yet complete.",
+  },
+  wizard: {
+    validation: {
+      required: "Enter {label}.",
+      mustBeNumber: "{label} must be a number.",
+      mustBeAtLeast: "{label} must be at least {min}.",
+      mustBeAtMost: "{label} must be at most {max}.",
+      labels: {
+        targetAmount: "your target amount",
+        startingBalance: "a starting balance",
+        monthlyIncome: "your monthly income",
+        monthlyExpenses: "your monthly expenses",
+        monthlyDebt: "your monthly debt repayments",
+        monthlyBuffer: "a monthly buffer",
+        months: "a deadline in months",
+        monthlyContribution: "a monthly contribution",
+        annualReturnPct: "an assumed annual return",
+      },
+    },
+    stepLabels: ["Goal", "Budget", "Contribution", "Review"],
+    saveTitle: "Save my progress in this browser",
+    saveDescription: "Stays on this device only — nothing is sent anywhere. Don't enable this on a shared or public computer.",
+    clearDraft: "Clear saved draft",
+    restoredNotice: "Resumed your saved draft from this browser.",
+    dismiss: "Dismiss",
+    fixErrors: "Please fix the following before continuing:",
+    back: "Back",
+    next: "Next",
+    startOver: "Start over",
+    step0: {
+      targetLabel: "Target amount",
+      targetHelp: "What you want to have saved, in LKR.",
+      startingLabel: "Starting balance",
+      startingHelp: "Money already set aside toward this goal, if any.",
+    },
+    step1: {
+      incomeLabel: "Monthly income",
+      incomeHelp: "Net (take-home) income, not gross salary.",
+      expensesLabel: "Monthly essential expenses",
+      expensesHelp: "Rent, food, utilities, transport and other recurring costs.",
+      debtLabel: "Monthly debt repayments",
+      debtHelp: "Loan or credit instalments. Leave blank if none.",
+      bufferLabel: "Monthly buffer",
+      bufferHelp: "A safety margin to leave unallocated before saving.",
+      affordablePlaceholder: "Affordable monthly contribution appears here once income and expenses are filled in.",
+      affordableNegative:
+        "Your expenses, debt and buffer exceed your income by {amount} a month. Consider adjusting your budget before committing to a savings contribution.",
+      affordablePositive: "Affordable monthly contribution: {amount}. You can use this, or set your own, on the next step.",
+    },
+    step2: {
+      deadlineLabel: "Deadline (months)",
+      deadlineHelp: "{years} from now.",
+      contributionLabel: "Monthly contribution",
+      contributionHelpDefault: "How much you plan to save each month.",
+      contributionHelpWarn: "This is more than your affordable contribution from the previous step.",
+      returnLabel: "Assumed annual return",
+      returnHelp: "Hypothetical, not a promised return. Try 0%, 8% or 10% to compare.",
+    },
+    step3: {
+      liquidityLegend: "Liquidity need",
+      liquidityHelp: "How soon might you need to access this money?",
+      liquidityAnytime: "Anytime",
+      liquiditySome: "Some flexibility",
+      liquidityLocked: "Can lock in",
+      lossLegend: "Loss tolerance",
+      lossHelp: "Could you accept this balance temporarily falling in value?",
+      lossNo: "No — capital stability matters most",
+      lossYes: "Yes — I can accept temporary drops",
+    },
+    livePreview: {
+      badge: "Live preview",
+      placeholder: "Enter your target amount — your result appears here instantly, no need to finish the form first.",
+      requiredOnlyLead: "To reach your goal in {years}, save",
+      perMonth: "/mo",
+      requiredOnlyNote: "Add your income and expenses to see what's actually affordable, and your full projected balance.",
+      projectedBalance: "Projected balance",
+      onTrackReached: "On track — reached in {time}",
+      onTrackDeadline: "On track for your deadline",
+      shortBy: "Short by {amount}",
+      monthlyContribution: "Monthly contribution",
+      totalContributed: "You contribute in total",
+      modeledGrowth: "Modeled growth",
+      needInstead: "You'd need instead",
+      usingAffordableNote: "Using your affordable contribution as a preview — set your own amount in step 3.",
+      hypotheticalNote: "Hypothetical {rate}% annual return. Illustrative, not a promised outcome.",
+    },
+    exportSection: {
+      heading: "Download or save your plan",
+      description: "A dated snapshot of this exact plan — your inputs, results and matched products. Nothing is sent anywhere; both files are generated in your browser.",
+      downloadCsv: "Download CSV",
+      savePdf: "Save as PDF",
+      printTitle: "LankaSave — Your Savings Plan",
+      printGenerated: "Generated {date}",
+      printInputsHeading: "Your inputs",
+      printResultsHeading: "Your results",
+      printPlansHeading: "Suitable plan types",
+      printDisclaimer:
+        "Illustrative, deterministic calculation — not a promised return. Taxes, fees and inflation are excluded. Verified product rates are dated snapshots — always confirm current rates with the provider before investing. LankaSave is a research and product-design specification, not a licensed financial adviser.",
+    },
+  },
+  planMatches: {
+    intro: "Answer the liquidity and loss-tolerance questions above to see which of the three plan types may fit.",
+    introEmpty: "No plan type matched your answers. Consider adjusting your liquidity or loss-tolerance choice above.",
+    noMatch: "Candidate products, ranked by rate within each suitable plan — a display filter over the verified products above, not personalized investment advice.",
+    heading: "How to get this money",
+    matches: "Matches",
+    notShown: "Not shown",
+    bestRate: "Best rate",
+    capitalPreservation: {
+      name: "Capital Preservation",
+      purpose: "A defined goal with relatively limited tolerance for losses.",
+      limitation: "Inflation, renewal rates and early-exit conditions affect the result — the label is not a no-loss guarantee.",
+      reasonYes: "You indicated you can accept temporary drops, so growth-oriented options are shown instead.",
+      reasonDefault: "Matches a preference for capital stability.",
+    },
+    flexibleSavings: {
+      name: "Flexible Savings",
+      purpose: "Regular contributions with a stronger need to access money.",
+      limitation: "Fund returns and credit/liquidity exposure differ from bank deposits.",
+      reasonLocked: "You indicated you can lock funds in, so easier-access options are less of a priority.",
+      reasonDefault: "Matches a need for easier access to this money.",
+    },
+    longTermGrowth: {
+      name: "Long-Term Growth",
+      purpose: "A longer goal and ability to absorb losses.",
+      limitation: "Capital can fall and the goal date can move.",
+      reasonNotYes: "Shown only when you can accept temporary drops in value.",
+      reasonShort: "Usually suits goals of 3 years or more — your deadline is shorter.",
+      reasonDefault: "Matches a longer horizon and willingness to accept volatility.",
+    },
+  },
+};
+
+const si: Dictionary = {
+  skipToContent: "අන්තර්ගතයට යන්න",
+  nav: {
+    howItWorks: "මෙය ක්‍රියා කරන ආකාරය",
+    products: "තහවුරු කළ නිෂ්පාදන",
+    learning: "ඉගෙනුම",
+    reviews: "සමාලෝචන",
+    methodology: "ක්‍රමවේදය",
+  },
+  header: {
+    accountsComingSoon: "ගිණුම් ළඟදීම",
+    planMyGoal: "මගේ ඉලක්කය සැලසුම් කරන්න",
+    openMenu: "මෙනුව විවෘත කරන්න",
+    closeMenu: "මෙනුව වසන්න",
+    mobileLanguageLine: "සිංහල · English · தமிழ்",
+    mobileAccountsLine: "ගිණුම්, පිවිසීම සහ සුරකින ලද සැලසුම් ළඟදීම.",
+    languageSwitcherLabel: "භාෂාව",
+  },
+  hero: {
+    heading: "කොපමණ ඉතිරි කළ යුතුද, ඔබේ ඉලක්කයට කවදා ළඟා වේද යන්න දැන ගන්න.",
+    paragraph:
+      "ඔබේ ආදායම සහ වියදම් ඇතුළත් කර, ඉලක්කයක් සකස් කර, දරාගත හැකි මාසික දායකත්වයක් බලන්න — සංසන්දනය කළ හැකි තහවුරු කළ, දින සටහන් කළ ශ්‍රී ලාංකික ඉතුරුම් හා තැන්පතු විකල්ප සමඟ. බැංකු අක්තපත්‍ර අවශ්‍ය නැත, හැඳුනුම්පත් අංකය අවශ්‍ය නැත, කිසිදු බැඳීමක් නැත.",
+    ctaPrimary: "මගේ ඉලක්කය සැලසුම් කරන්න",
+    ctaSecondary: "මෙය ක්‍රියා කරන ආකාරය බලන්න",
+    disclaimer: "පර්යේෂණ හා නිෂ්පාදන පිරිවිතර අදියර. පෙන්වා ඇති ගණනය කිරීම් නිදර්ශනාත්මක පමණි; සජීවී නිෂ්පාදන දත්ත සහ ගිණුම් තවම සක්‍රිය නැත.",
+    liveBadgeLine1: "ඔබේ ප්‍රතිඵලය, සජීවීව",
+    liveBadgeLine2: "ඔබ ටයිප් කරන විට යාවත්කාලීන වේ",
+  },
+  calculatorSection: {
+    heading: "ඔබේ ඉලක්කය සැලසුම් කරන්න",
+    paragraph:
+      "කෙටි පියවර හතරක්: ඔබේ ඉලක්කය, ඔබේ අයවැය, දායකත්වයක් සහ අවසන් දිනය, පසුව ද්‍රවශීලතාවය සහ අවදානම. සෑම ප්‍රතිඵලයක්ම ඔබ ඇතුළත් කරන දේ මත පදනම් වූ නිශ්චිත ගණනය කිරීමකි — ගිණුමක් අවශ්‍ය නැත, බැංකු විස්තර අවශ්‍ය නැත, මෙම බ්‍රව්සර් ටැබයෙන් ඔබ්බට කිසිවක් සුරැකෙන්නේ නැත.",
+    workedExampleHeading: "ක්‍රියාත්මක උදාහරණයක්: රු. 1,000,000 ට ළඟා වීම",
+    workedExampleParagraph:
+      "මාසික වැටුප රු. 45,000 ක් සඳහා: ආරම්භක ශේෂයක් නැත, ස්ථාවර මාස අවසාන දායකත්ව, ස්ථාවර නිදර්ශනාත්මක වාර්ෂික ප්‍රතිලාභයක්. බදු, ගාස්තු සහ උද්ධමනය මෙම සරල නිදර්ශනයෙන් බැහැර කර ඇත.",
+    tableCaption: "විවිධ මාසික ඉතුරුම් ප්‍රමාණ සහ නිදර්ශනාත්මක ප්‍රතිලාභ අනුපාත යටතේ රු. 1,000,000 ට ළඟා වීමට ගතවන වසර",
+    tableHeaders: {
+      monthlySaving: "මාසික ඉතුරුම",
+      salaryShare: "වැටුපෙන් කොටස",
+      at0: "0% ප්‍රතිලාභයේදී",
+      at8: "නිදර්ශනාත්මක 8%",
+      at10: "නිදර්ශනාත්මක 10%",
+    },
+    tableFootnote: "නිදර්ශනාත්මක අවස්ථා, පොරොන්දු වූ ප්‍රතිලාභ නොවේ. ඔබේම ආදායම, වියදම් සහ ඉලක්කය සඳහා ඉහත ගණක යන්ත්‍රය භාවිත කරන්න.",
+    businessHeading: "ව්‍යාපාරික ඉලක්කයක් සඳහාද ඉතිරි කිරීම",
+    businessParagraph:
+      "එකම අයවැයෙන්-ඉලක්කයට ප්‍රවේශය වෙළඳසැල් හිමියන්ට සහ තොග, උපකරණ හෝ මුදල් සංචිතයක් සැලසුම් කරන ස්වයං රැකියා ලාභීන්ට ද ක්‍රියාත්මක වේ — ස්ථාවර වැටුපකට පමණක් නොව, ස්වාධීන හා අක්‍රමවත් ආදායමටද අදාළව.",
+  },
+  products: {
+    heading: "තහවුරු කළ නිෂ්පාදන දළ විශ්ලේෂණය",
+    paragraph:
+      "සීමිත මූලාශ්‍ර දළ විශ්ලේෂණයක්, 2026 ඔක්තෝබර් 4 දින පරීක්ෂා කරන ලදී — ශ්‍රී ලංකාවේ ඉතුරුම් හා ආයෝජන වෙළඳපොළේ සම්පූර්ණ ශ්‍රේණිගත කිරීමක් නොවේ. ක්‍රියාත්මක දිනය පිටුව පරීක්ෂා කළ දිනයට වඩා වෙනස් වේ. ආයෝජනය කිරීමට පෙර සැමවිටම වත්මන් අනුපාත සහ කොන්දේසි සපයන්නා සමඟ තහවුරු කර ගන්න.",
+  },
+  howItWorks: {
+    heading: "සැලසුම් කිරීම ක්‍රියා කරන ආකාරය",
+    paragraph:
+      "අයවැයේ සිට ප්‍රගතිය නිරීක්ෂණය කිරීම දක්වා පියවර හතක්. සුදුසු සැලසුම් තුනක් දක්වා පෙන්වනු ලැබේ — සෑම කෙනෙකුටම එකම ආයෝජන තුනක් කිසි විටෙකත් නොවේ, යථාර්ථවාදී නොවන දිනයක් සපුරාලීමට බලහත්කාරයෙන් අවදානම වැඩි කිරීමක් කිසි විටෙකත් සිදු නොවේ.",
+    steps: [
+      { title: "ඔබේ අයවැය ඇතුළත් කරන්න", detail: "ආදායම, පුනරාවර්තන වියදම් සහ දරාගත හැකි මාසික සංචිතයක්." },
+      { title: "ඔබේ ඉලක්කය සකසන්න", detail: "ඉලක්ක මුදල, අවසන් දිනය, ආරම්භක ශේෂය සහ ද්‍රවශීලතා අවශ්‍යතා." },
+      {
+        title: "සුදුසු සැලසුම් තුනක් දක්වා සංසන්දනය කරන්න",
+        detail: "ප්‍රාග්ධන සංරක්ෂණය, නම්‍යශීලී ඉතුරුම් හෝ දිගුකාලීන වර්ධනය — සුදුසුකම් ලබන සැලසුම් පමණි.",
+      },
+      { title: "සැලසුමක් තෝරා පරීක්ෂා කරන්න", detail: "තෝරා ගැනීමට පෙර අපේක්ෂිත නිෂ්පාදන, උපකල්පන, ගාස්තු සහ ආතති තත්ත්ව බලන්න." },
+      { title: "බාගත කරන්න හෝ සුරකින්න", detail: "ඔබ තෝරාගත් නිශ්චිත සැලසුමේ දිනය සටහන් කළ PDF/CSV එකක්." },
+      { title: "ප්‍රගතිය යාවත්කාලීන කරන්න", detail: "මුල් පුරෝකථනයට එරෙහිව සත්‍ය දායකත්ව නිරීක්ෂණය කරන්න." },
+      { title: "ඔබේ අත්දැකීම සමාලෝචනය කරන්න", detail: "ඔබ සැලසුම්කරණය භාවිත කිරීමෙන් පසු සැබෑ සමාලෝචනයක් බෙදාගන්න." },
+    ],
+  },
+  learning: {
+    heading: "ඉගෙනුම් මාර්ගෝපදේශ",
+    paragraph: "කාලයත් සමඟ නිවැරදිව පවතින ලෙස ලියන ලද මුල් ශ්‍රී ලාංකික විශේෂිත පැහැදිලි කිරීම් — සෑම වැටුප් ප්‍රමාණයක් සඳහාම ජනනය කළ තුනී පිටුවක් නොවේ.",
+    minRead: "විනාඩි {n} කියවීමක්",
+  },
+  reviews: {
+    heading: "පරිශීලක සමාලෝචන",
+    noReviews: "තවම සමාලෝචන නැත.",
+    noReviewsDetail:
+      "LankaSave තවම දියත් කර නැත. පුරනය වූ පරිශීලකයන් සැලසුම් සැසියක් සම්පූර්ණ කළ පසු, සැබෑ සමාලෝචන මෙහි දිස්වනු ඇත — ශ්‍රේණිගත කිරීම, දිනය සහ සමාලෝචන වර්ගය සැමවිටම පෙන්වනු ලැබේ, කිසි විටෙකත් කලින් පුරවා හෝ මිලට ගත් නැත.",
+  },
+  footer: {
+    tagline: "ශ්‍රී ලංකාව සඳහා සපයන්නාගෙන් නිරපේක්ෂ ඉතුරුම් හා ආයෝජන ඉලක්ක සැලසුම්කරණයකි. පර්යේෂණ හා නිෂ්පාදන පිරිවිතර අදියර — තවම යෙදවූ සේවාවක් නොවේ.",
+    methodologyHeading: "ක්‍රමවේදය",
+    methodologyItems: ["ගණනය කිරීමේ ක්‍රමය සහ උපකල්පන", "මූලාශ්‍ර සහ දත්ත නැවුම් බව ප්‍රතිපත්තිය", "නිෂ්පාදන ආවරණය සහ නිවැරදි කිරීම්"],
+    planningToolsHeading: "සැලසුම් මෙවලම්",
+    planningToolsBudget: "අයවැය සහ ඉලක්ක සැලසුම්කරු",
+    planningToolsProducts: "තහවුරු කළ නිෂ්පාදන සංසන්දනය",
+    planningToolsLearning: "ඉගෙනුම් මාර්ගෝපදේශ",
+    languagesHeading: "භාෂා",
+    languagesDetail: "සම්පූර්ණ ත්‍රිභාෂා අතුරුමුහුණත, ආරක්ෂණ ක්‍රියාවලි සහ වාර්තා දියත් කිරීමේ අවශ්‍යතාවයක් ලෙස ක්‍රියාත්මක වෙමින් පවතී.",
+    legal1:
+      "LankaSave යනු පර්යේෂණ හා නිෂ්පාදන-සැලසුම් පිරිවිතරයකි, බලපත්‍රලාභී මූල්‍ය උපදේශකයෙකු හෝ යෙදවූ සජීවී දත්ත සේවාවක් නොවේ. ප්‍රකාශිත නිෂ්පාදන අගයන් දින සටහන් කළ දත්ත සාම්පල වේ — ආයෝජනය කිරීමට පෙර සැමවිටම වත්මන් අනුපාත සහ කොන්දේසි සපයන්නා සමඟ තහවුරු කර ගන්න.",
+    legal2: "© {year} LankaSave. ක්‍රියාත්මක වෙළඳ නාමයකි; වසම්, සමාගම් නාම සහ වෙළඳ ලකුණු පරීක්ෂා කිරීම් තවම සම්පූර්ණ නොවේ.",
+  },
+  wizard: {
+    validation: {
+      required: "{label} ඇතුළත් කරන්න.",
+      mustBeNumber: "{label} අංකයක් විය යුතුය.",
+      mustBeAtLeast: "{label} අවම වශයෙන් {min} විය යුතුය.",
+      mustBeAtMost: "{label} උපරිම වශයෙන් {max} විය යුතුය.",
+      labels: {
+        targetAmount: "ඔබේ ඉලක්ක මුදල",
+        startingBalance: "ආරම්භක ශේෂය",
+        monthlyIncome: "ඔබේ මාසික ආදායම",
+        monthlyExpenses: "ඔබේ මාසික වියදම්",
+        monthlyDebt: "ඔබේ මාසික ණය ගෙවීම්",
+        monthlyBuffer: "මාසික සංචිතය",
+        months: "මාස වලින් අවසන් දිනය",
+        monthlyContribution: "මාසික දායකත්වය",
+        annualReturnPct: "උපකල්පිත වාර්ෂික ප්‍රතිලාභය",
+      },
+    },
+    stepLabels: ["ඉලක්කය", "අයවැය", "දායකත්වය", "සමාලෝචනය"],
+    saveTitle: "මෙම බ්‍රව්සරයේ මගේ ප්‍රගතිය සුරකින්න",
+    saveDescription: "මෙම උපකරණයේ පමණක් රැඳේ — කිසිවක් කොතැනකටවත් නොයවනු ලැබේ. බෙදාගත් හෝ පොදු පරිගණකයක මෙය සක්‍රිය නොකරන්න.",
+    clearDraft: "සුරකින ලද කටු පිටපත හිස් කරන්න",
+    restoredNotice: "මෙම බ්‍රව්සරයෙන් ඔබේ සුරකින ලද කටු පිටපත නැවත ආරම්භ විය.",
+    dismiss: "ඉවත් කරන්න",
+    fixErrors: "දිගටම කරගෙන යාමට පෙර පහත දෑ නිවැරදි කරන්න:",
+    back: "ආපසු",
+    next: "ඊළඟට",
+    startOver: "නැවත ආරම්භ කරන්න",
+    step0: {
+      targetLabel: "ඉලක්ක මුදල",
+      targetHelp: "ඔබට LKR වලින් ඉතිරි කර තිබීමට අවශ්‍ය ප්‍රමාණය.",
+      startingLabel: "ආරම්භක ශේෂය",
+      startingHelp: "තිබේ නම්, මෙම ඉලක්කය සඳහා දැනටමත් වෙන් කර ඇති මුදල.",
+    },
+    step1: {
+      incomeLabel: "මාසික ආදායම",
+      incomeHelp: "ශුද්ධ (අතට ලැබෙන) ආදායම, දළ වැටුප නොවේ.",
+      expensesLabel: "මාසික අත්‍යවශ්‍ය වියදම්",
+      expensesHelp: "කුලී, ආහාර, උපයෝගිතා, ප්‍රවාහනය සහ අනෙකුත් පුනරාවර්තන වියදම්.",
+      debtLabel: "මාසික ණය ගෙවීම්",
+      debtHelp: "ණය හෝ ණයපත් වාරිකයන්. නැත්නම් හිස්ව තබන්න.",
+      bufferLabel: "මාසික සංචිතය",
+      bufferHelp: "ඉතිරි කිරීමට පෙර වෙන් නොකළ ආරක්ෂිත ප්‍රමාණයක්.",
+      affordablePlaceholder: "ආදායම සහ වියදම් පුරවූ පසු දරාගත හැකි මාසික දායකත්වය මෙහි දිස්වේ.",
+      affordableNegative: "ඔබේ වියදම්, ණය සහ සංචිතය ඔබේ ආදායම මසකට {amount} කින් ඉක්මවයි. දායකත්වයක් සඳහා කැපවීමට පෙර ඔබේ අයවැය සකස් කිරීම ගැන සලකා බලන්න.",
+      affordablePositive: "දරාගත හැකි මාසික දායකත්වය: {amount}. ඔබට මෙය භාවිත කළ හැකිය, හෝ ඊළඟ පියවරේදී ඔබේම එකක් සකස් කළ හැකිය.",
+    },
+    step2: {
+      deadlineLabel: "අවසන් දිනය (මාස)",
+      deadlineHelp: "අද සිට {years}.",
+      contributionLabel: "මාසික දායකත්වය",
+      contributionHelpDefault: "ඔබ සෑම මසකම ඉතිරි කිරීමට සැලසුම් කරන ප්‍රමාණය.",
+      contributionHelpWarn: "මෙය පෙර පියවරේ ඔබේ දරාගත හැකි දායකත්වයට වඩා වැඩිය.",
+      returnLabel: "උපකල්පිත වාර්ෂික ප්‍රතිලාභය",
+      returnHelp: "නිදර්ශනාත්මකයි, පොරොන්දු වූ ප්‍රතිලාභයක් නොවේ. සංසන්දනය කිරීමට 0%, 8% හෝ 10% උත්සාහ කරන්න.",
+    },
+    step3: {
+      liquidityLegend: "ද්‍රවශීලතා අවශ්‍යතාව",
+      liquidityHelp: "ඔබට මෙම මුදලට ප්‍රවේශ විය යුත්තේ කොපමණ ඉක්මනින්ද?",
+      liquidityAnytime: "ඕනෑම වේලාවක",
+      liquiditySome: "යම් නම්‍යශීලී බවක්",
+      liquidityLocked: "අගුළු දැමිය හැක",
+      lossLegend: "අලාභ ඉවසීම",
+      lossHelp: "මෙම ශේෂය තාවකාලිකව අගය වැටීමක් ඔබට පිළිගත හැකිද?",
+      lossNo: "නැත — ප්‍රාග්ධන ස්ථාවරත්වය වඩාත්ම වැදගත්",
+      lossYes: "ඔව් — මට තාවකාලික පහත වැටීම් පිළිගත හැක",
+    },
+    livePreview: {
+      badge: "සජීවී පෙරදසුන",
+      placeholder: "ඔබේ ඉලක්ක මුදල ඇතුළත් කරන්න — පෝරමය සම්පූර්ණ කිරීමට පෙර, ඔබේ ප්‍රතිඵලය මෙහි ක්ෂණිකව දිස්වේ.",
+      requiredOnlyLead: "{years} තුළ ඔබේ ඉලක්කයට ළඟා වීමට, ඉතිරි කරන්න",
+      perMonth: "/මසකට",
+      requiredOnlyNote: "සැබවින්ම දරාගත හැකි දේ සහ ඔබේ සම්පූර්ණ පුරෝකථිත ශේෂය බැලීමට ඔබේ ආදායම සහ වියදම් එක් කරන්න.",
+      projectedBalance: "පුරෝකථිත ශේෂය",
+      onTrackReached: "නිවැරදි මාර්ගයේ — {time} තුළ ළඟා විය",
+      onTrackDeadline: "ඔබේ අවසන් දිනය සඳහා නිවැරදි මාර්ගයේ",
+      shortBy: "{amount} කින් අඩුයි",
+      monthlyContribution: "මාසික දායකත්වය",
+      totalContributed: "ඔබ මුළුමනින් දායක වේ",
+      modeledGrowth: "ආදර්ශිත වර්ධනය",
+      needInstead: "ඒ වෙනුවට ඔබට අවශ්‍ය වනුයේ",
+      usingAffordableNote: "පෙරදසුනක් ලෙස ඔබේ දරාගත හැකි දායකත්වය භාවිත කරමින් — පියවර 3 හිදී ඔබේම ප්‍රමාණය සකසන්න.",
+      hypotheticalNote: "නිදර්ශනාත්මක වාර්ෂික ප්‍රතිලාභය {rate}%. නිදර්ශනාත්මකයි, පොරොන්දු වූ ප්‍රතිඵලයක් නොවේ.",
+    },
+    exportSection: {
+      heading: "ඔබේ සැලසුම බාගත කරන්න හෝ සුරකින්න",
+      description: "මෙම නිශ්චිත සැලසුමේ දින සටහන් කළ රූපයක් — ඔබේ ආදාන, ප්‍රතිඵල සහ ගැලපෙන නිෂ්පාදන. කිසිවක් කොතැනකටවත් නොයවනු ලැබේ; ගොනු දෙකම ඔබේ බ්‍රව්සරයේ ජනනය වේ.",
+      downloadCsv: "CSV බාගත කරන්න",
+      savePdf: "PDF ලෙස සුරකින්න",
+      printTitle: "LankaSave — ඔබේ ඉතුරුම් සැලසුම",
+      printGenerated: "{date} දින ජනනය කරන ලදී",
+      printInputsHeading: "ඔබේ ආදාන",
+      printResultsHeading: "ඔබේ ප්‍රතිඵල",
+      printPlansHeading: "සුදුසු සැලසුම් වර්ග",
+      printDisclaimer:
+        "නිදර්ශනාත්මක, නිශ්චිත ගණනයකි — පොරොන්දු වූ ප්‍රතිලාභයක් නොවේ. බදු, ගාස්තු සහ උද්ධමනය බැහැර කර ඇත. තහවුරු කළ නිෂ්පාදන අනුපාත දින සටහන් කළ දත්ත සාම්පල වේ — ආයෝජනය කිරීමට පෙර සැමවිටම වත්මන් අනුපාත සපයන්නා සමඟ තහවුරු කර ගන්න. LankaSave යනු බලපත්‍රලාභී මූල්‍ය උපදේශකයෙකු නොව, පර්යේෂණ හා නිෂ්පාදන-සැලසුම් පිරිවිතරයකි.",
+    },
+  },
+  planMatches: {
+    intro: "සුදුසු සැලසුම් වර්ග තුනෙන් කුමක් ගැලපේදැයි බැලීමට ඉහත ද්‍රවශීලතා සහ අලාභ ඉවසීම් ප්‍රශ්නවලට පිළිතුරු දෙන්න.",
+    introEmpty: "ඔබේ පිළිතුරුවලට ගැලපෙන සැලසුම් වර්ගයක් නැත. ඉහත ඔබේ ද්‍රවශීලතාව හෝ අලාභ ඉවසීම් තේරීම සකස් කිරීම ගැන සලකා බලන්න.",
+    noMatch: "සුදුසු සෑම සැලසුමක් තුළම අනුපාතය අනුව ශ්‍රේණිගත කළ අපේක්ෂිත නිෂ්පාදන — ඉහත තහවුරු කළ නිෂ්පාදන මත ප්‍රදර්ශන පෙරහනකි, පුද්ගලික ආයෝජන උපදෙස් නොවේ.",
+    heading: "මෙම මුදල ලබා ගන්නේ කෙසේද",
+    matches: "ගැලපේ",
+    notShown: "පෙන්වා නැත",
+    bestRate: "හොඳම අනුපාතය",
+    capitalPreservation: {
+      name: "ප්‍රාග්ධන සංරක්ෂණය",
+      purpose: "අලාභ සඳහා සාපේක්ෂව සීමිත ඉවසීමක් සහිත නිශ්චිත ඉලක්කයක්.",
+      limitation: "උද්ධමනය, අලුත් කිරීමේ අනුපාත සහ කල් ඉකුත් වීමට පෙර ඉවත් වීමේ කොන්දේසි ප්‍රතිඵලයට බලපායි — මෙම ලේබලය අලාභ-රහිත සහතිකයක් නොවේ.",
+      reasonYes: "ඔබ තාවකාලික පහත වැටීම් පිළිගත හැකි බව ඔබ සඳහන් කළ බැවින්, ඒ වෙනුවට වර්ධනය-කේන්ද්‍ර විකල්ප පෙන්වනු ලැබේ.",
+      reasonDefault: "ප්‍රාග්ධන ස්ථාවරත්වය සඳහා වූ මනාපයකට ගැලපේ.",
+    },
+    flexibleSavings: {
+      name: "නම්‍යශීලී ඉතුරුම්",
+      purpose: "මුදලට ප්‍රවේශ වීමේ ශක්තිමත් අවශ්‍යතාවයක් සහිත නිතිපතා දායකත්ව.",
+      limitation: "අරමුදල් ප්‍රතිලාභ සහ ණය/ද්‍රවශීලතා අවදානම බැංකු තැන්පතුවලට වඩා වෙනස් වේ.",
+      reasonLocked: "ඔබට මුදල් අගුළු දැමිය හැකි බව ඔබ සඳහන් කළ බැවින්, පහසු ප්‍රවේශය ප්‍රමුඛතාවයක් අඩුය.",
+      reasonDefault: "මෙම මුදලට පහසු ප්‍රවේශයක් සඳහා වූ අවශ්‍යතාවයකට ගැලපේ.",
+    },
+    longTermGrowth: {
+      name: "දිගුකාලීන වර්ධනය",
+      purpose: "දිගු ඉලක්කයක් සහ අලාභ දරාගැනීමේ හැකියාව.",
+      limitation: "ප්‍රාග්ධනය පහත වැටිය හැකි අතර ඉලක්ක දිනය ද වෙනස් විය හැක.",
+      reasonNotYes: "ඔබට අගය තාවකාලිකව පහත වැටීම් පිළිගත හැකි විටදී පමණක් පෙන්වනු ලැබේ.",
+      reasonShort: "සාමාන්‍යයෙන් වසර 3කට හෝ වැඩි ඉලක්කවලට ගැලපේ — ඔබේ අවසන් දිනය කෙටිය.",
+      reasonDefault: "දිගු කාල සීමාවකට සහ චංචලත්වය පිළිගැනීමේ කැමැත්තකට ගැලපේ.",
+    },
+  },
+};
+
+const ta: Dictionary = {
+  skipToContent: "உள்ளடக்கத்திற்குச் செல்",
+  nav: {
+    howItWorks: "இது எவ்வாறு செயல்படுகிறது",
+    products: "சரிபார்க்கப்பட்ட தயாரிப்புகள்",
+    learning: "கற்றல்",
+    reviews: "மதிப்புரைகள்",
+    methodology: "முறைமை",
+  },
+  header: {
+    accountsComingSoon: "கணக்குகள் விரைவில்",
+    planMyGoal: "என் இலக்கைத் திட்டமிடுங்கள்",
+    openMenu: "மெனுவைத் திற",
+    closeMenu: "மெனுவை மூடு",
+    mobileLanguageLine: "සිංහල · English · தமிழ்",
+    mobileAccountsLine: "கணக்குகள், உள்நுழைவு மற்றும் சேமிக்கப்பட்ட திட்டங்கள் விரைவில் வருகின்றன.",
+    languageSwitcherLabel: "மொழி",
+  },
+  hero: {
+    heading: "எவ்வளவு சேமிக்க வேண்டும், எப்போது உங்கள் இலக்கை அடைவீர்கள் என்பதை அறியுங்கள்.",
+    paragraph:
+      "உங்கள் வருமானம் மற்றும் செலவுகளை உள்ளிட்டு, ஒரு இலக்கை அமைத்து, ஏற்கக்கூடிய மாதாந்திர பங்களிப்பைப் பாருங்கள் — ஒப்பிடக்கூடிய சரிபார்க்கப்பட்ட, தேதியிடப்பட்ட இலங்கை சேமிப்பு மற்றும் வைப்பு விருப்பங்களுடன். வங்கி நற்சான்றிதழ்கள் தேவையில்லை, அடையாள அட்டை எண் தேவையில்லை, கடப்பாடு இல்லை.",
+    ctaPrimary: "என் இலக்கைத் திட்டமிடுங்கள்",
+    ctaSecondary: "இது எவ்வாறு செயல்படுகிறது எனப் பார்க்கவும்",
+    disclaimer: "ஆராய்ச்சி மற்றும் தயாரிப்பு விவரக்குறிப்பு கட்டம். காட்டப்படும் கணக்கீடுகள் விளக்கமானவை மட்டுமே; நேரடி தயாரிப்பு தரவு மற்றும் கணக்குகள் இன்னும் செயலில் இல்லை.",
+    liveBadgeLine1: "உங்கள் முடிவு, நேரலையில்",
+    liveBadgeLine2: "நீங்கள் தட்டச்சு செய்யும்போது புதுப்பிக்கப்படும்",
+  },
+  calculatorSection: {
+    heading: "உங்கள் இலக்கைத் திட்டமிடுங்கள்",
+    paragraph:
+      "நான்கு குறுகிய படிகள்: உங்கள் இலக்கு, உங்கள் பட்ஜெட், ஒரு பங்களிப்பு மற்றும் காலக்கெடு, பின்னர் திரவத்தன்மை மற்றும் இடர். ஒவ்வொரு முடிவும் நீங்கள் உள்ளிடுவதை அடிப்படையாகக் கொண்ட உறுதியான கணக்கீடு — கணக்கு தேவையில்லை, வங்கி விவரங்கள் தேவையில்லை, இந்த உலாவி தாவலைத் தாண்டி எதுவும் சேமிக்கப்படாது.",
+    workedExampleHeading: "ஒரு செயல்முறை உதாரணம்: ரூ. 1,000,000 ஐ அடைதல்",
+    workedExampleParagraph:
+      "மாதாந்திர ரூ. 45,000 சம்பளத்திற்கு: தொடக்க இருப்பு இல்லை, நிலையான மாத இறுதி பங்களிப்புகள், நிலையான கற்பனையான வருடாந்திர வருவாய். வரி, கட்டணங்கள் மற்றும் பணவீக்கம் இந்த எளிய விளக்கத்திலிருந்து விலக்கப்பட்டுள்ளன.",
+    tableCaption: "வெவ்வேறு மாதாந்திர சேமிப்புத் தொகைகள் மற்றும் கற்பனையான வருவாய் விகிதங்களில் ரூ. 1,000,000 ஐ அடைய ஆகும் ஆண்டுகள்",
+    tableHeaders: {
+      monthlySaving: "மாதாந்திர சேமிப்பு",
+      salaryShare: "சம்பள பங்கு",
+      at0: "0% வருவாயில்",
+      at8: "கற்பனையான 8%",
+      at10: "கற்பனையான 10%",
+    },
+    tableFootnote: "கற்பனையான சூழல்கள், உறுதியளிக்கப்பட்ட வருவாய் அல்ல. உங்கள் சொந்த வருமானம், செலவுகள் மற்றும் இலக்கிற்கு மேலே உள்ள கால்குலேட்டரைப் பயன்படுத்தவும்.",
+    businessHeading: "வணிக இலக்கிற்காகவும் சேமித்தல்",
+    businessParagraph:
+      "கடை உரிமையாளர்கள் மற்றும் சரக்கு, உபகரணங்கள் அல்லது பண இருப்பைத் திட்டமிடும் சுயதொழில் செய்பவர்களுக்கும் — நிலையான சம்பளத்திற்கு மட்டுமல்லாமல் ஃப்ரீலான்ஸ் மற்றும் முறையற்ற வருமானத்திற்கும் — இதே பட்ஜெட்-முதல்-இலக்கு அணுகுமுறை செயல்படும்.",
+  },
+  products: {
+    heading: "சரிபார்க்கப்பட்ட தயாரிப்பு தோற்றம்",
+    paragraph:
+      "ஒரு வரையறுக்கப்பட்ட மூல தோற்றம், 2026 அக்டோபர் 4 அன்று சரிபார்க்கப்பட்டது — இலங்கையின் சேமிப்பு மற்றும் முதலீட்டுச் சந்தையின் முழுமையான தரவரிசை அல்ல. நடைமுறைப்படுத்தப்பட்ட தேதி பக்கம் சரிபார்க்கப்பட்ட தேதியிலிருந்து வேறுபட்டது. முதலீடு செய்வதற்கு முன் எப்போதும் வழங்குநரிடம் தற்போதைய விகிதங்கள் மற்றும் நிபந்தனைகளை உறுதிப்படுத்திக் கொள்ளவும்.",
+  },
+  howItWorks: {
+    heading: "திட்டமிடல் எவ்வாறு செயல்படுகிறது",
+    paragraph:
+      "பட்ஜெட்டிலிருந்து கண்காணிக்கப்பட்ட முன்னேற்றம் வரை ஏழு படிகள். மூன்று பொருத்தமான திட்டங்கள் வரை காட்டப்படும் — ஒவ்வொருவருக்கும் ஒரே மூன்று முதலீடுகள் ஒருபோதும் இல்லை, யதார்த்தமற்ற தேதியை அடைய கட்டாய இடர் அதிகரிப்பு ஒருபோதும் இல்லை.",
+    steps: [
+      { title: "உங்கள் பட்ஜெட்டை உள்ளிடவும்", detail: "வருமானம், தொடர் செலவுகள் மற்றும் ஏற்கக்கூடிய மாதாந்திர இருப்பு." },
+      { title: "உங்கள் இலக்கை அமைக்கவும்", detail: "இலக்குத் தொகை, காலக்கெடு, தொடக்க இருப்பு மற்றும் திரவத்தன்மை தேவைகள்." },
+      {
+        title: "மூன்று பொருத்தமான திட்டங்கள் வரை ஒப்பிடவும்",
+        detail: "மூலதனப் பாதுகாப்பு, நெகிழ்வான சேமிப்பு அல்லது நீண்டகால வளர்ச்சி — தகுதி பெறும் திட்டங்கள் மட்டுமே.",
+      },
+      { title: "ஒரு திட்டத்தைத் தேர்ந்து பரிசோதிக்கவும்", detail: "தேர்வு செய்வதற்கு முன் வேட்பு தயாரிப்புகள், அனுமானங்கள், கட்டணங்கள் மற்றும் அழுத்த சூழல்களைப் பார்க்கவும்." },
+      { title: "பதிவிறக்கவும் அல்லது சேமிக்கவும்", detail: "நீங்கள் தேர்ந்தெடுத்த திட்டத்தின் தேதியிடப்பட்ட PDF/CSV." },
+      { title: "முன்னேற்றத்தைப் புதுப்பிக்கவும்", detail: "அசல் முன்னறிவிப்புக்கு எதிராக உண்மையான பங்களிப்புகளைக் கண்காணிக்கவும்." },
+      { title: "உங்கள் அனுபவத்தை மதிப்பாய்வு செய்யவும்", detail: "திட்டமிடலைப் பயன்படுத்திய பின் உண்மையான மதிப்புரையைப் பகிரவும்." },
+    ],
+  },
+  learning: {
+    heading: "கற்றல் வழிகாட்டிகள்",
+    paragraph: "காலப்போக்கில் துல்லியமாக இருக்கும் வகையில் எழுதப்பட்ட அசல், இலங்கை-சார்ந்த விளக்கங்கள் — ஒவ்வொரு சம்பளத் தொகைக்கும் உருவாக்கப்பட்ட மெல்லிய பக்கம் அல்ல.",
+    minRead: "{n} நிமிட வாசிப்பு",
+  },
+  reviews: {
+    heading: "பயனர் மதிப்புரைகள்",
+    noReviews: "இன்னும் மதிப்புரைகள் இல்லை.",
+    noReviewsDetail:
+      "LankaSave இன்னும் தொடங்கவில்லை. உள்நுழைந்த பயனர்கள் ஒரு திட்டமிடல் அமர்வை முடித்த பிறகு, உண்மையான மதிப்புரைகள் இங்கே தோன்றும் — மதிப்பீடு, தேதி மற்றும் மதிப்புரை வகை எப்போதும் காட்டப்படும், முன்கூட்டியே நிரப்பப்படவோ வாங்கப்படவோ மாட்டாது.",
+  },
+  footer: {
+    tagline: "இலங்கைக்கான வழங்குநர்-நடுநிலையான சேமிப்பு மற்றும் முதலீட்டு இலக்குத் திட்டமிடல். ஆராய்ச்சி மற்றும் தயாரிப்பு விவரக்குறிப்பு கட்டம் — இன்னும் பயன்பாட்டில் உள்ள சேவை அல்ல.",
+    methodologyHeading: "முறைமை",
+    methodologyItems: ["கணக்கீட்டு முறை மற்றும் அனுமானங்கள்", "மூல மற்றும் தரவு புதுமை கொள்கை", "தயாரிப்பு உள்ளடக்கம் மற்றும் திருத்தங்கள்"],
+    planningToolsHeading: "திட்டமிடல் கருவிகள்",
+    planningToolsBudget: "பட்ஜெட் மற்றும் இலக்குத் திட்டமிடுபவர்",
+    planningToolsProducts: "சரிபார்க்கப்பட்ட தயாரிப்பு ஒப்பீடு",
+    planningToolsLearning: "கற்றல் வழிகாட்டிகள்",
+    languagesHeading: "மொழிகள்",
+    languagesDetail: "முழுமையான முத்தமிழ் இடைமுகம், பாதுகாப்பு செயல்முறைகள் மற்றும் அறிக்கைகள் தொடக்க தேவையாக முன்னேறி வருகின்றன.",
+    legal1:
+      "LankaSave ஒரு ஆராய்ச்சி மற்றும் தயாரிப்பு-வடிவமைப்பு விவரக்குறிப்பு, உரிமம் பெற்ற நிதி ஆலோசகர் அல்லது பயன்பாட்டில் உள்ள நேரடி தரவு சேவை அல்ல. வெளியிடப்பட்ட தயாரிப்பு புள்ளிவிவரங்கள் தேதியிடப்பட்ட தரவு எடுத்துக்காட்டுகள் — முதலீடு செய்வதற்கு முன் எப்போதும் வழங்குநரிடம் தற்போதைய விகிதங்கள் மற்றும் நிபந்தனைகளை உறுதிப்படுத்திக் கொள்ளவும்.",
+    legal2: "© {year} LankaSave. செயல்பாட்டு பிராண்ட் பெயர்; டொமைன், நிறுவனப் பெயர் மற்றும் வர்த்தக முத்திரை சரிபார்ப்புகள் இன்னும் முடிவடையவில்லை.",
+  },
+  wizard: {
+    validation: {
+      required: "{label} உள்ளிடவும்.",
+      mustBeNumber: "{label} ஒரு எண்ணாக இருக்க வேண்டும்.",
+      mustBeAtLeast: "{label} குறைந்தது {min} ஆக இருக்க வேண்டும்.",
+      mustBeAtMost: "{label} அதிகபட்சம் {max} ஆக இருக்க வேண்டும்.",
+      labels: {
+        targetAmount: "உங்கள் இலக்குத் தொகை",
+        startingBalance: "தொடக்க இருப்பு",
+        monthlyIncome: "உங்கள் மாதாந்திர வருமானம்",
+        monthlyExpenses: "உங்கள் மாதாந்திர செலவுகள்",
+        monthlyDebt: "உங்கள் மாதாந்திர கடன் திருப்பிச் செலுத்துதல்",
+        monthlyBuffer: "மாதாந்திர இருப்பு",
+        months: "மாதங்களில் காலக்கெடு",
+        monthlyContribution: "மாதாந்திர பங்களிப்பு",
+        annualReturnPct: "கருதப்படும் வருடாந்திர வருவாய்",
+      },
+    },
+    stepLabels: ["இலக்கு", "பட்ஜெட்", "பங்களிப்பு", "மதிப்பாய்வு"],
+    saveTitle: "இந்த உலாவியில் என் முன்னேற்றத்தைச் சேமிக்கவும்",
+    saveDescription: "இந்த சாதனத்தில் மட்டுமே இருக்கும் — எதுவும் எங்கும் அனுப்பப்படாது. பகிரப்பட்ட அல்லது பொது கணினியில் இதை இயக்க வேண்டாம்.",
+    clearDraft: "சேமிக்கப்பட்ட வரைவை அழிக்கவும்",
+    restoredNotice: "இந்த உலாவியிலிருந்து உங்கள் சேமிக்கப்பட்ட வரைவு மீண்டும் தொடங்கப்பட்டது.",
+    dismiss: "நிராகரி",
+    fixErrors: "தொடர்வதற்கு முன் பின்வருவனவற்றை சரிசெய்யவும்:",
+    back: "பின்",
+    next: "அடுத்து",
+    startOver: "மீண்டும் தொடங்கு",
+    step0: {
+      targetLabel: "இலக்குத் தொகை",
+      targetHelp: "நீங்கள் LKR இல் சேமித்து வைத்திருக்க விரும்பும் தொகை.",
+      startingLabel: "தொடக்க இருப்பு",
+      startingHelp: "இருந்தால், இந்த இலக்கிற்காக ஏற்கனவே ஒதுக்கப்பட்ட பணம்.",
+    },
+    step1: {
+      incomeLabel: "மாதாந்திர வருமானம்",
+      incomeHelp: "நிகர (கையில் கிடைக்கும்) வருமானம், மொத்த சம்பளம் அல்ல.",
+      expensesLabel: "மாதாந்திர அத்தியாவசிய செலவுகள்",
+      expensesHelp: "வாடகை, உணவு, பயன்பாடுகள், போக்குவரத்து மற்றும் பிற தொடர் செலவுகள்.",
+      debtLabel: "மாதாந்திர கடன் திருப்பிச் செலுத்துதல்",
+      debtHelp: "கடன் அல்லது கடன் தவணைகள். இல்லையெனில் காலியாக விடவும்.",
+      bufferLabel: "மாதாந்திர இருப்பு",
+      bufferHelp: "சேமிப்பதற்கு முன் ஒதுக்கப்படாமல் விடப்படும் பாதுகாப்பு வரம்பு.",
+      affordablePlaceholder: "வருமானம் மற்றும் செலவுகள் நிரப்பப்பட்டவுடன் ஏற்கக்கூடிய மாதாந்திர பங்களிப்பு இங்கே தோன்றும்.",
+      affordableNegative: "உங்கள் செலவுகள், கடன் மற்றும் இருப்பு உங்கள் வருமானத்தை மாதத்திற்கு {amount} ஆல் மீறுகிறது. சேமிப்பு பங்களிப்புக்கு உறுதியளிக்கும் முன் உங்கள் பட்ஜெட்டை சரிசெய்வதைக் கருத்தில் கொள்ளுங்கள்.",
+      affordablePositive: "ஏற்கக்கூடிய மாதாந்திர பங்களிப்பு: {amount}. நீங்கள் இதைப் பயன்படுத்தலாம், அல்லது அடுத்த படியில் உங்கள் சொந்தத்தை அமைக்கலாம்.",
+    },
+    step2: {
+      deadlineLabel: "காலக்கெடு (மாதங்கள்)",
+      deadlineHelp: "இன்று முதல் {years}.",
+      contributionLabel: "மாதாந்திர பங்களிப்பு",
+      contributionHelpDefault: "நீங்கள் ஒவ்வொரு மாதமும் சேமிக்க திட்டமிடும் தொகை.",
+      contributionHelpWarn: "இது முந்தைய படியில் உங்கள் ஏற்கக்கூடிய பங்களிப்பை விட அதிகமானது.",
+      returnLabel: "கருதப்படும் வருடாந்திர வருவாய்",
+      returnHelp: "கற்பனையானது, உறுதியளிக்கப்பட்ட வருவாய் அல்ல. ஒப்பிட 0%, 8% அல்லது 10% முயற்சிக்கவும்.",
+    },
+    step3: {
+      liquidityLegend: "திரவத்தன்மை தேவை",
+      liquidityHelp: "இந்தப் பணத்தை நீங்கள் எவ்வளவு விரைவில் அணுக வேண்டியிருக்கலாம்?",
+      liquidityAnytime: "எப்போது வேண்டுமானாலும்",
+      liquiditySome: "சில நெகிழ்வுத்தன்மை",
+      liquidityLocked: "பூட்டி வைக்கலாம்",
+      lossLegend: "இழப்பு சகிப்புத்தன்மை",
+      lossHelp: "இந்த இருப்பு தற்காலிகமாக மதிப்பு குறைவதை நீங்கள் ஏற்றுக்கொள்ள முடியுமா?",
+      lossNo: "இல்லை — மூலதன நிலைத்தன்மை மிக முக்கியமானது",
+      lossYes: "ஆம் — தற்காலிக வீழ்ச்சிகளை என்னால் ஏற்றுக்கொள்ள முடியும்",
+    },
+    livePreview: {
+      badge: "நேரலை முன்னோட்டம்",
+      placeholder: "உங்கள் இலக்குத் தொகையை உள்ளிடவும் — படிவத்தை முதலில் முடிக்க வேண்டிய அவசியமின்றி, உங்கள் முடிவு இங்கே உடனடியாகத் தோன்றும்.",
+      requiredOnlyLead: "{years} இல் உங்கள் இலக்கை அடைய, சேமிக்கவும்",
+      perMonth: "/மாதம்",
+      requiredOnlyNote: "உண்மையில் ஏற்கக்கூடியதையும், உங்கள் முழு கணிக்கப்பட்ட இருப்பையும் பார்க்க உங்கள் வருமானம் மற்றும் செலவுகளைச் சேர்க்கவும்.",
+      projectedBalance: "கணிக்கப்பட்ட இருப்பு",
+      onTrackReached: "சரியான பாதையில் — {time} இல் அடையப்பட்டது",
+      onTrackDeadline: "உங்கள் காலக்கெடுவிற்கு சரியான பாதையில்",
+      shortBy: "{amount} குறைவு",
+      monthlyContribution: "மாதாந்திர பங்களிப்பு",
+      totalContributed: "நீங்கள் மொத்தமாக பங்களிக்கிறீர்கள்",
+      modeledGrowth: "மாதிரி வளர்ச்சி",
+      needInstead: "அதற்கு பதிலாக உங்களுக்குத் தேவை",
+      usingAffordableNote: "முன்னோட்டமாக உங்கள் ஏற்கக்கூடிய பங்களிப்பைப் பயன்படுத்துகிறது — படி 3 இல் உங்கள் சொந்த தொகையை அமைக்கவும்.",
+      hypotheticalNote: "கற்பனையான {rate}% வருடாந்திர வருவாய். விளக்கமானது, உறுதியளிக்கப்பட்ட முடிவு அல்ல.",
+    },
+    exportSection: {
+      heading: "உங்கள் திட்டத்தைப் பதிவிறக்கவும் அல்லது சேமிக்கவும்",
+      description: "இந்த சரியான திட்டத்தின் தேதியிடப்பட்ட நகல் — உங்கள் உள்ளீடுகள், முடிவுகள் மற்றும் பொருத்தமான தயாரிப்புகள். எதுவும் எங்கும் அனுப்பப்படாது; இரண்டு கோப்புகளும் உங்கள் உலாவியில் உருவாக்கப்படுகின்றன.",
+      downloadCsv: "CSV பதிவிறக்கவும்",
+      savePdf: "PDF ஆக சேமிக்கவும்",
+      printTitle: "LankaSave — உங்கள் சேமிப்புத் திட்டம்",
+      printGenerated: "{date} அன்று உருவாக்கப்பட்டது",
+      printInputsHeading: "உங்கள் உள்ளீடுகள்",
+      printResultsHeading: "உங்கள் முடிவுகள்",
+      printPlansHeading: "பொருத்தமான திட்ட வகைகள்",
+      printDisclaimer:
+        "விளக்கமான, உறுதியான கணக்கீடு — உறுதியளிக்கப்பட்ட வருவாய் அல்ல. வரி, கட்டணங்கள் மற்றும் பணவீக்கம் விலக்கப்பட்டுள்ளன. சரிபார்க்கப்பட்ட தயாரிப்பு விகிதங்கள் தேதியிடப்பட்ட தரவு எடுத்துக்காட்டுகள் — முதலீடு செய்வதற்கு முன் எப்போதும் வழங்குநரிடம் தற்போதைய விகிதங்களை உறுதிப்படுத்திக் கொள்ளவும். LankaSave ஒரு உரிமம் பெற்ற நிதி ஆலோசகர் அல்ல, ஆராய்ச்சி மற்றும் தயாரிப்பு-வடிவமைப்பு விவரக்குறிப்பு ஆகும்.",
+    },
+  },
+  planMatches: {
+    intro: "மூன்று திட்ட வகைகளில் எது பொருந்தும் என்பதைப் பார்க்க மேலே உள்ள திரவத்தன்மை மற்றும் இழப்பு சகிப்புத்தன்மை கேள்விகளுக்குப் பதிலளிக்கவும்.",
+    introEmpty: "உங்கள் பதில்களுக்கு பொருந்தக்கூடிய திட்ட வகை இல்லை. மேலே உள்ள உங்கள் திரவத்தன்மை அல்லது இழப்பு சகிப்புத்தன்மை தேர்வை சரிசெய்வதைக் கருத்தில் கொள்ளுங்கள்.",
+    noMatch: "ஒவ்வொரு பொருத்தமான திட்டத்திற்குள்ளும் விகிதத்தின் அடிப்படையில் தரவரிசைப்படுத்தப்பட்ட வேட்பு தயாரிப்புகள் — மேலே உள்ள சரிபார்க்கப்பட்ட தயாரிப்புகள் மீதான காட்சி வடிகட்டி, தனிப்பயனாக்கப்பட்ட முதலீட்டு ஆலோசனை அல்ல.",
+    heading: "இந்தப் பணத்தை எப்படிப் பெறுவது",
+    matches: "பொருந்துகிறது",
+    notShown: "காட்டப்படவில்லை",
+    bestRate: "சிறந்த விகிதம்",
+    capitalPreservation: {
+      name: "மூலதனப் பாதுகாப்பு",
+      purpose: "இழப்புகளுக்கு ஒப்பீட்டளவில் குறைவான சகிப்புத்தன்மை கொண்ட ஒரு வரையறுக்கப்பட்ட இலக்கு.",
+      limitation: "பணவீக்கம், புதுப்பித்தல் விகிதங்கள் மற்றும் முன்கூட்டிய வெளியேற்ற நிபந்தனைகள் முடிவை பாதிக்கின்றன — இந்த லேபிள் இழப்பு-இல்லா உத்தரவாதம் அல்ல.",
+      reasonYes: "நீங்கள் தற்காலிக வீழ்ச்சிகளை ஏற்றுக்கொள்ள முடியும் என்று குறிப்பிட்டதால், அதற்கு பதிலாக வளர்ச்சி சார்ந்த விருப்பங்கள் காட்டப்படுகின்றன.",
+      reasonDefault: "மூலதன நிலைத்தன்மைக்கான விருப்பத்திற்கு பொருந்துகிறது.",
+    },
+    flexibleSavings: {
+      name: "நெகிழ்வான சேமிப்பு",
+      purpose: "பணத்தை அணுக வலுவான தேவையுடன் கூடிய வழக்கமான பங்களிப்புகள்.",
+      limitation: "நிதி வருவாய் மற்றும் கடன்/திரவத்தன்மை வெளிப்பாடு வங்கி வைப்புகளிலிருந்து வேறுபடுகிறது.",
+      reasonLocked: "நீங்கள் நிதியை பூட்டி வைக்க முடியும் என்று குறிப்பிட்டதால், எளிதான அணுகல் ஒரு முன்னுரிமை குறைவு.",
+      reasonDefault: "இந்தப் பணத்திற்கு எளிதான அணுகல் தேவைக்கு பொருந்துகிறது.",
+    },
+    longTermGrowth: {
+      name: "நீண்டகால வளர்ச்சி",
+      purpose: "நீண்ட இலக்கு மற்றும் இழப்புகளை ஈடுகட்டும் திறன்.",
+      limitation: "மூலதனம் குறையக்கூடும், இலக்கு தேதியும் மாறக்கூடும்.",
+      reasonNotYes: "மதிப்பில் தற்காலிக வீழ்ச்சிகளை நீங்கள் ஏற்றுக்கொள்ள முடியும் போது மட்டுமே காட்டப்படும்.",
+      reasonShort: "பொதுவாக 3 ஆண்டுகள் அல்லது அதற்கு மேற்பட்ட இலக்குகளுக்கு பொருந்தும் — உங்கள் காலக்கெடு குறைவானது.",
+      reasonDefault: "நீண்ட காலக்கட்டத்திற்கும் நிலையற்ற தன்மையை ஏற்கும் விருப்பத்திற்கும் பொருந்துகிறது.",
+    },
+  },
+};
+
+export const dictionaries: Record<Locale, Dictionary> = { en, si, ta };
+
+export function formatTemplate(template: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+    template
+  );
+}

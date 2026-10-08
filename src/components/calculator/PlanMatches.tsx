@@ -1,5 +1,9 @@
+"use client";
+
 import { matchPlans, type LiquidityNeed, type LossTolerance } from "@/lib/plans";
 import { isNegativeRate, parseRatePct, type Product } from "@/lib/products";
+import { useDictionary } from "@/lib/i18n/useDictionary";
+import { getPlanInfo, getPlanReason } from "@/lib/i18n/planLabels";
 
 export default function PlanMatches({
   liquidityNeed,
@@ -10,10 +14,13 @@ export default function PlanMatches({
   lossTolerance: LossTolerance;
   months: number;
 }) {
+  const dict = useDictionary();
+  const pm = dict.planMatches;
+
   if (liquidityNeed === "" || lossTolerance === "") {
     return (
       <div className="rounded-xl border border-dashed border-border-soft p-4 text-sm text-ink-muted">
-        Answer the liquidity and loss-tolerance questions above to see which of the three plan types may fit.
+        {pm.intro}
       </div>
     );
   }
@@ -23,15 +30,14 @@ export default function PlanMatches({
 
   return (
     <div>
-      <h4 className="font-semibold text-ink">How to get this money</h4>
-      <p className="mt-1 text-xs text-ink-muted">
-        {eligibleCount > 0
-          ? "Candidate products, ranked by rate within each suitable plan — a display filter over the verified products above, not personalized investment advice."
-          : "No plan type matched your answers. Consider adjusting your liquidity or loss-tolerance choice above."}
-      </p>
+      <h4 className="font-semibold text-ink">{pm.heading}</h4>
+      <p className="mt-1 text-xs text-ink-muted">{eligibleCount > 0 ? pm.noMatch : pm.introEmpty}</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        {plans.map((plan) => (
+        {plans.map((plan) => {
+          const info = getPlanInfo(dict, plan.id);
+          const reason = getPlanReason(dict, plan.id, plan.reasonKey);
+          return (
           <div
             key={plan.id}
             className={`rounded-xl border p-4 transition-all duration-300 motion-safe:hover:-translate-y-1 ${
@@ -41,29 +47,30 @@ export default function PlanMatches({
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <h5 className="font-semibold text-ink">{plan.name}</h5>
+              <h5 className="font-semibold text-ink">{info.name}</h5>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                   plan.eligible ? "bg-primary text-primary-foreground" : "border border-border-soft text-ink-muted"
                 }`}
               >
-                {plan.eligible ? "Matches" : "Not shown"}
+                {plan.eligible ? pm.matches : pm.notShown}
               </span>
             </div>
-            <p className="mt-2 text-xs text-ink-muted">{plan.purpose}</p>
-            <p className="mt-2 text-xs font-medium text-ink">{plan.reason}</p>
+            <p className="mt-2 text-xs text-ink-muted">{info.purpose}</p>
+            <p className="mt-2 text-xs font-medium text-ink">{reason}</p>
 
-            {plan.eligible && <CandidateList products={plan.candidateProducts} />}
+            {plan.eligible && <CandidateList products={plan.candidateProducts} bestRateLabel={pm.bestRate} />}
 
-            <p className="mt-3 text-[11px] text-ink-muted">{plan.limitation}</p>
+            <p className="mt-3 text-[11px] text-ink-muted">{info.limitation}</p>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function CandidateList({ products }: { products: Product[] }) {
+function CandidateList({ products, bestRateLabel }: { products: Product[]; bestRateLabel: string }) {
   const positiveRates = products.map((p) => parseRatePct(p.rate)).filter((r) => r > 0);
   const maxRate = Math.max(...positiveRates, 0.0001);
 
@@ -81,7 +88,7 @@ function CandidateList({ products }: { products: Product[] }) {
                 {product.provider} <span className="text-ink-muted">· {product.category}</span>
                 {isBest && (
                   <span className="ml-1.5 inline-block shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground align-middle">
-                    Best rate
+                    {bestRateLabel}
                   </span>
                 )}
               </span>

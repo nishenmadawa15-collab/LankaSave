@@ -13,6 +13,9 @@ import {
 import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from "@/lib/draftStorage";
 import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
 import { matchPlans, type PlanMatch } from "@/lib/plans";
+import { useDictionary } from "@/lib/i18n/useDictionary";
+import { formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
+import { getPlanInfo } from "@/lib/i18n/planLabels";
 import PlanMatches from "./PlanMatches";
 
 interface FormState {
@@ -43,8 +46,6 @@ const initialState: FormState = {
   lossTolerance: "",
 };
 
-const STEP_LABELS = ["Goal", "Budget", "Contribution", "Review"];
-
 type LivePreview =
   | { mode: "required-only"; requiredContribution: number; months: number }
   | {
@@ -61,16 +62,23 @@ function toNumber(value: string): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-function fieldError(label: string, value: string, opts?: { min?: number; max?: number; allowBlank?: boolean }): string | null {
-  if (value.trim() === "") return opts?.allowBlank ? null : `Enter ${label}.`;
+function fieldError(
+  v: Dictionary["wizard"]["validation"],
+  label: string,
+  value: string,
+  opts?: { min?: number; max?: number; allowBlank?: boolean }
+): string | null {
+  if (value.trim() === "") return opts?.allowBlank ? null : formatTemplate(v.required, { label });
   const n = toNumber(value);
-  if (Number.isNaN(n)) return `${label} must be a number.`;
-  if (opts?.min !== undefined && n < opts.min) return `${label} must be at least ${opts.min}.`;
-  if (opts?.max !== undefined && n > opts.max) return `${label} must be at most ${opts.max}.`;
+  if (Number.isNaN(n)) return formatTemplate(v.mustBeNumber, { label });
+  if (opts?.min !== undefined && n < opts.min) return formatTemplate(v.mustBeAtLeast, { label, min: opts.min });
+  if (opts?.max !== undefined && n > opts.max) return formatTemplate(v.mustBeAtMost, { label, max: opts.max });
   return null;
 }
 
 export default function CalculatorWizard() {
+  const dict = useDictionary();
+  const v = dict.wizard.validation;
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(initialState);
   const [touchedSteps, setTouchedSteps] = useState<Set<number>>(new Set());
@@ -134,27 +142,27 @@ export default function CalculatorWizard() {
   function errorsForStep(stepIndex: number): Record<string, string> {
     const errors: Record<string, string> = {};
     if (stepIndex === 0) {
-      const targetErr = fieldError("your target amount", form.targetAmount, { min: 1 });
+      const targetErr = fieldError(v, v.labels.targetAmount, form.targetAmount, { min: 1 });
       if (targetErr) errors.targetAmount = targetErr;
-      const startErr = fieldError("a starting balance", form.startingBalance, { min: 0 });
+      const startErr = fieldError(v, v.labels.startingBalance, form.startingBalance, { min: 0 });
       if (startErr) errors.startingBalance = startErr;
     }
     if (stepIndex === 1) {
-      const incomeErr = fieldError("your monthly income", form.monthlyIncome, { min: 0 });
+      const incomeErr = fieldError(v, v.labels.monthlyIncome, form.monthlyIncome, { min: 0 });
       if (incomeErr) errors.monthlyIncome = incomeErr;
-      const expensesErr = fieldError("your monthly expenses", form.monthlyExpenses, { min: 0 });
+      const expensesErr = fieldError(v, v.labels.monthlyExpenses, form.monthlyExpenses, { min: 0 });
       if (expensesErr) errors.monthlyExpenses = expensesErr;
-      const debtErr = fieldError("your monthly debt repayments", form.monthlyDebt, { min: 0, allowBlank: true });
+      const debtErr = fieldError(v, v.labels.monthlyDebt, form.monthlyDebt, { min: 0, allowBlank: true });
       if (debtErr) errors.monthlyDebt = debtErr;
-      const bufferErr = fieldError("a monthly buffer", form.monthlyBuffer, { min: 0, allowBlank: true });
+      const bufferErr = fieldError(v, v.labels.monthlyBuffer, form.monthlyBuffer, { min: 0, allowBlank: true });
       if (bufferErr) errors.monthlyBuffer = bufferErr;
     }
     if (stepIndex === 2) {
-      const monthsErr = fieldError("a deadline in months", form.months, { min: 1, max: 1200 });
+      const monthsErr = fieldError(v, v.labels.months, form.months, { min: 1, max: 1200 });
       if (monthsErr) errors.months = monthsErr;
-      const contribErr = fieldError("a monthly contribution", form.monthlyContribution, { min: 0 });
+      const contribErr = fieldError(v, v.labels.monthlyContribution, form.monthlyContribution, { min: 0 });
       if (contribErr) errors.monthlyContribution = contribErr;
-      const returnErr = fieldError("an assumed annual return", form.annualReturnPct, { min: -50, max: 50 });
+      const returnErr = fieldError(v, v.labels.annualReturnPct, form.annualReturnPct, { min: -50, max: 50 });
       if (returnErr) errors.annualReturnPct = returnErr;
     }
     return errors;
@@ -238,6 +246,17 @@ export default function CalculatorWizard() {
 
   const showSummary = touchedSteps.has(step) && hasErrors;
 
+  const liquidityOptions = [
+    { value: "anytime", label: dict.wizard.step3.liquidityAnytime },
+    { value: "some", label: dict.wizard.step3.liquiditySome },
+    { value: "locked", label: dict.wizard.step3.liquidityLocked },
+  ] as const;
+
+  const lossOptions = [
+    { value: "no", label: dict.wizard.step3.lossNo },
+    { value: "yes", label: dict.wizard.step3.lossYes },
+  ] as const;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
     <div className="rounded-2xl border border-border-soft bg-surface-card p-6 sm:p-8">
@@ -246,7 +265,7 @@ export default function CalculatorWizard() {
       </h3>
 
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium text-ink-muted" aria-label="Calculator steps">
-        {STEP_LABELS.map((label, index) => (
+        {dict.wizard.stepLabels.map((label, index) => (
           <li key={label} className="flex items-center gap-2">
             <span
               aria-current={index === step ? "step" : undefined}
@@ -261,7 +280,7 @@ export default function CalculatorWizard() {
               {index + 1}
             </span>
             <span className={index === step ? "text-ink" : ""}>{label}</span>
-            {index < STEP_LABELS.length - 1 && <span aria-hidden="true" className="mx-1 text-border-soft">—</span>}
+            {index < dict.wizard.stepLabels.length - 1 && <span aria-hidden="true" className="mx-1 text-border-soft">—</span>}
           </li>
         ))}
       </ol>
@@ -275,11 +294,8 @@ export default function CalculatorWizard() {
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-soft"
           />
           <span>
-            <span className="block font-medium text-ink">Save my progress in this browser</span>
-            <span className="block text-ink-muted">
-              Stays on this device only — nothing is sent anywhere. Don&apos;t enable this on a shared or public
-              computer.
-            </span>
+            <span className="block font-medium text-ink">{dict.wizard.saveTitle}</span>
+            <span className="block text-ink-muted">{dict.wizard.saveDescription}</span>
           </span>
         </label>
         {saveEnabled && (
@@ -288,16 +304,16 @@ export default function CalculatorWizard() {
             onClick={handleClearDraft}
             className="min-h-9 shrink-0 rounded-md border border-border-soft px-3 text-xs font-medium text-ink-muted hover:bg-accent-soft"
           >
-            Clear saved draft
+            {dict.wizard.clearDraft}
           </button>
         )}
       </div>
 
       {restoredNotice && (
         <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-accent-soft px-4 py-2 text-xs text-ink">
-          <span>Resumed your saved draft from this browser.</span>
+          <span>{dict.wizard.restoredNotice}</span>
           <button type="button" onClick={() => setRestoredNotice(false)} className="font-semibold text-primary">
-            Dismiss
+            {dict.wizard.dismiss}
           </button>
         </div>
       )}
@@ -309,7 +325,7 @@ export default function CalculatorWizard() {
           role="alert"
           className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
-          <p className="font-semibold">Please fix the following before continuing:</p>
+          <p className="font-semibold">{dict.wizard.fixErrors}</p>
           <ul className="mt-1 list-inside list-disc">
             {Object.values(currentErrors).map((msg) => (
               <li key={msg}>{msg}</li>
@@ -330,15 +346,15 @@ export default function CalculatorWizard() {
         {step === 0 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Target amount"
-              help="What you want to have saved, in LKR."
+              label={dict.wizard.step0.targetLabel}
+              help={dict.wizard.step0.targetHelp}
               error={touchedSteps.has(0) ? currentErrors.targetAmount : undefined}
             >
               <CurrencyInput value={form.targetAmount} onChange={(v) => update("targetAmount", v)} />
             </Field>
             <Field
-              label="Starting balance"
-              help="Money already set aside toward this goal, if any."
+              label={dict.wizard.step0.startingLabel}
+              help={dict.wizard.step0.startingHelp}
               error={touchedSteps.has(0) ? currentErrors.startingBalance : undefined}
             >
               <CurrencyInput value={form.startingBalance} onChange={(v) => update("startingBalance", v)} />
@@ -349,29 +365,29 @@ export default function CalculatorWizard() {
         {step === 1 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Monthly income"
-              help="Net (take-home) income, not gross salary."
+              label={dict.wizard.step1.incomeLabel}
+              help={dict.wizard.step1.incomeHelp}
               error={touchedSteps.has(1) ? currentErrors.monthlyIncome : undefined}
             >
               <CurrencyInput value={form.monthlyIncome} onChange={(v) => update("monthlyIncome", v)} />
             </Field>
             <Field
-              label="Monthly essential expenses"
-              help="Rent, food, utilities, transport and other recurring costs."
+              label={dict.wizard.step1.expensesLabel}
+              help={dict.wizard.step1.expensesHelp}
               error={touchedSteps.has(1) ? currentErrors.monthlyExpenses : undefined}
             >
               <CurrencyInput value={form.monthlyExpenses} onChange={(v) => update("monthlyExpenses", v)} />
             </Field>
             <Field
-              label="Monthly debt repayments"
-              help="Loan or credit instalments. Leave blank if none."
+              label={dict.wizard.step1.debtLabel}
+              help={dict.wizard.step1.debtHelp}
               error={touchedSteps.has(1) ? currentErrors.monthlyDebt : undefined}
             >
               <CurrencyInput value={form.monthlyDebt} onChange={(v) => update("monthlyDebt", v)} />
             </Field>
             <Field
-              label="Monthly buffer"
-              help="A safety margin to leave unallocated before saving."
+              label={dict.wizard.step1.bufferLabel}
+              help={dict.wizard.step1.bufferHelp}
               error={touchedSteps.has(1) ? currentErrors.monthlyBuffer : undefined}
             >
               <CurrencyInput value={form.monthlyBuffer} onChange={(v) => update("monthlyBuffer", v)} />
@@ -379,20 +395,16 @@ export default function CalculatorWizard() {
 
             <div className="sm:col-span-2 rounded-lg bg-accent-soft p-4 text-sm">
               {affordableContribution === null ? (
-                <p className="text-ink-muted">
-                  Affordable monthly contribution appears here once income and expenses are filled in.
-                </p>
+                <p className="text-ink-muted">{dict.wizard.step1.affordablePlaceholder}</p>
               ) : affordableContribution < 0 ? (
                 <p className="font-medium text-red-700">
-                  Your expenses, debt and buffer exceed your income by{" "}
-                  {formatLKR(Math.abs(affordableContribution))} a month. Consider adjusting your budget before
-                  committing to a savings contribution.
+                  {formatTemplate(dict.wizard.step1.affordableNegative, {
+                    amount: formatLKR(Math.abs(affordableContribution)),
+                  })}
                 </p>
               ) : (
                 <p className="text-ink">
-                  Affordable monthly contribution:{" "}
-                  <span className="tabular-nums font-semibold">{formatLKR(affordableContribution)}</span>. You can
-                  use this, or set your own, on the next step.
+                  {formatTemplate(dict.wizard.step1.affordablePositive, { amount: formatLKR(affordableContribution) })}
                 </p>
               )}
             </div>
@@ -402,8 +414,10 @@ export default function CalculatorWizard() {
         {step === 2 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Deadline (months)"
-              help={`${formatMonthsAsYears(Math.max(0, Math.round(toNumber(form.months) || 0)))} from now.`}
+              label={dict.wizard.step2.deadlineLabel}
+              help={formatTemplate(dict.wizard.step2.deadlineHelp, {
+                years: formatMonthsAsYears(Math.max(0, Math.round(toNumber(form.months) || 0))),
+              })}
               error={touchedSteps.has(2) ? currentErrors.months : undefined}
             >
               <input
@@ -415,11 +429,11 @@ export default function CalculatorWizard() {
               />
             </Field>
             <Field
-              label="Monthly contribution"
+              label={dict.wizard.step2.contributionLabel}
               help={
                 affordableContribution !== null && toNumber(form.monthlyContribution) > affordableContribution
-                  ? "This is more than your affordable contribution from the previous step."
-                  : "How much you plan to save each month."
+                  ? dict.wizard.step2.contributionHelpWarn
+                  : dict.wizard.step2.contributionHelpDefault
               }
               error={touchedSteps.has(2) ? currentErrors.monthlyContribution : undefined}
               warn={
@@ -431,8 +445,8 @@ export default function CalculatorWizard() {
               <CurrencyInput value={form.monthlyContribution} onChange={(v) => update("monthlyContribution", v)} />
             </Field>
             <Field
-              label="Assumed annual return"
-              help="Hypothetical, not a promised return. Try 0%, 8% or 10% to compare."
+              label={dict.wizard.step2.returnLabel}
+              help={dict.wizard.step2.returnHelp}
               error={touchedSteps.has(2) ? currentErrors.annualReturnPct : undefined}
             >
               <AnnualReturnInput value={form.annualReturnPct} onChange={(v) => update("annualReturnPct", v)} />
@@ -443,14 +457,10 @@ export default function CalculatorWizard() {
         {step === 3 && (
           <div className="space-y-6">
             <fieldset>
-              <legend className="text-sm font-semibold text-ink">Liquidity need</legend>
-              <p className="mt-1 text-xs text-ink-muted">How soon might you need to access this money?</p>
+              <legend className="text-sm font-semibold text-ink">{dict.wizard.step3.liquidityLegend}</legend>
+              <p className="mt-1 text-xs text-ink-muted">{dict.wizard.step3.liquidityHelp}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {[
-                  { value: "anytime", label: "Anytime" },
-                  { value: "some", label: "Some flexibility" },
-                  { value: "locked", label: "Can lock in" },
-                ].map((opt) => (
+                {liquidityOptions.map((opt) => (
                   <label
                     key={opt.value}
                     className={`min-h-11 flex cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-medium ${
@@ -474,15 +484,10 @@ export default function CalculatorWizard() {
             </fieldset>
 
             <fieldset>
-              <legend className="text-sm font-semibold text-ink">Loss tolerance</legend>
-              <p className="mt-1 text-xs text-ink-muted">
-                Could you accept this balance temporarily falling in value?
-              </p>
+              <legend className="text-sm font-semibold text-ink">{dict.wizard.step3.lossLegend}</legend>
+              <p className="mt-1 text-xs text-ink-muted">{dict.wizard.step3.lossHelp}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {[
-                  { value: "no", label: "No — capital stability matters most" },
-                  { value: "yes", label: "Yes — I can accept temporary drops" },
-                ].map((opt) => (
+                {lossOptions.map((opt) => (
                   <label
                     key={opt.value}
                     className={`min-h-11 flex cursor-pointer items-center justify-center rounded-lg border px-3 text-center text-sm font-medium ${
@@ -532,7 +537,7 @@ export default function CalculatorWizard() {
           disabled={step === 0}
           className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink disabled:opacity-40"
         >
-          Back
+          {dict.wizard.back}
         </button>
         {step < 3 ? (
           <button
@@ -540,7 +545,7 @@ export default function CalculatorWizard() {
             onClick={goNext}
             className="min-h-11 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
-            Next
+            {dict.wizard.next}
           </button>
         ) : (
           <button
@@ -552,7 +557,7 @@ export default function CalculatorWizard() {
             }}
             className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink hover:bg-accent-soft"
           >
-            Start over
+            {dict.wizard.startOver}
           </button>
         )}
       </div>
@@ -570,6 +575,9 @@ function LivePreviewPanel({
   preview: LivePreview | null;
   annualReturnPct: string;
 }) {
+  const dict = useDictionary();
+  const lp = dict.wizard.livePreview;
+
   return (
     <aside className="lg:sticky lg:top-20">
       <div className="rounded-2xl border border-border-soft bg-surface-card p-5 shadow-sm">
@@ -578,7 +586,7 @@ function LivePreviewPanel({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
           </span>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Live preview</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{lp.badge}</h4>
         </div>
 
         {!preview ? (
@@ -595,27 +603,23 @@ function LivePreviewPanel({
                 />
               </svg>
             </span>
-            <p className="text-sm text-ink-muted">
-              Enter your target amount — your result appears here instantly, no need to finish the form first.
-            </p>
+            <p className="text-sm text-ink-muted">{lp.placeholder}</p>
           </div>
         ) : preview.mode === "required-only" ? (
           <div className="mt-4">
-            <p className="text-xs text-ink-muted">To reach your goal in {formatMonthsAsYears(preview.months)}, save</p>
+            <p className="text-xs text-ink-muted">
+              {formatTemplate(lp.requiredOnlyLead, { years: formatMonthsAsYears(preview.months) })}
+            </p>
             <p className="tabular-nums text-2xl font-bold text-ink">
               {formatLKR(preview.requiredContribution)}
-              <span className="text-sm font-medium text-ink-muted">/mo</span>
+              <span className="text-sm font-medium text-ink-muted">{lp.perMonth}</span>
             </p>
-            <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">
-              Add your income and expenses to see what&apos;s actually affordable, and your full projected balance.
-            </p>
-            <p className="mt-3 text-[11px] text-ink-muted">
-              Hypothetical {annualReturnPct}% annual return. Illustrative, not a promised outcome.
-            </p>
+            <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.requiredOnlyNote}</p>
+            <p className="mt-3 text-[11px] text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         ) : (
           <div className="mt-4">
-            <p className="text-xs text-ink-muted">Projected balance</p>
+            <p className="text-xs text-ink-muted">{lp.projectedBalance}</p>
             <p className="tabular-nums text-2xl font-bold text-ink">{formatLKR(preview.result.projectedBalance)}</p>
 
             <p
@@ -623,22 +627,22 @@ function LivePreviewPanel({
             >
               {preview.result.onTrack
                 ? preview.result.monthsToTarget !== null
-                  ? `On track — reached in ${formatMonthsAsYears(preview.result.monthsToTarget)}`
-                  : "On track for your deadline"
-                : `Short by ${formatLKR(preview.targetAmount - preview.result.projectedBalance)}`}
+                  ? formatTemplate(lp.onTrackReached, { time: formatMonthsAsYears(preview.result.monthsToTarget) })
+                  : lp.onTrackDeadline
+                : formatTemplate(lp.shortBy, { amount: formatLKR(preview.targetAmount - preview.result.projectedBalance) })}
             </p>
 
             <dl className="mt-4 space-y-2 border-t border-border-soft pt-4 text-xs">
               <div className="flex items-center justify-between">
-                <dt className="text-ink-muted">Monthly contribution</dt>
+                <dt className="text-ink-muted">{lp.monthlyContribution}</dt>
                 <dd className="tabular-nums font-semibold text-ink">{formatLKR(preview.monthlyContribution)}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-ink-muted">You contribute in total</dt>
+                <dt className="text-ink-muted">{lp.totalContributed}</dt>
                 <dd className="tabular-nums font-semibold text-ink">{formatLKR(preview.result.contributed)}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-ink-muted">Modeled growth</dt>
+                <dt className="text-ink-muted">{lp.modeledGrowth}</dt>
                 <dd
                   className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-red-700" : "text-ink"}`}
                 >
@@ -647,21 +651,20 @@ function LivePreviewPanel({
               </div>
               {!preview.result.onTrack && (
                 <div className="flex items-center justify-between">
-                  <dt className="text-ink-muted">You&apos;d need instead</dt>
-                  <dd className="tabular-nums font-semibold text-ink">{formatLKR(preview.result.requiredContribution)}/mo</dd>
+                  <dt className="text-ink-muted">{lp.needInstead}</dt>
+                  <dd className="tabular-nums font-semibold text-ink">
+                    {formatLKR(preview.result.requiredContribution)}
+                    {lp.perMonth}
+                  </dd>
                 </div>
               )}
             </dl>
 
             {preview.usingAffordable && (
-              <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">
-                Using your affordable contribution as a preview — set your own amount in step 3.
-              </p>
+              <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.usingAffordableNote}</p>
             )}
 
-            <p className="mt-3 text-[11px] text-ink-muted">
-              Hypothetical {annualReturnPct}% annual return. Illustrative, not a promised outcome.
-            </p>
+            <p className="mt-3 text-[11px] text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         )}
       </div>
@@ -680,7 +683,10 @@ function ExportPlanSection({
   startingBalance: number;
   annualReturnPct: string;
 }) {
-  const eligiblePlans = plans.filter((p) => p.eligible);
+  const dict = useDictionary();
+  const ex = dict.wizard.exportSection;
+  const namedPlans = plans.map((p) => ({ ...p, name: getPlanInfo(dict, p.id).name }));
+  const eligiblePlans = namedPlans.filter((p) => p.eligible);
   const generatedAt = new Date();
   const generatedLabel = generatedAt.toLocaleDateString("en-LK", {
     year: "numeric",
@@ -697,62 +703,59 @@ function ExportPlanSection({
       monthlyContribution: preview.monthlyContribution,
       annualReturnPct: Number(annualReturnPct) || 0,
       result: preview.result,
-      eligiblePlans: plans,
+      eligiblePlans: namedPlans,
     });
     downloadTextFile(`${planFileBaseName(generatedAt)}.csv`, csv, "text/csv;charset=utf-8");
   }
 
   return (
     <div className="rounded-xl border border-border-soft bg-surface-card p-5">
-      <h4 className="font-semibold text-ink">Download or save your plan</h4>
-      <p className="mt-1 text-xs text-ink-muted">
-        A dated snapshot of this exact plan — your inputs, results and matched products. Nothing is sent anywhere;
-        both files are generated in your browser.
-      </p>
+      <h4 className="font-semibold text-ink">{ex.heading}</h4>
+      <p className="mt-1 text-xs text-ink-muted">{ex.description}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={handleDownloadCsv}
           className="min-h-11 rounded-lg border border-border-soft px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
         >
-          Download CSV
+          {ex.downloadCsv}
         </button>
         <button
           type="button"
           onClick={() => window.print()}
           className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
-          Save as PDF
+          {ex.savePdf}
         </button>
       </div>
 
       {/* Hidden on screen; shown only by the print stylesheet (globals.css) when "Save as PDF" triggers window.print(). */}
       <div id="print-plan-summary" className="hidden print:block">
-        <h1 className="text-2xl font-bold text-ink">LankaSave — Your Savings Plan</h1>
-        <p className="mt-1 text-sm text-ink-muted">Generated {generatedLabel}</p>
+        <h1 className="text-2xl font-bold text-ink">{ex.printTitle}</h1>
+        <p className="mt-1 text-sm text-ink-muted">{formatTemplate(ex.printGenerated, { date: generatedLabel })}</p>
 
-        <h2 className="mt-6 text-lg font-semibold text-ink">Your inputs</h2>
+        <h2 className="mt-6 text-lg font-semibold text-ink">{ex.printInputsHeading}</h2>
         <table className="mt-2 w-full border-collapse text-sm">
           <tbody>
-            <PrintRow label="Target amount" value={formatLKR(preview.targetAmount)} />
-            <PrintRow label="Starting balance" value={formatLKR(startingBalance)} />
-            <PrintRow label="Deadline" value={formatMonthsAsYears(preview.months)} />
-            <PrintRow label="Monthly contribution" value={formatLKR(preview.monthlyContribution)} />
-            <PrintRow label="Assumed annual return" value={`${annualReturnPct}%`} />
+            <PrintRow label={dict.wizard.step0.targetLabel} value={formatLKR(preview.targetAmount)} />
+            <PrintRow label={dict.wizard.step0.startingLabel} value={formatLKR(startingBalance)} />
+            <PrintRow label={dict.wizard.step2.deadlineLabel} value={formatMonthsAsYears(preview.months)} />
+            <PrintRow label={dict.wizard.step2.contributionLabel} value={formatLKR(preview.monthlyContribution)} />
+            <PrintRow label={dict.wizard.step2.returnLabel} value={`${annualReturnPct}%`} />
           </tbody>
         </table>
 
-        <h2 className="mt-6 text-lg font-semibold text-ink">Your results</h2>
+        <h2 className="mt-6 text-lg font-semibold text-ink">{ex.printResultsHeading}</h2>
         <table className="mt-2 w-full border-collapse text-sm">
           <tbody>
-            <PrintRow label="On track" value={preview.result.onTrack ? "Yes" : "No"} />
-            <PrintRow label="Projected balance" value={formatLKR(preview.result.projectedBalance)} />
-            <PrintRow label="Total contributed" value={formatLKR(preview.result.contributed)} />
-            <PrintRow label="Modeled growth" value={formatLKR(preview.result.modeledGrowth)} />
+            <PrintRow label={dict.wizard.livePreview.onTrackDeadline} value={preview.result.onTrack ? "Yes" : "No"} />
+            <PrintRow label={dict.wizard.livePreview.projectedBalance} value={formatLKR(preview.result.projectedBalance)} />
+            <PrintRow label={dict.wizard.livePreview.totalContributed} value={formatLKR(preview.result.contributed)} />
+            <PrintRow label={dict.wizard.livePreview.modeledGrowth} value={formatLKR(preview.result.modeledGrowth)} />
             {!preview.result.onTrack && (
               <PrintRow
-                label="Contribution needed instead"
-                value={`${formatLKR(preview.result.requiredContribution)}/mo`}
+                label={dict.wizard.livePreview.needInstead}
+                value={`${formatLKR(preview.result.requiredContribution)}${dict.wizard.livePreview.perMonth}`}
               />
             )}
           </tbody>
@@ -760,7 +763,7 @@ function ExportPlanSection({
 
         {eligiblePlans.length > 0 && (
           <>
-            <h2 className="mt-6 text-lg font-semibold text-ink">Suitable plan types</h2>
+            <h2 className="mt-6 text-lg font-semibold text-ink">{ex.printPlansHeading}</h2>
             {eligiblePlans.map((plan) => (
               <div key={plan.id} className="mt-3">
                 <p className="font-semibold text-ink">{plan.name}</p>
@@ -780,11 +783,7 @@ function ExportPlanSection({
           </>
         )}
 
-        <p className="mt-6 text-xs text-ink-muted">
-          Illustrative, deterministic calculation — not a promised return. Taxes, fees and inflation are excluded.
-          Verified product rates are dated snapshots — always confirm current rates with the provider before
-          investing. LankaSave is a research and product-design specification, not a licensed financial adviser.
-        </p>
+        <p className="mt-6 text-xs text-ink-muted">{ex.printDisclaimer}</p>
       </div>
     </div>
   );
