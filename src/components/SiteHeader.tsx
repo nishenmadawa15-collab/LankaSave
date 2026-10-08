@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 
@@ -11,6 +11,37 @@ export default function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const dict = useDictionary();
+  const rowRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // Whether the full desktop nav fits on one line. Sinhala and Tamil labels are much
+  // longer than English, so a fixed breakpoint either wraps or overflows; measuring
+  // lets every language collapse to the menu button exactly when it runs out of room.
+  const [navFits, setNavFits] = useState(true);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const nav = navRef.current;
+      const actions = actionsRef.current;
+      const logo = logoRef.current;
+      if (!nav || !actions || !logo || nav.offsetWidth === 0) return;
+      const style = getComputedStyle(row);
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const gap = parseFloat(style.columnGap) || 0;
+      const needed = logo.offsetWidth + nav.offsetWidth + actions.offsetWidth + gap * 2;
+      setNavFits(needed <= available);
+    };
+    const observer = new ResizeObserver(measure);
+    [row, navRef.current, actionsRef.current].forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, [dict]);
+
+  // When it doesn't fit, the desktop nav stays laid out (so it can be re-measured)
+  // but is invisible and inert.
+  const desktopHidden = navFits ? "" : "lg:pointer-events-none lg:invisible lg:absolute lg:left-0 lg:top-0";
 
   const navLinks = [
     { href: "#how-it-works", label: dict.nav.howItWorks },
@@ -44,8 +75,8 @@ export default function SiteHeader() {
       >
         {dict.skipToContent}
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label="LankaSave home">
+      <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link ref={logoRef} href="/" className="flex shrink-0 items-center gap-2" aria-label="LankaSave home">
           <Image
             src="/images/lankasave-logo.png"
             alt="LankaSave"
@@ -56,26 +87,32 @@ export default function SiteHeader() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
+        <nav
+          ref={navRef}
+          inert={!navFits}
+          className={`hidden shrink-0 items-center gap-5 lg:flex ${desktopHidden}`}
+          aria-label="Primary"
+        >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-ink-muted transition-colors motion-safe:duration-150 hover:text-ink"
+              className="group relative whitespace-nowrap py-1 text-sm font-medium text-ink-muted transition-colors motion-safe:duration-150 hover:text-ink"
             >
               {link.label}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-primary transition-transform duration-300 group-hover:scale-x-100"
+              />
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div ref={actionsRef} inert={!navFits} className={`hidden shrink-0 items-center gap-3 lg:flex ${desktopHidden}`}>
           <LanguageSwitcher />
-          <span className="rounded-full border border-border-soft px-3 py-1.5 text-xs font-medium text-ink-muted">
-            {dict.header.accountsComingSoon}
-          </span>
           <a
             href="#calculator"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors motion-safe:duration-150 hover:bg-primary-hover"
+            className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all motion-safe:duration-150 hover:bg-primary-hover hover:shadow-md motion-safe:hover:-translate-y-0.5"
           >
             {dict.header.planMyGoal}
           </a>
@@ -88,7 +125,7 @@ export default function SiteHeader() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? dict.header.closeMenu : dict.header.openMenu}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-soft text-ink lg:hidden"
+          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border-soft text-ink ${navFits ? "lg:hidden" : ""}`}
         >
           {menuOpen ? (
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -115,7 +152,7 @@ export default function SiteHeader() {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-border-soft bg-surface px-4 pb-6 pt-2 lg:hidden"
+          className={`border-t border-border-soft bg-surface px-4 pb-6 pt-2 ${navFits ? "lg:hidden" : ""}`}
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {navLinks.map((link, index) => (

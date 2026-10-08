@@ -131,6 +131,11 @@ export interface Dictionary {
     step2: {
       deadlineLabel: string;
       deadlineHelp: string; // "{years} from now."
+      yearsLabel: string;
+      monthsLabel: string;
+      presetsLabel: string;
+      presetYears: string; // "{n} yr"
+      presetMonths: string; // "{n} mo"
       contributionLabel: string;
       contributionHelpDefault: string;
       contributionHelpWarn: string;
@@ -356,8 +361,13 @@ const en: Dictionary = {
       affordablePositive: "Affordable monthly contribution: {amount}. You can use this, or set your own, on the next step.",
     },
     step2: {
-      deadlineLabel: "Deadline (months)",
+      deadlineLabel: "Deadline",
       deadlineHelp: "{years} from now.",
+      yearsLabel: "Years",
+      monthsLabel: "Months",
+      presetsLabel: "Quick picks",
+      presetYears: "{n} yr",
+      presetMonths: "{n} mo",
       contributionLabel: "Monthly contribution",
       contributionHelpDefault: "How much you plan to save each month.",
       contributionHelpWarn: "This is more than your affordable contribution from the previous step.",
@@ -582,8 +592,13 @@ const si: Dictionary = {
       affordablePositive: "දරාගත හැකි මාසික දායකත්වය: {amount}. ඔබට මෙය භාවිත කළ හැකිය, හෝ ඊළඟ පියවරේදී ඔබේම එකක් සකස් කළ හැකිය.",
     },
     step2: {
-      deadlineLabel: "අවසන් දිනය (මාස)",
+      deadlineLabel: "අවසන් දිනය",
       deadlineHelp: "අද සිට {years}.",
+      yearsLabel: "අවුරුදු",
+      monthsLabel: "මාස",
+      presetsLabel: "ඉක්මන් තේරීම්",
+      presetYears: "අවු. {n}",
+      presetMonths: "මාස {n}",
       contributionLabel: "මාසික දායකත්වය",
       contributionHelpDefault: "ඔබ සෑම මසකම ඉතිරි කිරීමට සැලසුම් කරන ප්‍රමාණය.",
       contributionHelpWarn: "මෙය පෙර පියවරේ ඔබේ දරාගත හැකි දායකත්වයට වඩා වැඩිය.",
@@ -808,8 +823,13 @@ const ta: Dictionary = {
       affordablePositive: "ஏற்கக்கூடிய மாதாந்திர பங்களிப்பு: {amount}. நீங்கள் இதைப் பயன்படுத்தலாம், அல்லது அடுத்த படியில் உங்கள் சொந்தத்தை அமைக்கலாம்.",
     },
     step2: {
-      deadlineLabel: "காலக்கெடு (மாதங்கள்)",
+      deadlineLabel: "காலக்கெடு",
       deadlineHelp: "இன்று முதல் {years}.",
+      yearsLabel: "ஆண்டுகள்",
+      monthsLabel: "மாதங்கள்",
+      presetsLabel: "விரைவுத் தேர்வுகள்",
+      presetYears: "{n} ஆண்டு",
+      presetMonths: "{n} மாதம்",
       contributionLabel: "மாதாந்திர பங்களிப்பு",
       contributionHelpDefault: "நீங்கள் ஒவ்வொரு மாதமும் சேமிக்க திட்டமிடும் தொகை.",
       contributionHelpWarn: "இது முந்தைய படியில் உங்கள் ஏற்கக்கூடிய பங்களிப்பை விட அதிகமானது.",

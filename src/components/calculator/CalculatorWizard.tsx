@@ -1,7 +1,18 @@
 "use client";
 
-import { cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { caretAfterSignificant, fixMoney, groupMoney, sanitizeMoney, significantBefore } from "@/lib/moneyInput";
 import {
   calculate,
   formatLKR,
@@ -264,23 +275,39 @@ export default function CalculatorWizard() {
         Goal calculator
       </h3>
 
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium text-ink-muted" aria-label="Calculator steps">
+      <ol className="grid grid-cols-4 gap-2 text-xs font-medium text-ink-muted" aria-label="Calculator steps">
         {dict.wizard.stepLabels.map((label, index) => (
-          <li key={label} className="flex items-center gap-2">
-            <span
-              aria-current={index === step ? "step" : undefined}
-              className={`tabular-nums flex h-7 w-7 items-center justify-center rounded-full ${
-                index === step
-                  ? "bg-primary text-primary-foreground"
-                  : index < step
-                  ? "bg-accent-soft text-primary"
-                  : "border border-border-soft text-ink-muted"
-              }`}
-            >
-              {index + 1}
+          <li key={label} className="flex min-w-0 flex-col gap-2">
+            <span className="relative block h-1.5 overflow-hidden rounded-full bg-border-soft/70">
+              <motion.span
+                className="absolute inset-y-0 left-0 rounded-full bg-primary"
+                initial={false}
+                animate={{ width: index <= step ? "100%" : "0%" }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              />
             </span>
-            <span className={index === step ? "text-ink" : ""}>{label}</span>
-            {index < dict.wizard.stepLabels.length - 1 && <span aria-hidden="true" className="mx-1 text-border-soft">—</span>}
+            <span className="flex min-w-0 items-center gap-2">
+              <motion.span
+                aria-current={index === step ? "step" : undefined}
+                animate={{ scale: index === step ? 1.08 : 1 }}
+                className={`tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                  index === step
+                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                    : index < step
+                    ? "bg-accent-soft text-primary"
+                    : "border border-border-soft text-ink-muted"
+                }`}
+              >
+                {index < step ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  index + 1
+                )}
+              </motion.span>
+              <span className={`truncate ${index === step ? "text-ink" : "sr-only sm:not-sr-only"}`}>{label}</span>
+            </span>
           </li>
         ))}
       </ol>
@@ -344,7 +371,7 @@ export default function CalculatorWizard() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
         {step === 0 && (
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
             <Field
               label={dict.wizard.step0.targetLabel}
               help={dict.wizard.step0.targetHelp}
@@ -363,7 +390,7 @@ export default function CalculatorWizard() {
         )}
 
         {step === 1 && (
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
             <Field
               label={dict.wizard.step1.incomeLabel}
               help={dict.wizard.step1.incomeHelp}
@@ -412,21 +439,16 @@ export default function CalculatorWizard() {
         )}
 
         {step === 2 && (
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
             <Field
+              className="sm:col-span-2"
               label={dict.wizard.step2.deadlineLabel}
               help={formatTemplate(dict.wizard.step2.deadlineHelp, {
                 years: formatMonthsAsYears(Math.max(0, Math.round(toNumber(form.months) || 0))),
               })}
               error={touchedSteps.has(2) ? currentErrors.months : undefined}
             >
-              <input
-                type="text"
-                inputMode="numeric"
-                value={form.months}
-                onChange={(e) => update("months", e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-border-soft bg-surface-card px-3 text-base text-ink"
-              />
+              <DeadlineInput value={form.months} onChange={(v) => update("months", v)} />
             </Field>
             <Field
               label={dict.wizard.step2.contributionLabel}
@@ -580,7 +602,11 @@ function LivePreviewPanel({
 
   return (
     <aside className="lg:sticky lg:top-20">
-      <div className="rounded-2xl border border-border-soft bg-surface-card p-5 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border-soft bg-surface-card p-5 shadow-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-2xl"
+        />
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
@@ -610,8 +636,8 @@ function LivePreviewPanel({
             <p className="text-xs text-ink-muted">
               {formatTemplate(lp.requiredOnlyLead, { years: formatMonthsAsYears(preview.months) })}
             </p>
-            <p className="tabular-nums text-2xl font-bold text-ink">
-              {formatLKR(preview.requiredContribution)}
+            <p className="tabular-nums mt-1 text-2xl font-bold text-ink">
+              <AnimatedLKR value={preview.requiredContribution} />
               <span className="text-sm font-medium text-ink-muted">{lp.perMonth}</span>
             </p>
             <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.requiredOnlyNote}</p>
@@ -620,7 +646,14 @@ function LivePreviewPanel({
         ) : (
           <div className="mt-4">
             <p className="text-xs text-ink-muted">{lp.projectedBalance}</p>
-            <p className="tabular-nums text-2xl font-bold text-ink">{formatLKR(preview.result.projectedBalance)}</p>
+            <p className="tabular-nums mt-1 text-2xl font-bold text-ink">
+              <AnimatedLKR value={preview.result.projectedBalance} />
+            </p>
+
+            <GoalProgress
+              ratio={preview.targetAmount > 0 ? preview.result.projectedBalance / preview.targetAmount : 0}
+              onTrack={preview.result.onTrack}
+            />
 
             <p
               className={`mt-2 text-xs font-medium ${preview.result.onTrack ? "text-primary" : "text-amber-700"}`}
@@ -633,15 +666,15 @@ function LivePreviewPanel({
             </p>
 
             <dl className="mt-4 space-y-2 border-t border-border-soft pt-4 text-xs">
-              <div className="flex items-center justify-between">
+              <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.monthlyContribution}</dt>
-                <dd className="tabular-nums font-semibold text-ink">{formatLKR(preview.monthlyContribution)}</dd>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{formatLKR(preview.monthlyContribution)}</dd>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.totalContributed}</dt>
-                <dd className="tabular-nums font-semibold text-ink">{formatLKR(preview.result.contributed)}</dd>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{formatLKR(preview.result.contributed)}</dd>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.modeledGrowth}</dt>
                 <dd
                   className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-red-700" : "text-ink"}`}
@@ -650,9 +683,9 @@ function LivePreviewPanel({
                 </dd>
               </div>
               {!preview.result.onTrack && (
-                <div className="flex items-center justify-between">
+                <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-ink-muted">{lp.needInstead}</dt>
-                  <dd className="tabular-nums font-semibold text-ink">
+                  <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">
                     {formatLKR(preview.result.requiredContribution)}
                     {lp.perMonth}
                   </dd>
@@ -803,12 +836,14 @@ function Field({
   help,
   error,
   warn,
+  className,
   children,
 }: {
   label: string;
   help?: string;
   error?: string;
   warn?: boolean;
+  className?: string;
   children: ReactElement<{ id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }>;
 }) {
   const inputId = useId();
@@ -823,21 +858,26 @@ function Field({
       })
     : children;
 
+  // Subgrid rows (label / control / note) line up across side-by-side fields, so a
+  // label that wraps to two lines (common in Sinhala and Tamil) no longer pushes one
+  // input lower than its neighbour.
   return (
-    <div>
-      <label htmlFor={inputId} className="block text-sm font-medium text-ink">
+    <div className={`row-span-3 grid grid-rows-subgrid gap-y-1.5 ${className ?? ""}`}>
+      <label htmlFor={inputId} className="self-end text-sm font-medium text-ink">
         {label}
       </label>
-      <div className="mt-1.5">{field}</div>
-      {error ? (
-        <p id={noteId} className="mt-1.5 text-xs font-medium text-red-700">
-          {error}
-        </p>
-      ) : help ? (
-        <p id={noteId} className={`mt-1.5 text-xs ${warn ? "font-medium text-amber-700" : "text-ink-muted"}`}>
-          {help}
-        </p>
-      ) : null}
+      <div>{field}</div>
+      <div>
+        {error ? (
+          <p id={noteId} className="text-xs font-medium text-red-700">
+            {error}
+          </p>
+        ) : help ? (
+          <p id={noteId} className={`text-xs ${warn ? "font-medium text-amber-700" : "text-ink-muted"}`}>
+            {help}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -850,48 +890,292 @@ interface SimpleInputProps {
   "aria-invalid"?: boolean;
 }
 
+const inputShell =
+  "flex items-center rounded-lg border border-border-soft bg-surface-card transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15";
+
+/**
+ * Money input that groups thousands while typing ("100,000") and settles to two
+ * decimals on blur ("100,000.00"). Form state keeps the raw number string.
+ */
 function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pendingCaret = useRef<number | null>(null);
+  const [focused, setFocused] = useState(false);
+
+  const raw = sanitizeMoney(value.replace(/,/g, ""));
+  const display = focused ? groupMoney(raw) : raw === "" ? "" : groupMoney(fixMoney(raw));
+
+  // Keep the caret next to the same digit after commas are inserted or removed.
+  useLayoutEffect(() => {
+    if (pendingCaret.current === null || !inputRef.current) return;
+    const pos = caretAfterSignificant(display, pendingCaret.current);
+    inputRef.current.setSelectionRange(pos, pos);
+    pendingCaret.current = null;
+  });
+
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border-soft bg-surface-card px-3">
-      <span className="text-sm text-ink-muted">LKR</span>
+    <div className={inputShell}>
       <input
+        ref={inputRef}
         id={id}
         type="text"
         inputMode="decimal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 w-full bg-transparent text-base text-ink outline-none"
+        autoComplete="off"
+        placeholder="0.00"
+        value={display}
+        onFocus={(e) => {
+          setFocused(true);
+          const el = e.currentTarget;
+          requestAnimationFrame(() => el.select());
+        }}
+        onBlur={() => {
+          setFocused(false);
+          if (raw !== "") onChange(fixMoney(raw));
+        }}
+        onChange={(e) => {
+          const el = e.target;
+          pendingCaret.current = significantBefore(el.value, el.selectionStart ?? el.value.length);
+          onChange(sanitizeMoney(el.value));
+        }}
+        className="tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-base text-ink outline-none"
         {...rest}
       />
+      <span className="mr-1.5 shrink-0 rounded-md bg-accent-soft px-2 py-1 text-xs font-semibold text-primary">LKR</span>
+    </div>
+  );
+}
+
+const DEADLINE_PRESETS = [6, 12, 24, 36, 60, 120];
+const MAX_DEADLINE_MONTHS = 1200;
+
+/** Years + months pair that writes a single total-months value back to the form. */
+function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
+  const dict = useDictionary();
+  const s2 = dict.wizard.step2;
+  const total = Math.max(0, Math.round(toNumber(value) || 0));
+  const [years, setYears] = useState(() => String(Math.floor(total / 12)));
+  const [months, setMonths] = useState(() => String(total % 12));
+  const [syncedValue, setSyncedValue] = useState(value);
+
+  // The total can change from outside (preset, start over, restored draft): re-split it.
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    setYears(String(Math.floor(total / 12)));
+    setMonths(String(total % 12));
+  }
+
+  function commit(nextYears: string, nextMonths: string) {
+    const next = String(Math.min(MAX_DEADLINE_MONTHS, (Number(nextYears) || 0) * 12 + (Number(nextMonths) || 0)));
+    setYears(nextYears);
+    setMonths(nextMonths);
+    setSyncedValue(next);
+    onChange(next);
+  }
+
+  // On blur, carry overflow months into years (e.g. 0y 18m -> 1y 6m).
+  function normalise() {
+    setYears(String(Math.floor(total / 12)));
+    setMonths(String(total % 12));
+  }
+
+  const digits = (s: string) => s.replace(/\D/g, "").slice(0, 4);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+        <UnitStepper
+          id={id}
+          unit={s2.yearsLabel}
+          value={years}
+          onChange={(y) => commit(digits(y), months)}
+          onStep={(d) => commit(String(Math.max(0, (Number(years) || 0) + d)), months)}
+          onBlur={normalise}
+          {...rest}
+        />
+        <UnitStepper
+          unit={s2.monthsLabel}
+          value={months}
+          onChange={(m) => commit(years, digits(m))}
+          onStep={(d) => {
+            const next = Math.max(0, total + d);
+            commit(String(Math.floor(next / 12)), String(next % 12));
+          }}
+          onBlur={normalise}
+          {...rest}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={s2.presetsLabel}>
+        <span className="mr-1 text-xs font-medium text-ink-muted">{s2.presetsLabel}</span>
+        {DEADLINE_PRESETS.map((preset) => {
+          const active = total === preset;
+          return (
+            <motion.button
+              key={preset}
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => onChange(String(preset))}
+              aria-pressed={active}
+              className={`relative min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                active
+                  ? "border-primary text-primary-foreground"
+                  : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="deadline-preset-active"
+                  className="absolute inset-0 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                />
+              )}
+              <span className="relative">
+                {preset % 12 === 0
+                  ? formatTemplate(s2.presetYears, { n: preset / 12 })
+                  : formatTemplate(s2.presetMonths, { n: preset })}
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function UnitStepper({
+  unit,
+  value,
+  onChange,
+  onStep,
+  onBlur,
+  id,
+  ...rest
+}: {
+  unit: string;
+  value: string;
+  onChange: (v: string) => void;
+  onStep: (delta: number) => void;
+  onBlur: () => void;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+}) {
+  const stepBtn =
+    "flex h-11 w-10 shrink-0 items-center justify-center text-lg font-semibold text-ink-muted transition-colors hover:text-primary";
+  return (
+    <div className={inputShell}>
+      <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => onStep(-1)} className={stepBtn}>
+        −
+      </button>
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        aria-label={unit}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            onStep(e.key === "ArrowUp" ? 1 : -1);
+          }
+        }}
+        className="tabular-nums min-h-11 w-full min-w-0 bg-transparent text-center text-base font-semibold text-ink outline-none"
+        {...rest}
+      />
+      <span className="shrink-0 text-xs text-ink-muted">{unit}</span>
+      <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => onStep(1)} className={stepBtn}>
+        +
+      </button>
     </div>
   );
 }
 
 function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
   return (
-    <div className="flex items-center gap-2">
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 w-24 rounded-lg border border-border-soft bg-surface-card px-3 text-base text-ink"
-        {...rest}
-      />
-      <span className="text-ink-muted">%</span>
-      <div className="ml-2 flex gap-1">
-        {["0", "8", "10"].map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => onChange(preset)}
-            className="min-h-9 rounded-md border border-border-soft px-2.5 text-xs font-medium text-ink-muted hover:bg-accent-soft"
-          >
-            {preset}%
-          </button>
-        ))}
+    <div className="flex flex-wrap items-center gap-2">
+      <div className={`${inputShell} w-28`}>
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-base text-ink outline-none"
+          {...rest}
+        />
+        <span className="pr-3 text-ink-muted">%</span>
       </div>
+      <div className="flex gap-1.5">
+        {["0", "8", "10"].map((preset) => {
+          const active = value.trim() === preset;
+          return (
+            <motion.button
+              key={preset}
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={() => onChange(preset)}
+              aria-pressed={active}
+              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+              }`}
+            >
+              {preset}%
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** LKR amount that counts smoothly to each new value instead of jumping. */
+function AnimatedLKR({ value }: { value: number }) {
+  const reduceMotion = useReducedMotion();
+  const motionValue = useMotionValue(value);
+  const [text, setText] = useState(() => formatLKR(value));
+
+  useMotionValueEvent(motionValue, "change", (latest) => setText(formatLKR(latest)));
+
+  useEffect(() => {
+    if (!Number.isFinite(value) || reduceMotion) {
+      motionValue.jump(value);
+      return;
+    }
+    const controls = animate(motionValue, value, { duration: 0.6, ease: [0.22, 1, 0.36, 1] });
+    return () => controls.stop();
+  }, [motionValue, value, reduceMotion]);
+
+  return <span>{Number.isFinite(value) ? text : formatLKR(value)}</span>;
+}
+
+function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {
+  const pct = Math.max(0, Math.min(1, ratio));
+  return (
+    <div className="mt-3">
+      <div
+        role="progressbar"
+        aria-label="Projected progress toward target"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct * 100)}
+        className="h-2 overflow-hidden rounded-full bg-accent-soft"
+      >
+        <motion.div
+          className={`h-full rounded-full ${onTrack ? "bg-primary" : "bg-amber-500"}`}
+          initial={{ width: 0 }}
+          animate={{ width: `${pct * 100}%` }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </div>
+      <p className="tabular-nums mt-1 text-right text-[11px] font-medium text-ink-muted">
+        {Math.min(999, Math.round(ratio * 100))}%
+      </p>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorWizard from "@/components/calculator/CalculatorWizard";
+import HeroVisual from "@/components/home/HeroVisual";
+import BusinessCollage from "@/components/home/BusinessCollage";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { products, isNegativeRate } from "@/lib/products";
 import { guides } from "@/lib/guides";
@@ -30,7 +31,7 @@ export default function Home() {
 
       <main id="main-content" className="flex-1">
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:pb-24 lg:pt-20">
+        <section className="mx-auto max-w-6xl overflow-x-clip px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:pb-24 lg:pt-20">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal stagger={0.12} className="order-1">
               <RevealItem>
@@ -60,30 +61,8 @@ export default function Home() {
               </RevealItem>
             </Reveal>
 
-            <Reveal delay={0.1} y={32} className="order-2">
-              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-accent-soft shadow-sm">
-                <Image
-                  src="/images/family-savings-hero.jpg"
-                  alt="A Sri Lankan mother, father and daughter smiling together while reviewing a notebook and laptop at their coffee table"
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="object-cover"
-                />
-                <div className="pointer-events-none absolute -bottom-6 -left-4 flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-card px-4 py-3 shadow-lg sm:-bottom-7 sm:-left-6">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6">
-                      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-                      <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" strokeWidth="2" />
-                      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-xs font-medium text-ink-muted">{dict.hero.liveBadgeLine1}</p>
-                    <p className="text-sm font-bold text-ink">{dict.hero.liveBadgeLine2}</p>
-                  </div>
-                </div>
-              </div>
+            <Reveal delay={0.1} y={32} className="order-2 px-2 sm:px-4 lg:px-0">
+              <HeroVisual badgeLine1={dict.hero.liveBadgeLine1} badgeLine2={dict.hero.liveBadgeLine2} />
             </Reveal>
           </div>
         </section>
@@ -143,21 +122,13 @@ export default function Home() {
             <p className="mt-3 text-xs text-ink-muted">{dict.calculatorSection.tableFootnote}</p>
 
             {/* Business goals panel */}
-            <Reveal className="mt-14 grid items-center gap-8 rounded-2xl border border-border-soft bg-surface-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
+            <Reveal className="mt-14 grid items-center gap-8 overflow-hidden rounded-2xl border border-border-soft bg-surface-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
               <div className="order-2 lg:order-1">
                 <h3 className="text-xl font-bold text-ink">{dict.calculatorSection.businessHeading}</h3>
                 <p className="mt-3 text-ink-muted">{dict.calculatorSection.businessParagraph}</p>
               </div>
               <div className="order-1 lg:order-2">
-                <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-accent-soft shadow-sm">
-                  <Image
-                    src="/images/small-business-goals.jpg"
-                    alt="A Sri Lankan stationery shop owner thinking ahead at his counter, with a notebook and laptop in front of him"
-                    fill
-                    sizes="(min-width: 1024px) 480px, 100vw"
-                    className="object-cover"
-                  />
-                </div>
+                <BusinessCollage />
               </div>
             </Reveal>
           </div>
