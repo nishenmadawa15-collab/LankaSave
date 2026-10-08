@@ -13,6 +13,8 @@ import ProductExplorer from "@/components/home/ProductExplorer";
 import FloatingActions from "@/components/home/FloatingActions";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { guides } from "@/lib/guides";
+import { localizeGuide } from "@/lib/guidesI18n";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/dictionary";
 
@@ -28,6 +30,7 @@ const scenarioRows = [
 
 export default function Home() {
   const dict = useDictionary();
+  const { locale } = useLocale();
 
   return (
     <>
@@ -220,7 +223,7 @@ export default function Home() {
             <SectionHeading title={dict.learning.heading} lead={dict.learning.paragraph} />
 
             <Reveal stagger={0.05} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" as="ul">
-              {guides.map((guide) => (
+              {guides.map((g) => localizeGuide(g, locale)).map((guide) => (
                 <RevealItem key={guide.slug} as="li">
                   <Link
                     href={`/guides/${guide.slug}`}
