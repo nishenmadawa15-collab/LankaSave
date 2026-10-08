@@ -16,7 +16,7 @@ export default function ThemeToggle({ className = "", withLabel = false }: { cla
       aria-label={dict.header.themeToggleLabel}
       aria-pressed={isDark}
       title={isDark ? dict.header.themeLight : dict.header.themeDark}
-      className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-border-soft px-2.5 text-xs font-semibold text-ink-muted transition-colors hover:border-primary/40 hover:text-ink ${className}`}
+      className={`inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-border-soft px-2.5 text-xs font-semibold text-ink-muted transition-colors hover:border-primary/40 hover:text-ink ${className}`}
     >
       <span className="relative block h-4 w-4 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>

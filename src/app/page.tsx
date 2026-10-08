@@ -8,7 +8,6 @@ import SiteFooter from "@/components/SiteFooter";
 import CalculatorWizard from "@/components/calculator/CalculatorWizard";
 import HeroVisual from "@/components/home/HeroVisual";
 import BusinessCollage from "@/components/home/BusinessCollage";
-import SectionTabs from "@/components/home/SectionTabs";
 import ProductExplorer from "@/components/home/ProductExplorer";
 import FloatingActions from "@/components/home/FloatingActions";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
@@ -103,15 +102,15 @@ export default function Home() {
           </svg>
         </section>
 
-        <SectionTabs />
-
         {/* Calculator */}
         <section id="calculator" className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.calculatorSection.heading} lead={dict.calculatorSection.paragraph} />
 
             <Reveal delay={0.1} className="mt-8">
-              <CalculatorWizard />
+              <div id="calculator-tool">
+                <CalculatorWizard />
+              </div>
             </Reveal>
 
             <Reveal className="mt-16 max-w-2xl">
@@ -271,7 +270,7 @@ export default function Home() {
         </section>
       </main>
 
-      <SiteFooter />
+      <SiteFooter reserveMobileBar />
       <FloatingActions />
     </>
   );

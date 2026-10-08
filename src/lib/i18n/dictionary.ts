@@ -34,7 +34,6 @@ export interface Dictionary {
     themeLight: string;
     themeDark: string;
     backToTop: string;
-    sectionTabsLabel: string;
   };
   hero: {
     eyebrow: string;
@@ -290,7 +289,6 @@ const en: Dictionary = {
     themeLight: "Light",
     themeDark: "Dark",
     backToTop: "Back to top",
-    sectionTabsLabel: "On this page",
   },
   hero: {
     eyebrow: "Sri Lanka's savings goal planner",
@@ -394,7 +392,7 @@ const en: Dictionary = {
         monthlyExpenses: "your monthly expenses",
         monthlyDebt: "your monthly debt repayments",
         monthlyBuffer: "a monthly buffer",
-        months: "a deadline in months",
+        months: "the deadline (in total months)",
         monthlyContribution: "a monthly contribution",
         annualReturnPct: "an assumed annual return",
       },
@@ -568,7 +566,6 @@ const si: Dictionary = {
     themeLight: "ආලෝක",
     themeDark: "අඳුරු",
     backToTop: "ඉහළට",
-    sectionTabsLabel: "මෙම පිටුවේ",
   },
   hero: {
     eyebrow: "ශ්‍රී ලංකාවේ ඉතිරිකිරීම් ඉලක්ක සැලසුම්කරු",
@@ -844,7 +841,6 @@ const ta: Dictionary = {
     themeLight: "ஒளி",
     themeDark: "இருள்",
     backToTop: "மேலே செல்",
-    sectionTabsLabel: "இந்தப் பக்கத்தில்",
   },
   hero: {
     eyebrow: "இலங்கையின் சேமிப்பு இலக்கு திட்டமிடுபவர்",

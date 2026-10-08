@@ -80,7 +80,8 @@
 }
 
 html {
-  scroll-padding-top: 8rem;
+  /* Sticky header height + breathing room, so anchor jumps land below it. */
+  scroll-padding-top: 5.5rem;
   -webkit-tap-highlight-color: transparent;
 }
 

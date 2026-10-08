@@ -6,13 +6,17 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/dictionary";
 
-export default function SiteFooter() {
+/** `reserveMobileBar`: leave room under the footer for the homepage's fixed mobile action bar. */
+export default function SiteFooter({ reserveMobileBar = false }: { reserveMobileBar?: boolean }) {
   const dict = useDictionary();
 
-  const linkClass = "inline-flex min-h-9 items-center text-white/75 transition-colors hover:text-white";
+  const linkClass = "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white";
 
   return (
-    <footer id="methodology" className="bg-hero relative overflow-hidden pb-24 text-white md:pb-0">
+    <footer
+      id="methodology"
+      className={`bg-hero relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}
+    >
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
 

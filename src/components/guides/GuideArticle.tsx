@@ -25,7 +25,7 @@ export default function GuideArticle({ slug }: { slug: string }) {
         <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
           <Link
             href="/#learning"
-            className="inline-flex min-h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
+            className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
           >
             {ui.backToGuides}
           </Link>

@@ -49,7 +49,7 @@ export default function PlanMatches({
             <div className="flex items-center justify-between gap-2">
               <h5 className="font-semibold text-ink">{info.name}</h5>
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                   plan.eligible ? "bg-primary text-primary-foreground" : "border border-border-soft text-ink-muted"
                 }`}
               >
@@ -61,7 +61,7 @@ export default function PlanMatches({
 
             {plan.eligible && <CandidateList products={plan.candidateProducts} bestRateLabel={pm.bestRate} />}
 
-            <p className="mt-3 text-[11px] text-ink-muted">{info.limitation}</p>
+            <p className="mt-3 text-xs text-ink-muted">{info.limitation}</p>
           </div>
           );
         })}
@@ -87,7 +87,7 @@ function CandidateList({ products, bestRateLabel }: { products: Product[]; bestR
               <span className="text-ink">
                 {product.provider} <span className="text-ink-muted">· {product.category}</span>
                 {isBest && (
-                  <span className="ml-1.5 inline-block shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground align-middle">
+                  <span className="ml-1.5 inline-block shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground align-middle">
                     {bestRateLabel}
                   </span>
                 )}

@@ -7,6 +7,10 @@ describe("sanitizeMoney", () => {
     ["LKR 5,000", "5000"],
     // Pasted currency markers are dropped, so the dot in "Rs." isn't a decimal point.
     ["Rs. 5,000", "5000"],
+    // At most 13 whole digits (LKR 9,999,999,999,999); decimals are kept.
+    ["12345678901234567", "1234567890123"],
+    ["99999999999999.99", "9999999999999.99"],
+    ["000001234567890123456", "1234567890123"],
     ["Rs.5,000.50", "5000.50"],
     ["rs 12,500", "12500"],
     ["5,000 LKR", "5000"],

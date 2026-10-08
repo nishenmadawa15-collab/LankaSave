@@ -68,6 +68,38 @@ type LivePreview =
       usingAffordable: boolean;
     };
 
+/**
+ * localStorage is outside our control (old app versions, manual edits, other
+ * scripts on a shared device), so a saved draft is untrusted input: keep only
+ * known fields with the expected type and allowed values, defaulting the rest.
+ */
+function sanitizeDraftForm(raw: unknown): FormState {
+  const form: FormState = { ...initialState };
+  if (!raw || typeof raw !== "object") return form;
+  const source = raw as Record<string, unknown>;
+  const textKeys = [
+    "targetAmount",
+    "startingBalance",
+    "monthlyIncome",
+    "monthlyExpenses",
+    "monthlyDebt",
+    "monthlyBuffer",
+    "months",
+    "monthlyContribution",
+    "annualReturnPct",
+  ] as const;
+  for (const key of textKeys) {
+    const value = source[key];
+    if (typeof value === "string" && value.length <= 32) form[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value)) form[key] = String(value);
+  }
+  if (source.liquidityNeed === "anytime" || source.liquidityNeed === "some" || source.liquidityNeed === "locked") {
+    form.liquidityNeed = source.liquidityNeed;
+  }
+  if (source.lossTolerance === "no" || source.lossTolerance === "yes") form.lossTolerance = source.lossTolerance;
+  return form;
+}
+
 function toNumber(value: string): number {
   const n = Number(value.replace(/,/g, "").trim());
   return Number.isFinite(n) ? n : NaN;
@@ -79,11 +111,17 @@ function fieldError(
   value: string,
   opts?: { min?: number; max?: number; allowBlank?: boolean }
 ): string | null {
-  if (value.trim() === "") return opts?.allowBlank ? null : formatTemplate(v.required, { label });
+  // Labels are written to sit mid-sentence ("Enter your target amount."), so a
+  // template that starts with the label needs its first letter capitalised.
+  const say = (template: string, values: Record<string, string | number>) => {
+    const text = formatTemplate(template, values);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+  if (value.trim() === "") return opts?.allowBlank ? null : say(v.required, { label });
   const n = toNumber(value);
-  if (Number.isNaN(n)) return formatTemplate(v.mustBeNumber, { label });
-  if (opts?.min !== undefined && n < opts.min) return formatTemplate(v.mustBeAtLeast, { label, min: opts.min });
-  if (opts?.max !== undefined && n > opts.max) return formatTemplate(v.mustBeAtMost, { label, max: opts.max });
+  if (Number.isNaN(n)) return say(v.mustBeNumber, { label });
+  if (opts?.min !== undefined && n < opts.min) return say(v.mustBeAtLeast, { label, min: opts.min });
+  if (opts?.max !== undefined && n > opts.max) return say(v.mustBeAtMost, { label, max: opts.max });
   return null;
 }
 
@@ -106,10 +144,10 @@ export default function CalculatorWizard() {
   useEffect(() => {
     if (!hasSaveConsent()) return;
     setSaveEnabled(true);
-    const draft = loadDraft<FormState>();
+    const draft = loadDraft<unknown>();
     if (draft) {
-      setForm({ ...initialState, ...draft.form });
-      setStep(Math.min(3, Math.max(0, draft.step)));
+      setForm(sanitizeDraftForm(draft.form));
+      setStep(Number.isInteger(draft.step) ? Math.min(3, Math.max(0, draft.step)) : 0);
       setRestoredNotice(true);
     }
   }, []);
@@ -313,12 +351,12 @@ export default function CalculatorWizard() {
       </ol>
 
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border-soft bg-surface-sunken p-3">
-        <label className="flex items-start gap-2 text-xs">
+        <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3 text-xs">
           <input
             type="checkbox"
             checked={saveEnabled}
             onChange={(e) => handleToggleSave(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-soft"
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-border-soft accent-primary"
           />
           <span>
             <span className="block font-medium text-ink">{dict.wizard.saveTitle}</span>
@@ -329,7 +367,7 @@ export default function CalculatorWizard() {
           <button
             type="button"
             onClick={handleClearDraft}
-            className="min-h-9 shrink-0 rounded-md border border-border-soft px-3 text-xs font-medium text-ink-muted hover:bg-accent-soft"
+            className="min-h-10 shrink-0 rounded-full border border-border-soft px-4 text-xs font-medium text-ink-muted hover:bg-accent-soft"
           >
             {dict.wizard.clearDraft}
           </button>
@@ -611,7 +649,7 @@ function LivePreviewPanel({
   const lp = dict.wizard.livePreview;
 
   return (
-    <aside className="lg:sticky lg:top-32">
+    <aside className="lg:sticky lg:top-24">
       <div className="relative overflow-hidden rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5">
         {/* Brand-band header strip */}
         <div className="bg-hero relative -mx-5 -mt-5 mb-1 flex items-center gap-2 overflow-hidden px-5 py-3.5 text-white">
@@ -652,7 +690,7 @@ function LivePreviewPanel({
               <span className="text-sm font-medium text-ink-muted">{lp.perMonth}</span>
             </p>
             <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.requiredOnlyNote}</p>
-            <p className="mt-3 text-[11px] text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
+            <p className="mt-3 text-xs text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         ) : (
           <div className="mt-4">
@@ -708,7 +746,7 @@ function LivePreviewPanel({
               <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.usingAffordableNote}</p>
             )}
 
-            <p className="mt-3 text-[11px] text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
+            <p className="mt-3 text-xs text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         )}
       </div>
@@ -939,9 +977,12 @@ function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps) {
           const el = e.currentTarget;
           requestAnimationFrame(() => el.select());
         }}
-        onBlur={() => {
+        onBlur={(e) => {
           setFocused(false);
-          if (raw !== "") onChange(fixMoney(raw));
+          // Read the field itself, not this render's `raw`: a paste/autofill followed
+          // immediately by blur could otherwise write back the previous value.
+          const current = sanitizeMoney(e.currentTarget.value);
+          if (current !== "") onChange(fixMoney(current));
         }}
         onChange={(e) => {
           const el = e.target;
@@ -1027,7 +1068,7 @@ function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               whileTap={{ scale: 0.94 }}
               onClick={() => onChange(String(preset))}
               aria-pressed={active}
-              className={`relative min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
+              className={`relative min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 active
                   ? "border-primary text-primary-foreground"
                   : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
@@ -1130,7 +1171,7 @@ function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               whileTap={{ scale: 0.92 }}
               onClick={() => onChange(preset)}
               aria-pressed={active}
-              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
+              className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
@@ -1184,7 +1225,7 @@ function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <p className="tabular-nums mt-1 text-right text-[11px] font-medium text-ink-muted">
+      <p className="tabular-nums mt-1 text-right text-xs font-medium text-ink-muted">
         {Math.min(999, Math.round(ratio * 100))}%
       </p>
     </div>

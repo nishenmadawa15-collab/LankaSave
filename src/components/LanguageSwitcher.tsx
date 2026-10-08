@@ -17,7 +17,7 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
             type="button"
             onClick={() => setLocale(code)}
             aria-pressed={locale === code}
-            className={`min-h-8 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold transition-colors ${
+            className={`min-h-10 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
               locale === code ? "bg-primary text-primary-foreground" : "text-ink-muted hover:text-ink"
             }`}
           >

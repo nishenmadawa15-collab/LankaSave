@@ -17,7 +17,13 @@ export interface PlanExportData {
 }
 
 function csvEscape(value: string): string {
-  if (/[",\n]/.test(value)) {
+  // Spreadsheet formula injection: a cell starting with = + @ (or a tab/CR, or "-"
+  // not followed by a number) can run as a formula when the CSV is opened in Excel.
+  // Prefix those with an apostrophe so they're always shown as text.
+  if (/^[=+@\t\r]/.test(value) || /^-(?![\d.])/.test(value)) {
+    value = `'${value}`;
+  }
+  if (/[",\n\r]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
   }
   return value;
@@ -28,7 +34,9 @@ function csvRow(cells: Array<string | number> = []): string {
 }
 
 export function buildPlanCsv(data: PlanExportData): string {
-  let csv = "";
+  // UTF-8 byte-order mark so Excel shows Sinhala/Tamil plan names correctly
+  // instead of mis-decoding them as a legacy code page.
+  let csv = "﻿";
   csv += csvRow(["LankaSave — Your Savings Plan"]);
   csv += csvRow(["Generated", data.generatedAt.toISOString()]);
   csv += csvRow();

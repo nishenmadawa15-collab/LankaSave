@@ -6,7 +6,9 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
+import { usePathname } from "next/navigation";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useActiveSection } from "@/lib/useActiveSection";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,13 +51,20 @@ export default function SiteHeader() {
   // but is invisible and inert.
   const desktopHidden = navFits ? "" : "lg:pointer-events-none lg:invisible lg:absolute lg:left-0 lg:top-0";
 
+  // Same order as the sections on the homepage, so the highlight moves left to right.
   const navLinks = [
-    { href: "/#how-it-works", label: dict.nav.howItWorks },
-    { href: "/#products", label: dict.nav.products },
-    { href: "/#learning", label: dict.nav.learning },
-    { href: "/#reviews", label: dict.nav.reviews },
-    { href: "#methodology", label: dict.nav.methodology },
+    { id: "products", href: "/#products", label: dict.nav.products },
+    { id: "how-it-works", href: "/#how-it-works", label: dict.nav.howItWorks },
+    { id: "learning", href: "/#learning", label: dict.nav.learning },
+    { id: "reviews", href: "/#reviews", label: dict.nav.reviews },
+    { id: "methodology", href: "#methodology", label: dict.nav.methodology },
   ];
+  // On the homepage the header doubles as the "you are here" indicator.
+  const isHome = usePathname() === "/";
+  const activeSection = useActiveSection(
+    navLinks.map((l) => l.id),
+    isHome
+  );
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -101,7 +110,7 @@ export default function SiteHeader() {
           {dict.skipToContent}
         </a>
         <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link ref={logoRef} href="/" className="flex shrink-0 items-center" aria-label="LankaSave home">
+          <Link ref={logoRef} href="/" className="flex min-h-11 shrink-0 items-center" aria-label="LankaSave home">
             <BrandLogo priority className="h-8 w-auto sm:h-9" />
           </Link>
 
@@ -115,9 +124,19 @@ export default function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink-muted transition-colors motion-safe:duration-150 hover:bg-accent-soft hover:text-ink"
+                aria-current={activeSection === link.id ? "location" : undefined}
+                className={`relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors motion-safe:duration-150 hover:bg-accent-soft hover:text-ink ${
+                  activeSection === link.id ? "text-primary" : "text-ink-muted"
+                }`}
               >
                 {link.label}
+                {activeSection === link.id && (
+                  <motion.span
+                    layoutId="header-nav-active"
+                    className="absolute inset-x-3 -bottom-0.5 h-[3px] rounded-full bg-gold"
+                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                  />
+                )}
               </Link>
             ))}
           </nav>
@@ -192,7 +211,10 @@ export default function SiteHeader() {
                       initial={{ opacity: 0, x: -12 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.05 + index * 0.04 }}
-                      className="flex min-h-12 items-center justify-between rounded-xl px-4 text-base font-semibold text-ink hover:bg-accent-soft"
+                      aria-current={activeSection === link.id ? "location" : undefined}
+                      className={`flex min-h-12 items-center justify-between rounded-xl px-4 text-base font-semibold hover:bg-accent-soft ${
+                        activeSection === link.id ? "bg-accent-soft text-primary" : "text-ink"
+                      }`}
                     >
                       {link.label}
                       <span aria-hidden="true" className="text-ink-muted">

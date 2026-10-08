@@ -18,7 +18,9 @@ export default function FloatingActions() {
   useMotionValueEvent(scrollY, "change", (y) => setPastHero(y > 560));
 
   useEffect(() => {
-    const calc = document.getElementById("calculator");
+    // Watch the calculator itself, not its whole section: on phones the section
+    // (with the worked example and business panel) is several screens tall.
+    const calc = document.getElementById("calculator-tool");
     if (!calc) return;
     const observer = new IntersectionObserver(([entry]) => setCalculatorInView(entry.isIntersecting), {
       rootMargin: "-20% 0px -20% 0px",
@@ -47,7 +49,7 @@ export default function FloatingActions() {
             <div className="flex items-center gap-3">
               <a
                 href="#calculator"
-                className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-gold px-5 text-base font-bold text-gold-foreground shadow-md shadow-gold/30"
+                className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-gold px-4 text-sm font-bold text-gold-foreground shadow-md shadow-gold/30"
               >
                 <span className="truncate">{dict.header.planMyGoal}</span>
                 <span aria-hidden="true">→</span>

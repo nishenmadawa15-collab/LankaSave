@@ -7,7 +7,10 @@
 // "ரூ. 5,000", "5,000 LKR". Removed first so the dot in "Rs." isn't read as a decimal point.
 const CURRENCY_MARKER = /(?:^|\s)(?:lkr|rs\.?|රු\.?|ரூ\.?)(?=\s|\d|$)/giu;
 
-/** Keep digits and a single ".", at most 2 decimals, no redundant leading zeros. */
+/** Up to LKR 9,999,999,999,999 — far beyond any personal goal, but keeps amounts sane. */
+const MAX_INTEGER_DIGITS = 13;
+
+/** Keep digits and a single ".", at most 2 decimals and 13 whole digits, no redundant leading zeros. */
 export function sanitizeMoney(input: string): string {
   input = input.replace(CURRENCY_MARKER, " ");
   let out = "";
@@ -28,6 +31,11 @@ export function sanitizeMoney(input: string): string {
   if (out.startsWith(".")) out = "0" + out;
   // "007" -> "7", but keep "0" and "0.5".
   out = out.replace(/^0+(?=\d)/, "");
+  const dot = out.indexOf(".");
+  const intPart = dot === -1 ? out : out.slice(0, dot);
+  if (intPart.length > MAX_INTEGER_DIGITS) {
+    out = intPart.slice(0, MAX_INTEGER_DIGITS) + (dot === -1 ? "" : out.slice(dot));
+  }
   return out;
 }
 
