@@ -1,3 +1,6 @@
+import { LOCALES } from "./i18n/locale";
+import { localePath } from "./i18n/routes";
+
 // Public site identity used by metadata, the sitemap, robots.txt and the manifest.
 //
 // The production domain isn't bought yet. Everything that needs an absolute URL
@@ -80,20 +83,37 @@ export interface SitemapEntry {
   lastModified?: string;
   changeFrequency?: "daily" | "weekly" | "monthly" | "yearly";
   priority?: number;
+  /** hreflang → URL, so every language of a page is listed with the page itself. */
+  alternates?: { languages: Record<string, string> };
 }
 
+/**
+ * One entry per page per language. Each carries the full hreflang set, which is
+ * how a sitemap tells search engines that /en/guides, /si/guides and /ta/guides
+ * are the same page in three languages rather than three competing pages.
+ */
 export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated: string): SitemapEntry[] {
-  return [
-    { url: absoluteUrl("/", siteUrl), changeFrequency: "weekly", priority: 1 },
-    { url: absoluteUrl("/guides", siteUrl), changeFrequency: "monthly", priority: 0.8 },
-    ...guideSlugs.map((slug) => ({
-      url: absoluteUrl(`/guides/${slug}`, siteUrl),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-    { url: absoluteUrl("/privacy", siteUrl), lastModified: legalUpdated, changeFrequency: "yearly", priority: 0.3 },
-    { url: absoluteUrl("/terms", siteUrl), lastModified: legalUpdated, changeFrequency: "yearly", priority: 0.3 },
+  const pages: { path: string; changeFrequency: SitemapEntry["changeFrequency"]; priority: number; lastModified?: string }[] = [
+    { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
+    ...guideSlugs.map((slug) => ({ path: `/guides/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
+    { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
   ];
+
+  return pages.flatMap((page) => {
+    const languages: Record<string, string> = {};
+    for (const locale of LOCALES) languages[locale] = absoluteUrl(localePath(locale, page.path), siteUrl);
+    languages["x-default"] = languages.en;
+
+    return LOCALES.map((locale) => ({
+      url: absoluteUrl(localePath(locale, page.path), siteUrl),
+      ...(page.lastModified ? { lastModified: page.lastModified } : {}),
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+      alternates: { languages },
+    }));
+  });
 }
 
 export interface RobotsConfig {

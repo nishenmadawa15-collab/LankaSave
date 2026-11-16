@@ -7,11 +7,13 @@ import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/dictionary";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { legalUi } from "@/lib/legalContent";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 /** `reserveMobileBar`: leave room under the footer for the homepage's fixed mobile action bar. */
 export default function SiteFooter({ reserveMobileBar = false }: { reserveMobileBar?: boolean }) {
   const dict = useDictionary();
   const { locale } = useLocale();
+  const path = useLocalePath();
   const legal = legalUi[locale];
 
   const linkClass = "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white";
@@ -78,12 +80,12 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
           <nav aria-label={legal.legalHeading} className="mb-4">
             <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
               <li>
-                <Link href="/privacy" className={linkClass}>
+                <Link href={path("/privacy")} className={linkClass}>
                   {legal.privacyLink}
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className={linkClass}>
+                <Link href={path("/terms")} className={linkClass}>
                   {legal.termsLink}
                 </Link>
               </li>

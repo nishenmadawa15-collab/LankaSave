@@ -11,6 +11,7 @@ import {
   termsContent,
   type LegalBlock,
 } from "@/lib/legalContent";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export type LegalKind = "privacy" | "terms";
 
@@ -25,6 +26,7 @@ const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
  */
 export default function LegalDocumentView({ kind }: { kind: LegalKind }) {
   const { locale } = useLocale();
+  const path = useLocalePath();
   const ui = legalUi[locale];
   const doc = (kind === "privacy" ? privacyContent : termsContent)[locale];
   const other = OTHER[kind];
@@ -35,7 +37,7 @@ export default function LegalDocumentView({ kind }: { kind: LegalKind }) {
       <header className="bg-hero text-white">
         <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
           <Link
-            href="/"
+            href={path()}
             className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
           >
             {ui.backHome}

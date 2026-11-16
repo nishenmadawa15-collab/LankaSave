@@ -16,6 +16,7 @@ import {
   HeaderAccountMobile,
   HeaderAccountUtilityText,
 } from "./account/HeaderAccount";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -23,6 +24,7 @@ export default function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const dict = useDictionary();
+  const path = useLocalePath();
   const rowRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -121,7 +123,7 @@ export default function SiteHeader() {
           {dict.skipToContent}
         </a>
         <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link ref={logoRef} href="/" className="flex min-h-11 shrink-0 items-center" aria-label="LankaSave home">
+          <Link ref={logoRef} href={path()} className="flex min-h-11 shrink-0 items-center" aria-label="LankaSave home">
             <BrandLogo priority className="h-8 w-auto sm:h-9" />
           </Link>
 

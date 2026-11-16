@@ -51,14 +51,31 @@ describe("buildSitemap", () => {
   );
   const urls = entries.map((e) => e.url);
 
-  it("lists home, guides, every guide, privacy and terms as absolute URLs", () => {
-    expect(urls).toContain(`${site}/`);
-    expect(urls).toContain(`${site}/guides`);
-    for (const g of guides) expect(urls).toContain(`${site}/guides/${g.slug}`);
-    expect(urls).toContain(`${site}/privacy`);
-    expect(urls).toContain(`${site}/terms`);
-    expect(urls).toHaveLength(guides.length + 4);
+  it("lists home, guides, every guide, privacy and terms in every language", () => {
+    for (const locale of LOCALES) {
+      expect(urls).toContain(`${site}/${locale}`);
+      expect(urls).toContain(`${site}/${locale}/guides`);
+      for (const g of guides) expect(urls).toContain(`${site}/${locale}/guides/${g.slug}`);
+      expect(urls).toContain(`${site}/${locale}/privacy`);
+      expect(urls).toContain(`${site}/${locale}/terms`);
+    }
+    expect(urls).toHaveLength((guides.length + 4) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("gives every entry the full hreflang set, with English as x-default", () => {
+    for (const entry of entries) {
+      const languages = entry.alternates?.languages ?? {};
+      expect(Object.keys(languages).sort()).toEqual(["en", "si", "ta", "x-default"]);
+      expect(languages["x-default"]).toBe(languages.en);
+      // Every alternate is the same page, just under a different locale segment.
+      const paths = LOCALES.map((l) => new URL(languages[l]).pathname.replace(`/${l}`, "") || "/");
+      expect(new Set(paths).size).toBe(1);
+    }
+  });
+
+  it("lists the unprefixed root nowhere — it only redirects", () => {
+    expect(urls).not.toContain(`${site}/`);
   });
 
   it("never lists private routes", () => {

@@ -5,9 +5,11 @@ import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { guides } from "@/lib/guides";
 import { formatMinRead, guideUi, localizeGuide } from "@/lib/guidesI18n";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export default function GuideIndex() {
   const { locale } = useLocale();
+  const path = useLocalePath();
   const ui = guideUi[locale];
 
   return (
@@ -34,7 +36,7 @@ export default function GuideIndex() {
             return (
               <RevealItem key={guide.slug}>
                 <Link
-                  href={`/guides/${guide.slug}`}
+                  href={path(`/guides/${guide.slug}`)}
                   className="group flex h-full flex-col rounded-2xl border border-border-soft bg-surface-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
                 >
                   <h2 className="text-lg font-bold text-ink">{guide.title}</h2>

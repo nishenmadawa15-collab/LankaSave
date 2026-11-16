@@ -21,6 +21,7 @@ import {
   TextField,
   textLink,
 } from "./ui";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 const NAME_MAX = 100;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,6 +31,7 @@ type FieldErrors = Partial<Record<"name" | "email" | "password" | "consent", str
 export default function SignUpForm({ next: rawNext }: { next?: string }) {
   const dict = useDictionary();
   const { locale } = useLocale();
+  const path = useLocalePath();
   const a = dict.account;
   const s = a.signUp;
 
@@ -266,11 +268,11 @@ export default function SignUpForm({ next: rawNext }: { next?: string }) {
                 "text" in part ? (
                   <span key={i}>{part.text}</span>
                 ) : part.key === "terms" ? (
-                  <Link key={i} href="/terms" target="_blank" className={textLink}>
+                  <Link key={i} href={path("/terms")} target="_blank" className={textLink}>
                     {s.termsLink}
                   </Link>
                 ) : part.key === "privacy" ? (
-                  <Link key={i} href="/privacy" target="_blank" className={textLink}>
+                  <Link key={i} href={path("/privacy")} target="_blank" className={textLink}>
                     {s.privacyLink}
                   </Link>
                 ) : null

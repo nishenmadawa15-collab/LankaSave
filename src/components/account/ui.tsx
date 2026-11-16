@@ -8,6 +8,7 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } f
 import { motion } from "framer-motion";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { checkPassword } from "./passwordRules";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export const primaryButton =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:bg-primary-hover motion-safe:hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60";
@@ -239,6 +240,7 @@ export function ResultIcon({ kind }: { kind: "mail" | "check" | "alert" }) {
 
 /** Shown on every account/auth page while accounts are switched off (e.g. the Netlify preview). */
 export function AccountsComingSoon() {
+  const path = useLocalePath();
   const dict = useDictionary();
   const cs = dict.account.comingSoon;
   return (
@@ -247,10 +249,10 @@ export function AccountsComingSoon() {
         <ResultIcon kind="mail" />
         <p className="text-base leading-relaxed text-ink-muted">{cs.body}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/#calculator" className={primaryButton}>
+          <Link href={`${path()}#calculator`} className={primaryButton}>
             {cs.cta}
           </Link>
-          <Link href="/" className={secondaryButton}>
+          <Link href={path()} className={secondaryButton}>
             {dict.account.common.backHome}
           </Link>
         </div>

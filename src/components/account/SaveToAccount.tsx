@@ -17,6 +17,7 @@ import { formatShortDate } from "./format";
 import { writeReturnForm } from "./openPlan";
 import { createPlan, updatePlan, type ApiResult } from "./plansApi";
 import type { Plan } from "@/lib/planSchema";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export interface LoadedPlanRef {
   id: string;
@@ -41,6 +42,7 @@ export default function SaveToAccount({
   onLoadedPlanChange: (plan: LoadedPlanRef | null) => void;
 }) {
   const dict = useDictionary();
+  const path = useLocalePath();
   const sv = dict.account.save;
   const { data, isPending } = authClient.useSession();
   const signedIn = Boolean(data?.user);
@@ -71,7 +73,7 @@ export default function SaveToAccount({
               {sv.signInCta}
             </Link>
             <Link
-              href="/sign-up?next=/%23calculator"
+              href={`/sign-up?next=${encodeURIComponent(`${path()}#calculator`)}`}
               onClick={() => writeReturnForm(inputs)}
               className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >

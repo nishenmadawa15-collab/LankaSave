@@ -4,31 +4,28 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import GuideArticle from "@/components/guides/GuideArticle";
 import { getGuide, guides } from "@/lib/guides";
+import { getLocalizedGuide } from "@/lib/guidesI18n";
+import { isLocale, LOCALES } from "@/lib/i18n/locale";
+import { alternatesFor } from "@/lib/i18n/routes";
 
 export function generateStaticParams() {
-  return guides.map((g) => ({ slug: g.slug }));
+  return LOCALES.flatMap((locale) => guides.map((g) => ({ locale, slug: g.slug })));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const guide = getGuide(slug);
+export async function generateMetadata({ params }: PageProps<"/[locale]/guides/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  // Falls back to the English guide where no translation exists yet.
+  const guide = getLocalizedGuide(slug, locale);
   if (!guide) return {};
   return {
     title: guide.title,
-    alternates: { canonical: `/guides/${slug}` },
     description: guide.summary,
+    alternates: alternatesFor(locale, `/guides/${slug}`),
   };
 }
 
-export default async function GuidePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function GuidePage({ params }: PageProps<"/[locale]/guides/[slug]">) {
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) notFound();

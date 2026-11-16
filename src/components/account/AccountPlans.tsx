@@ -14,6 +14,7 @@ import { writeOpenPlan } from "./openPlan";
 import { deletePlan, getPlan, listPlans, updatePlan } from "./plansApi";
 import { SIGN_IN_FOR_ACCOUNT } from "./config";
 import { Notice, primaryButton, secondaryButton, dangerButton, SectionCard, TextField } from "./ui";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 type LoadState = "loading" | "error" | "ready";
 type Feedback = { tone: "success" | "error"; text: string } | null;
@@ -22,6 +23,7 @@ const HEADING_ID = "account-plans-heading";
 
 export default function AccountPlans() {
   const dict = useDictionary();
+  const path = useLocalePath();
   const t = dict.account.plans;
   const router = useRouter();
   const [plans, setPlans] = useState<PlanSummary[]>([]);
@@ -115,7 +117,7 @@ export default function AccountPlans() {
                     setFeedback(null);
                     const result = await getPlan(plan.id);
                     if (result.ok && writeOpenPlan({ id: result.data.id, name: result.data.name, inputs: result.data.inputs })) {
-                      router.push("/#calculator");
+                      router.push(`${path()}#calculator`);
                       return true;
                     }
                     if (!result.ok && result.status === 401) router.replace(SIGN_IN_FOR_ACCOUNT);

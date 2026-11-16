@@ -5,9 +5,11 @@ import { Reveal } from "@/components/motion/Reveal";
 import { getGuide, guides } from "@/lib/guides";
 import { formatMinRead, guideUi, isGuideTranslated, localizeGuide } from "@/lib/guidesI18n";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 export default function GuideArticle({ slug }: { slug: string }) {
   const { locale } = useLocale();
+  const path = useLocalePath();
   const source = getGuide(slug);
   if (!source) return null;
 
@@ -24,7 +26,7 @@ export default function GuideArticle({ slug }: { slug: string }) {
       <header className="bg-hero text-white">
         <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
           <Link
-            href="/#learning"
+            href={`${path()}#learning`}
             className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
           >
             {ui.backToGuides}
@@ -76,7 +78,7 @@ export default function GuideArticle({ slug }: { slug: string }) {
               {otherGuides.map((g) => (
                 <li key={g.slug}>
                   <Link
-                    href={`/guides/${g.slug}`}
+                    href={path(`/guides/${g.slug}`)}
                     className="block h-full rounded-2xl border border-border-soft bg-surface-card p-4 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
                   >
                     {g.title}
