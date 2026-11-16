@@ -7,7 +7,9 @@ import { firstParam, type SearchParams } from "../searchParam";
 export const metadata: Metadata = {
   title: "Verify email",
   robots: { index: false, follow: false },
-  // The URL carries a one-time token: never leak it in a Referer header.
+  // The one-time token normally rides in the fragment (never sent to the server);
+  // `?token=` stays supported for mail clients that rewrite links. Either way,
+  // never leak it in a Referer header.
   referrer: "no-referrer",
 };
 

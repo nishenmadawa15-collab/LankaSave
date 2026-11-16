@@ -3,7 +3,8 @@
 // EMAIL_TRANSPORT=console prints messages to the server console (development);
 // EMAIL_TRANSPORT=smtp sends through SMTP_HOST / SMTP_PORT / SMTP_USER /
 // SMTP_PASSWORD (TLS from the first byte when the port is 465, STARTTLS
-// otherwise). Unset: smtp in production, console elsewhere.
+// otherwise). Unset: console outside production. Production is always smtp —
+// console there would print live one-time links into the server log.
 import nodemailer, { type Transporter } from "nodemailer";
 
 export type EmailLocale = "en" | "si" | "ta";
@@ -32,9 +33,13 @@ export function escapeHtml(value: string): string {
 // Transport
 
 function transportMode(): "console" | "smtp" {
+  // console mode prints live verification and reset links to the server log, so
+  // production always uses SMTP — even if the hosting panel sets the variable to
+  // "console" by mistake.
+  if (process.env.NODE_ENV === "production") return "smtp";
   const configured = process.env.EMAIL_TRANSPORT;
   if (configured === "console" || configured === "smtp") return configured;
-  return process.env.NODE_ENV === "production" ? "smtp" : "console";
+  return "console";
 }
 
 const isTestRun = () => process.env.VITEST === "true" || process.env.NODE_ENV === "test";

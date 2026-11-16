@@ -25,10 +25,18 @@ export function appOrigin(): string {
   }
 }
 
-/** Link to a page of this site with a single token query parameter. */
+/**
+ * Link to a page of this site carrying a single one-time token.
+ *
+ * The token rides in the URL *fragment*, never the query string: a fragment is
+ * never sent to the server, so the token stays out of the host's access log
+ * (shared hosting records every request line) and out of Referer headers. The
+ * pages still accept `?token=` as a fallback, for mail clients that rewrite
+ * links. See src/components/account/linkToken.ts.
+ */
 function pageLink(path: "/verify-email" | "/reset-password", token: string): string {
   const url = new URL(path, appOrigin());
-  url.searchParams.set("token", token);
+  url.hash = new URLSearchParams({ token }).toString();
   return url.toString();
 }
 
@@ -111,7 +119,10 @@ export const auth = betterAuth({
   },
 
   session: {
-    expiresIn: 30 * DAY,
+    // Short for a site holding financial plans: session tokens are stored
+    // unhashed, so a leaked database dump is an impersonation kit for exactly
+    // this long. Rolls forward a day at a time while someone keeps using it.
+    expiresIn: 7 * DAY,
     updateAge: DAY,
   },
 

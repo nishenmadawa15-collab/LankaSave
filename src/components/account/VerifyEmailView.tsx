@@ -5,28 +5,22 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { runAuth } from "./authErrors";
+import { stripTokenFromUrl, useLinkToken } from "./linkToken";
 import { AuthShell, LoadingState, Notice, ResultIcon, primaryButton, secondaryButton, TextField, textLink } from "./ui";
 
 type Status = "verifying" | "success" | "expired" | "invalid" | "missing" | "rateLimited" | "network";
 
-/** Removes the one-time token from the address bar and history once it has been read. */
-export function stripTokenFromUrl(path: string) {
-  try {
-    window.history.replaceState(window.history.state, "", path);
-  } catch {
-    // ignore
-  }
-}
-
-export default function VerifyEmailView({ token }: { token?: string }) {
+export default function VerifyEmailView({ token: queryToken }: { token?: string }) {
   const dict = useDictionary();
   const a = dict.account;
   const v = a.verify;
-  const [status, setStatus] = useState<Status>(token ? "verifying" : "missing");
+  // The token normally arrives in the URL fragment, which only exists client-side.
+  const { token, ready } = useLinkToken(queryToken);
+  const [status, setStatus] = useState<Status>("verifying");
   const started = useRef(false);
 
   useEffect(() => {
-    if (!token || started.current) return;
+    if (!ready || !token || started.current) return;
     started.current = true;
     stripTokenFromUrl("/verify-email");
     void runAuth(() => authClient.verifyEmail({ query: { token } })).then((outcome) => {
@@ -36,9 +30,13 @@ export default function VerifyEmailView({ token }: { token?: string }) {
       else if (outcome.kind === "network") setStatus("network");
       else setStatus("invalid");
     });
-  }, [token]);
+  }, [ready, token]);
 
-  if (status === "verifying") {
+  // "No token at all" is derived, not stored: the fragment is read on mount, so
+  // the spinner stands in until it is known either way.
+  const view: Status = ready && !token ? "missing" : status;
+
+  if (view === "verifying") {
     return (
       <AuthShell title={v.title}>
         <LoadingState label={v.verifying} />
@@ -46,7 +44,7 @@ export default function VerifyEmailView({ token }: { token?: string }) {
     );
   }
 
-  if (status === "success") {
+  if (view === "success") {
     return (
       <AuthShell title={v.successTitle}>
         <div className="flex flex-col items-center gap-4 text-center">
@@ -68,13 +66,13 @@ export default function VerifyEmailView({ token }: { token?: string }) {
   }
 
   const copy =
-    status === "expired"
+    view === "expired"
       ? { title: v.expiredTitle, body: v.expiredBody }
-      : status === "missing"
+      : view === "missing"
         ? { title: v.missingTitle, body: v.missingBody }
-        : status === "rateLimited"
+        : view === "rateLimited"
           ? { title: v.title, body: a.common.errors.rateLimited }
-          : status === "network"
+          : view === "network"
             ? { title: v.title, body: a.common.errors.network }
             : { title: v.invalidTitle, body: v.invalidBody };
 

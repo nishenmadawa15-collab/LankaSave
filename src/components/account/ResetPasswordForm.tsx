@@ -5,22 +5,32 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { runAuth } from "./authErrors";
+import { stripTokenFromUrl, useLinkToken } from "./linkToken";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./passwordRules";
-import { AuthShell, Notice, PasswordChecklist, PasswordField, ResultIcon, primaryButton, textLink } from "./ui";
-import { stripTokenFromUrl } from "./VerifyEmailView";
+import {
+  AuthShell,
+  LoadingState,
+  Notice,
+  PasswordChecklist,
+  PasswordField,
+  ResultIcon,
+  primaryButton,
+  textLink,
+} from "./ui";
 
-export default function ResetPasswordForm({ token }: { token?: string }) {
+export default function ResetPasswordForm({ token: queryToken }: { token?: string }) {
   const dict = useDictionary();
   const a = dict.account;
   const r = a.reset;
-  // Keep the token in memory only; it's removed from the address bar on mount.
-  const [savedToken] = useState(token ?? "");
+  // The token normally arrives in the URL fragment, which only exists client-side.
+  // It stays in memory and is removed from the address bar once read.
+  const { token, ready } = useLinkToken(queryToken);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"form" | "done" | "invalid">(token ? "form" : "invalid");
+  const [status, setStatus] = useState<"form" | "done" | "invalid">("form");
   const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,7 +55,7 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
       return;
     }
     setSubmitting(true);
-    const outcome = await runAuth(() => authClient.resetPassword({ newPassword: password, token: savedToken }));
+    const outcome = await runAuth(() => authClient.resetPassword({ newPassword: password, token: token ?? "" }));
     setSubmitting(false);
     if (outcome.ok) {
       setPassword("");
@@ -76,6 +86,31 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
     requestAnimationFrame(() => errorRef.current?.focus());
   }
 
+  // Until the fragment has been read, nothing is known about the token yet.
+  if (!ready) {
+    return (
+      <AuthShell title={r.title}>
+        <LoadingState label={a.verify.verifying} />
+      </AuthShell>
+    );
+  }
+
+  if (status === "form" && !token) {
+    return (
+      <AuthShell title={r.invalidTitle}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <ResultIcon kind="alert" />
+          <p role="alert" className="text-base text-ink">
+            {r.missingBody}
+          </p>
+          <Link href="/forgot-password" className={primaryButton}>
+            {r.requestNew}
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
+
   if (status === "done") {
     return (
       <AuthShell title={r.successTitle}>
@@ -98,7 +133,7 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
         <div className="flex flex-col items-center gap-4 text-center">
           <ResultIcon kind="alert" />
           <p role="alert" className="text-base text-ink">
-            {token ? r.invalidBody : r.missingBody}
+            {r.invalidBody}
           </p>
           <Link href="/forgot-password" className={primaryButton}>
             {r.requestNew}

@@ -78,8 +78,10 @@ describe.skipIf(!hasDb)("auth + saved plans API (MySQL)", { timeout: 60_000 }, (
       .join("; ");
   }
 
+  // Emailed links carry the token in the fragment, so it never reaches a server
+  // access log. The auth API itself still takes `?token=` (see the calls below).
   function tokenFrom(text: string, path: string): string {
-    const match = new RegExp(`${path}\\?token=([^\\s&]+)`).exec(text);
+    const match = new RegExp(`${path}#token=([^\\s&]+)`).exec(text);
     if (!match) throw new Error(`no ${path} link in email`);
     return decodeURIComponent(match[1]);
   }
@@ -119,7 +121,7 @@ describe.skipIf(!hasDb)("auth + saved plans API (MySQL)", { timeout: 60_000 }, (
     const message = email.getLastEmailTo(user1.email);
     expect(message?.subject).toBe("ඔබගේ LankaSave ඊමේල් ලිපිනය තහවුරු කරන්න");
     expect(message?.html).toContain("Test &lt;A&gt;");
-    expect(message?.text).toContain(`${appOrigin}/verify-email?token=`);
+    expect(message?.text).toContain(`${appOrigin}/verify-email#token=`);
 
     const early = await signIn(user1);
     expect(early.status).toBe(403);
