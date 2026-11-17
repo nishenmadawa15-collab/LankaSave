@@ -1,22 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import CalculatorWizard from "@/components/calculator/CalculatorWizard";
 import HeroVisual from "@/components/home/HeroVisual";
 import BusinessCollage from "@/components/home/BusinessCollage";
 import ProductExplorer from "@/components/home/ProductExplorer";
 import FloatingActions from "@/components/home/FloatingActions";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
-import { guides } from "@/lib/guides";
-import { localizeGuide } from "@/lib/guidesI18n";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
+
+// The wizard is the heaviest thing on the page (its own form state, chart and
+// CSV export) and every word in it belongs to a control, not to the page's
+// indexable copy — the headings, worked example and guide links below all render
+// on the server either way. So it loads as its own chunk after the page is
+// interactive, with a placeholder holding its space in the meantime.
+const CalculatorWizard = dynamic(() => import("@/components/calculator/CalculatorWizard"), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="min-h-[32rem] animate-pulse rounded-3xl border border-border-soft bg-surface-card shadow-lg shadow-primary/5"
+    />
+  ),
+});
 
 const cardHover =
   "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40";
@@ -28,9 +40,19 @@ const scenarioRows = [
   { monthly: "LKR 15,000", share: "33.3%", zero: "5y 7m", eight: "4y 8m", ten: "4y 6m" },
 ];
 
-export default function Home() {
+/** The guide links in the "learning" section, already in this page's language. */
+export interface GuideCard {
+  slug: string;
+  title: string;
+  readMinutes: number;
+}
+
+/**
+ * `guideCards` arrives from the server component, which reads only this URL's
+ * language — so the other two translations never reach the browser.
+ */
+export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
   const dict = useDictionary();
-  const { locale } = useLocale();
   const path = useLocalePath();
 
   return (
@@ -224,7 +246,7 @@ export default function Home() {
             <SectionHeading title={dict.learning.heading} lead={dict.learning.paragraph} />
 
             <Reveal stagger={0.05} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" as="ul">
-              {guides.map((g) => localizeGuide(g, locale)).map((guide) => (
+              {guideCards.map((guide) => (
                 <RevealItem key={guide.slug} as="li">
                   <Link
                     href={path(`/guides/${guide.slug}`)}

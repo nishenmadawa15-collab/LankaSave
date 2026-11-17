@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { downloadTextFile } from "@/lib/exportPlan";
-import { DELETE_CONFIRM_WORD, formatTemplate } from "@/lib/i18n/dictionary";
+import { DELETE_CONFIRM_WORD, formatTemplate } from "@/lib/i18n/format";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { runAuth } from "./authErrors";
 import { clearAccountExit, markAccountExit } from "./accountExit";

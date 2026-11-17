@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yaldevi } from "next/font/google";
 import { MotionConfig } from "framer-motion";
-import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { themeInitScript } from "@/lib/themeScript";
 import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -105,9 +104,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-surface text-ink">
-        <MotionConfig reducedMotion="user">
-          <LocaleProvider>{children}</LocaleProvider>
-        </MotionConfig>
+        {/* Each route supplies its own LocaleProvider, with the strings for the
+            language it renders — see src/lib/i18n/LocaleProvider.tsx. */}
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </body>
     </html>
   );

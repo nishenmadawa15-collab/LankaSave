@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import AccountPlans from "./AccountPlans";
 import AccountSecurity from "./AccountSecurity";
 import AccountData from "./AccountData";

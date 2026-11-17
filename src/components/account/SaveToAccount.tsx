@@ -11,7 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { PLAN_NAME_MAX, PLANS_PER_USER_MAX, parsePlanName, type PlanInputs } from "@/lib/planSchema";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import { SIGN_IN_TO_SAVE_HREF } from "./config";
 import { formatShortDate } from "./format";
 import { writeReturnForm } from "./openPlan";

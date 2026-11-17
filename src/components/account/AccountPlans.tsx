@@ -8,7 +8,7 @@ import { formatLKR } from "@/lib/calculator";
 import { PLAN_NAME_MAX, PLANS_PER_USER_MAX, parsePlanName, type PlanSummary } from "@/lib/planSchema";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatDuration, formatTemplate } from "@/lib/i18n/dictionary";
+import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { formatShortDate } from "./format";
 import { writeOpenPlan } from "./openPlan";
 import { deletePlan, getPlan, listPlans, updatePlan } from "./plansApi";

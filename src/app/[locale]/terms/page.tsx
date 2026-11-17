@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LegalDocumentView from "@/components/legal/LegalDocumentView";
-import { termsContent } from "@/lib/legalContent";
+import { draftNotices, legalUi, termsContent } from "@/lib/legalContent";
 import { isLocale } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/routes";
 
@@ -17,12 +18,21 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/terms">)
   };
 }
 
-export default function TermsPage() {
+export default async function TermsPage({ params }: PageProps<"/[locale]/terms">) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   return (
     <>
       <SiteHeader />
       <main id="main-content" className="flex-1">
-        <LegalDocumentView kind="terms" />
+        {/* Only this language's document crosses into the client component. */}
+        <LegalDocumentView
+          kind="terms"
+          locale={locale}
+          doc={termsContent[locale]}
+          ui={legalUi[locale]}
+          notices={draftNotices}
+        />
       </main>
       <SiteFooter />
     </>

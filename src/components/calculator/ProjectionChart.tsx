@@ -10,7 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type P
 import { motion, useReducedMotion } from "framer-motion";
 import { formatLKR, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatDuration, formatTemplate } from "@/lib/i18n/dictionary";
+import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 
 interface ProjectionChartProps {
   targetAmount: number;

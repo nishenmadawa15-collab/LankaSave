@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import { runAuth } from "./authErrors";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./passwordRules";
 import { safeNextPath } from "./safeNext";

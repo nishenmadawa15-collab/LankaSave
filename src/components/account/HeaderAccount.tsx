@@ -13,7 +13,7 @@ import { authClient } from "@/lib/auth-client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import { markAccountExit } from "./accountExit";
 import { firstName, initialOf } from "./format";
 import { saveAccountLocale } from "./localeSync";

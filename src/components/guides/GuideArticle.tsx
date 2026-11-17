@@ -2,24 +2,32 @@
 
 import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
-import { getGuide, guides } from "@/lib/guides";
-import { formatMinRead, guideUi, isGuideTranslated, localizeGuide } from "@/lib/guidesI18n";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { useLocalePath } from "@/lib/i18n/useLocalePath";
+import type { Guide } from "@/lib/guides";
+import type { Locale } from "@/lib/i18n/locale";
+import { localePath } from "@/lib/i18n/routes";
 
-export default function GuideArticle({ slug }: { slug: string }) {
-  const { locale } = useLocale();
-  const path = useLocalePath();
-  const source = getGuide(slug);
-  if (!source) return null;
-
-  const ui = guideUi[locale];
-  const guide = localizeGuide(source, locale);
-  const translated = isGuideTranslated(slug, locale);
-  const otherGuides = guides
-    .filter((g) => g.slug !== slug)
-    .slice(0, 3)
-    .map((g) => localizeGuide(g, locale));
+/**
+ * The guide and its UI strings arrive from the server component, which reads
+ * only this URL's language — so the other two translations never reach the
+ * browser.
+ */
+export default function GuideArticle({
+  locale,
+  guide,
+  minRead,
+  ui,
+  translated,
+  otherGuides,
+}: {
+  locale: Locale;
+  guide: Guide;
+  minRead: string;
+  ui: { backToGuides: string; reviewNotice: string; disclaimer: string; moreGuides: string };
+  /** Whether a full translation of this guide exists in this locale. */
+  translated: boolean;
+  otherGuides: { slug: string; title: string }[];
+}) {
+  const path = (p = "/") => localePath(locale, p);
 
   return (
     <div lang={locale === "en" ? undefined : locale}>
@@ -36,7 +44,7 @@ export default function GuideArticle({ slug }: { slug: string }) {
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{guide.summary}</p>
             <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-              {formatMinRead(locale, guide.readMinutes)}
+              {minRead}
             </p>
           </Reveal>
         </div>

@@ -24,7 +24,8 @@ import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from
 import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
 import { matchPlans, type PlanMatch } from "@/lib/plans";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatDuration, formatTemplate, type Dictionary } from "@/lib/i18n/dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
 import { ACCOUNTS_ENABLED } from "@/components/account/config";
 import { takeOpenPlan, takeReturnForm } from "@/components/account/openPlan";

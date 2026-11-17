@@ -4,7 +4,7 @@ import Link from "next/link";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { formatTemplate } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { legalUi } from "@/lib/legalContent";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";

@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { Fragment } from "react";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import {
-  draftNotices,
-  legalUi,
-  privacyContent,
-  splitPlaceholders,
-  termsContent,
-  type LegalBlock,
-} from "@/lib/legalContent";
-import { useLocalePath } from "@/lib/i18n/useLocalePath";
+import type { Locale } from "@/lib/i18n/locale";
+import { localePath } from "@/lib/i18n/routes";
+import { splitPlaceholders, type LegalBlock, type LegalDocument, type LegalUi } from "@/lib/legalContent";
 
 export type LegalKind = "privacy" | "terms";
 
@@ -21,14 +14,25 @@ const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
 };
 
 /**
- * Privacy policy / terms of use, in the visitor's language. The server renders
- * English (like every page); the saved language is applied once mounted.
+ * Privacy policy / terms of use. The document, UI strings and draft notices
+ * arrive from the server component, which reads only this URL's language — so
+ * the other two translations of the document never reach the browser.
  */
-export default function LegalDocumentView({ kind }: { kind: LegalKind }) {
-  const { locale } = useLocale();
-  const path = useLocalePath();
-  const ui = legalUi[locale];
-  const doc = (kind === "privacy" ? privacyContent : termsContent)[locale];
+export default function LegalDocumentView({
+  kind,
+  locale,
+  doc,
+  ui,
+  notices,
+}: {
+  kind: LegalKind;
+  locale: Locale;
+  doc: LegalDocument;
+  ui: LegalUi;
+  /** The draft notice in all three languages, shown together at the top. */
+  notices: { locale: Locale; text: string }[];
+}) {
+  const path = (p = "/") => localePath(locale, p);
   const other = OTHER[kind];
   const otherTitle = other.kind === "privacy" ? ui.privacyLink : ui.termsLink;
 
@@ -57,7 +61,7 @@ export default function LegalDocumentView({ kind }: { kind: LegalKind }) {
           role="note"
           className="space-y-1.5 rounded-xl border-2 border-dashed border-warn/60 bg-warn-soft px-4 py-3 text-sm font-semibold leading-relaxed text-warn"
         >
-          {draftNotices.map((notice) => (
+          {notices.map((notice) => (
             <p key={notice.locale} lang={notice.locale}>
               {notice.text}
             </p>

@@ -1067,15 +1067,3 @@ export const termsContent: Record<Locale, LegalDocument> = {
     ],
   },
 };
-
-/** English-only metadata for the server-rendered pages (the server always renders English). */
-export const legalMetadata = {
-  privacy: {
-    title: privacyContent.en.title,
-    description: privacyContent.en.summary,
-  },
-  terms: {
-    title: termsContent.en.title,
-    description: termsContent.en.summary,
-  },
-} as const;
