@@ -90,13 +90,12 @@ export function LocaleProvider({
   }, [locale, serverLocale]);
 
   // <html lang> drives the per-script fonts and line height in globals.css, and
-  // tells screen readers which language to read the page in.
-  //
-  // ponytail: set on the client because <html> lives in the single root layout,
-  // above the [locale] segment, so the server renders lang="en" for every page.
-  // hreflang and the server-rendered translated copy are what search engines go
-  // on. To fix it properly, split the app into two root layouts with route
-  // groups ((public)/[locale] and (app)) and move <html> into each.
+  // tells screen readers which language to read the page in. The root layouts
+  // render it correctly (see src/app/rootDocument.tsx), so on the public pages
+  // this is a no-op. It still earns its place on the account and auth pages:
+  // their URL carries no locale, so they are served lang="en" and the language
+  // only changes here — from storage on mount, or from the language switcher,
+  // neither of which navigates.
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
