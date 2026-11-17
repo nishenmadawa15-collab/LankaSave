@@ -7,6 +7,7 @@ import { guides } from "@/lib/guides";
 import { formatMinRead, getLocalizedGuide, guideUi, isGuideTranslated, localizeGuide } from "@/lib/guidesI18n";
 import { isLocale, LOCALES } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/routes";
+import { guideArticleNodes, JsonLd } from "@/lib/jsonLd";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => guides.map((g) => ({ locale, slug: g.slug })));
@@ -31,7 +32,11 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
   const guide = getLocalizedGuide(slug, locale);
   if (!guide) notFound();
 
-  const { backToGuides, reviewNotice, disclaimer, moreGuides } = guideUi[locale];
+  const { backToGuides, reviewNotice, disclaimer, moreGuides, learningGuides } = guideUi[locale];
+  const translated = isGuideTranslated(guide.slug, locale);
+  // What the reader actually gets: an untranslated guide falls back to English,
+  // so the structured data must not claim Sinhala or Tamil for English prose.
+  const contentLocale = locale === "en" || translated ? locale : "en";
   // Only this guide, in this language, crosses into the client component.
   const otherGuides = guides
     .filter((g) => g.slug !== guide.slug)
@@ -40,6 +45,8 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
 
   return (
     <>
+      {/* Title and summary only — the article body is not duplicated here. */}
+      <JsonLd nodes={guideArticleNodes(locale, contentLocale, guide, learningGuides)} />
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <GuideArticle
@@ -47,7 +54,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
           guide={guide}
           minRead={formatMinRead(locale, guide.readMinutes)}
           ui={{ backToGuides, reviewNotice, disclaimer, moreGuides }}
-          translated={isGuideTranslated(guide.slug, locale)}
+          translated={translated}
           otherGuides={otherGuides}
         />
       </main>
