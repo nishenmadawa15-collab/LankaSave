@@ -76,6 +76,14 @@ const nextConfig: NextConfig = {
   output: process.env.NETLIFY === "true" ? undefined : "standalone",
   agentRules: false,
   poweredByHeader: false,
+  experimental: {
+    // The app has two root layouts (one per language-bearing route group), so
+    // Next has no single layout to compose a root not-found.tsx into and wraps
+    // the 404 in a bare <html><body> instead — losing lang, the fonts and the
+    // no-flash theme script. This flag is the documented way out: it hands
+    // src/app/global-not-found.tsx the whole document for unmatched URLs.
+    globalNotFound: true,
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

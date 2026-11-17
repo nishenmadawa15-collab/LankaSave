@@ -3,6 +3,10 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { isLocale, LOCALES } from "@/lib/i18n/locale";
 import { JsonLd, siteNodes } from "@/lib/jsonLd";
+import RootDocument, { rootMetadata, rootViewport } from "../rootDocument";
+
+export const metadata = rootMetadata;
+export const viewport = rootViewport;
 
 /** Only the three published languages exist as URLs; anything else is a 404. */
 export function generateStaticParams() {
@@ -11,6 +15,11 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+/**
+ * Root layout for the public pages. It owns <html> so the served markup declares
+ * the language this URL is for — a client effect would be too late for crawlers,
+ * screen readers and the html:lang(si) / html:lang(ta) font rules.
+ */
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -18,11 +27,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   // reach the browser.
   const dictionary = dictionaries[locale];
   return (
-    <LocaleProvider initialLocale={locale} dictionary={dictionary}>
-      {/* Organization + WebSite, in this page's language. Pages add their own
-          Article / WebPage / BreadcrumbList nodes on top. */}
-      <JsonLd nodes={siteNodes(locale, dictionary.hero.paragraph)} />
-      {children}
-    </LocaleProvider>
+    <RootDocument lang={locale}>
+      <LocaleProvider initialLocale={locale} dictionary={dictionary}>
+        {/* Organization + WebSite, in this page's language. Pages add their own
+            Article / WebPage / BreadcrumbList nodes on top. */}
+        <JsonLd nodes={siteNodes(locale, dictionary.hero.paragraph)} />
+        {children}
+      </LocaleProvider>
+    </RootDocument>
   );
 }

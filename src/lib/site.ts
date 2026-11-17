@@ -16,6 +16,21 @@ export const SITE_NAME = "LankaSave";
 export const SITE_DESCRIPTION =
   "Plan your savings goal in LKR — in Sinhala, English and Tamil. Enter your budget, set a goal and compare dated, sourced Sri Lankan deposit and savings products.";
 
+/**
+ * The one share card, drawn by src/app/opengraph-image.tsx and used by every
+ * page. The two root layouts (see src/app/rootDocument.tsx) sit in different
+ * branches of the app tree from that file, so neither picks it up by Next's
+ * file convention; rootMetadata names it instead, and this is what both sides
+ * agree on.
+ */
+export const OG_IMAGE = {
+  url: "/opengraph-image",
+  alt: "LankaSave — Plan your savings goal in Sinhala, English and Tamil",
+  type: "image/png",
+  width: 1200,
+  height: 630,
+} as const;
+
 /** Normalise an origin: trim, require http(s), drop any trailing slash/path. Falls back on bad input. */
 export function resolveSiteUrl(raw: string | undefined): string {
   const value = raw?.trim();

@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yaldevi } from "next/font/google";
 import { themeInitScript } from "@/lib/themeScript";
-import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
+import type { Locale } from "@/lib/i18n/locale";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // English: Plus Jakarta Sans. Sinhala: Noto Sans Sinhala for body text (most legible
@@ -42,8 +44,8 @@ const anekTamil = Anek_Tamil({
 // Titles: pages set a short title ("Privacy policy"); the template adds the brand.
 // Open Graph / Twitter titles and descriptions are deliberately not set here, so
 // each page's own title and description flow into its share cards. No canonical
-// here either — a canonical in the root layout would be inherited by every page.
-export const metadata: Metadata = {
+// here either — a canonical in a root layout would be inherited by every page.
+export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
@@ -66,9 +68,14 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_LK",
     alternateLocale: ["si_LK", "ta_LK"],
+    // Named rather than picked up from src/app/opengraph-image.tsx by Next's
+    // file convention: that file sits at the app root, which is no longer a
+    // layout segment of either root layout, so nothing inherits it any more.
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    images: [OG_IMAGE],
   },
   icons: {
     icon: [
@@ -85,17 +92,29 @@ export const metadata: Metadata = {
     : { index: false, follow: true, googleBot: { index: false, follow: true } },
 };
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#043a2b" },
     { media: "(prefers-color-scheme: dark)", color: "#03211a" },
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * The served HTML document, shared by every root layout.
+ *
+ * There is deliberately no src/app/layout.tsx: the app has two root layouts, so
+ * `lang` can be the language the server actually rendered. src/app/[locale] gets
+ * it from the URL segment; the account, auth and 404 pages are English (and
+ * noindex), and move to the visitor's stored language on the client.
+ *
+ * globals.css styles Sinhala and Tamil through html:lang(si) / html:lang(ta), so
+ * this attribute also picks the right script fonts and line height — before
+ * first paint, not after hydration.
+ */
+export default function RootDocument({ lang, children }: { lang: Locale; children: ReactNode }) {
   return (
     <html
-      lang="en"
+      lang={lang}
       suppressHydrationWarning
       className={`${jakarta.variable} ${notoSinhala.variable} ${yaldevi.variable} ${notoTamil.variable} ${anekTamil.variable} h-full antialiased`}
     >

@@ -16,6 +16,7 @@ import {
   HeaderAccountUtilityText,
 } from "./account/HeaderAccount";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
+import { stripLocale } from "@/lib/i18n/routes";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -75,8 +76,10 @@ export default function SiteHeader() {
     { id: "reviews", href: "/#reviews", label: dict.nav.reviews },
     { id: "methodology", href: "#methodology", label: dict.nav.methodology },
   ];
-  // On the homepage the header doubles as the "you are here" indicator.
-  const isHome = usePathname() === "/";
+  // On the homepage the header doubles as the "you are here" indicator. The
+  // homepage is served at /en, /si and /ta — "/" only redirects — so the locale
+  // segment has to come off before the comparison.
+  const isHome = stripLocale(usePathname()) === "/";
   const activeSection = useActiveSection(
     navLinks.map((l) => l.id),
     isHome
