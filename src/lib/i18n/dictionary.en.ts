@@ -300,6 +300,10 @@ const en: Dictionary = {
     colRate: "Rate",
     colBasis: "Basis",
     colDate: "Date",
+    verifiedOn: "Verified on {date}",
+    sourceLink: "View source",
+    sourceAria: "Rate source for {provider}, on the provider's own site",
+    sourceMissing: "Source not verified",
     heading: "Verified product snapshot",
     paragraph:
       "A limited source snapshot, checked 4 October 2026 — not an exhaustive ranking of Sri Lanka's savings and investment market. An effective date is distinct from the date a page was checked. Always confirm current rates and conditions with the provider before investing.",

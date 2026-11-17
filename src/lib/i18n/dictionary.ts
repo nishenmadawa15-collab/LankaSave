@@ -79,6 +79,13 @@ export interface Dictionary {
     colRate: string;
     colBasis: string;
     colDate: string;
+    /** "Verified on {date}" — the day the provider's page was last read. */
+    verifiedOn: string;
+    sourceLink: string;
+    /** Accessible name for the source link, e.g. "Rate source for {provider}". */
+    sourceAria: string;
+    /** Shown instead of a link when no provider page could be verified. */
+    sourceMissing: string;
   };
   howItWorks: {
     heading: string;
