@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yaldevi } from "next/font/google";
 import { themeInitScript } from "@/lib/themeScript";
 import type { Locale } from "@/lib/i18n/locale";
-import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // English: Plus Jakarta Sans. Sinhala: Noto Sans Sinhala for body text (most legible
@@ -68,9 +68,14 @@ export const rootMetadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_LK",
     alternateLocale: ["si_LK", "ta_LK"],
+    // Named rather than picked up from src/app/opengraph-image.tsx by Next's
+    // file convention: that file sits at the app root, which is no longer a
+    // layout segment of either root layout, so nothing inherits it any more.
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    images: [OG_IMAGE],
   },
   icons: {
     icon: [
