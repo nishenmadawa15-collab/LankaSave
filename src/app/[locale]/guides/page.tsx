@@ -7,6 +7,7 @@ import { guides } from "@/lib/guides";
 import { formatMinRead, guideUi, localizeGuide } from "@/lib/guidesI18n";
 import { isLocale } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/routes";
+import { guidesIndexNodes, JsonLd } from "@/lib/jsonLd";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/guides">): Promise<Metadata> {
   const { locale } = await params;
@@ -36,6 +37,8 @@ export default async function GuidesIndexPage({ params }: PageProps<"/[locale]/g
 
   return (
     <>
+      {/* Built from the same cards the page renders — no extra content. */}
+      <JsonLd nodes={guidesIndexNodes(locale, { name: learningGuides, description: indexIntro }, cards)} />
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <GuideIndex locale={locale} ui={{ learningGuides, indexIntro, reviewNotice }} cards={cards} />
