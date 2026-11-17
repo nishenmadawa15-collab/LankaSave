@@ -1,6 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
-if (!process.env.DATABASE_URL) {
+// `drizzle-kit migrate` / `generate` / `studio` run DDL, so they use the
+// migration-only database user when one is configured: MIGRATE_DATABASE_URL
+// first, DATABASE_URL (the app's restricted user) as the fallback that keeps
+// local development and CI working unchanged. See docs/DEPLOY.md Part B.
+if (!process.env.MIGRATE_DATABASE_URL && !process.env.DATABASE_URL) {
   try {
     process.loadEnvFile(".env.local");
   } catch {
@@ -8,8 +12,8 @@ if (!process.env.DATABASE_URL) {
   }
 }
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set (env var or .env.local)");
+const url = process.env.MIGRATE_DATABASE_URL || process.env.DATABASE_URL;
+if (!url) throw new Error("Neither MIGRATE_DATABASE_URL nor DATABASE_URL is set (env var or .env.local)");
 
 export default defineConfig({
   dialect: "mysql",

@@ -40,12 +40,35 @@ const securityHeaders = [
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   { key: "X-DNS-Prefetch-Control", value: "off" },
   // HTTPS only, once deployed (browsers ignore this header on plain-http localhost).
-  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
+  //
+  // Deliberately WITHOUT `includeSubDomains` and `preload`. This subscription
+  // serves webmail/mail on subdomains of the same domain, and the free Plesk
+  // certificate covers only the hostnames we tick; HSTS is a one-way door —
+  // once a browser has seen the header it enforces it for the whole max-age
+  // with no click-through, and `preload` lets anyone submit the domain to the
+  // list baked into browser binaries, where removal takes release cycles. So
+  // either directive turns one un-renewed subdomain certificate into webmail
+  // being unreachable for up to two years, with nothing we can ship to undo it.
+  // The site is not even live on its real domain yet, so there is no evidence
+  // that every subdomain will certainly have AutoSSL — and a control we cannot
+  // reverse must not be switched on speculatively.
+  //
+  // What it costs: each hostname (including `www.`) is protected only after its
+  // own first HTTPS visit, so a first-contact MITM over plain http to a
+  // hostname a browser has not seen before stays possible. The 301 HTTP→HTTPS
+  // redirect (docs/DEPLOY.md, Part G.3) is what covers that first request.
+  //
+  // Upgrade path, in order, after launch: (1) confirm every subdomain of the
+  // live domain has an auto-renewing certificate, (2) add `includeSubDomains`
+  // and let it run for a few months, (3) only then add `preload` and submit at
+  // hstspreload.org. max-age stays long because the apex is HTTPS-only by
+  // design — the subdomains were the irreversible part, not the duration.
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000" }]),
 ];
 
 const nextConfig: NextConfig = {
   // One self-contained Node.js server (.next/standalone/server.js + traced
-  // node_modules) — what cPanel "Setup Node.js App" (Passenger) runs. See
+  // node_modules) — what the Plesk Node.js page (Passenger) runs. See
   // scripts/package-standalone.mjs and docs/DEPLOY.md.
   // Left unset on Netlify (its build sets NETLIFY=true): Netlify's Next.js
   // runtime chooses its own output mode, so the preview builds exactly as it
