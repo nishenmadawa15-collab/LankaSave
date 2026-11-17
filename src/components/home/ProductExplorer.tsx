@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { isNegativeRate, products, type ProductKind } from "@/lib/products";
+import { isNegativeRate, products, type Product, type ProductKind } from "@/lib/products";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { formatTemplate } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 
 type Filter = "all" | ProductKind;
 
@@ -93,7 +95,10 @@ export default function ProductExplorer() {
                     {product.basis}
                     <p className="mt-1 text-xs">{product.note}</p>
                   </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-xs font-medium text-ink-muted">{product.date}</td>
+                  <td className="px-5 py-4 text-xs font-medium text-ink-muted">
+                    <span className="whitespace-nowrap">{product.date}</span>
+                    <Provenance product={product} strings={p} />
+                  </td>
                   <td className="px-5 py-4 text-right">
                     <RateBadge rate={product.rate} />
                   </td>
@@ -128,11 +133,36 @@ export default function ProductExplorer() {
                 <span className="font-medium">{product.date}</span>
                 <span>{product.note}</span>
               </div>
+              <Provenance product={product} strings={p} />
             </m.li>
           ))}
         </AnimatePresence>
       </m.ul>
     </div>
+  );
+}
+
+/**
+ * Where the rate came from. A row with no verified provider page says so
+ * plainly — it never borrows an aggregator's link to look sourced.
+ */
+function Provenance({ product, strings }: { product: Product; strings: Dictionary["products"] }) {
+  if (!product.source) {
+    return <p className="mt-1.5 text-xs font-normal text-ink-muted">{strings.sourceMissing}</p>;
+  }
+  return (
+    <p className="mt-1.5 text-xs font-normal text-ink-muted">
+      {formatTemplate(strings.verifiedOn, { date: product.source.checkedOn })}{" "}
+      <a
+        href={product.source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={formatTemplate(strings.sourceAria, { provider: product.provider })}
+        className="font-semibold text-primary underline decoration-dotted underline-offset-2 hover:decoration-solid"
+      >
+        {strings.sourceLink}
+      </a>
+    </p>
   );
 }
 
