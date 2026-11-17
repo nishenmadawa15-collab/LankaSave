@@ -42,7 +42,7 @@ function transportMode(): "console" | "smtp" {
   return "console";
 }
 
-const isTestRun = () => process.env.VITEST === "true" || process.env.NODE_ENV === "test";
+const isTestRun =() => process.env.VITEST === "true" || process.env.NODE_ENV === "test";
 
 // Test hook: console-mode messages sent during a test run are kept here so
 // tests can read the verification / reset links.

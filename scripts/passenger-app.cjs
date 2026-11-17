@@ -14,7 +14,49 @@
 // ignored under Passenger. When run by hand (`node app.js`), server.js uses
 // PORT (default 3000) and HOSTNAME (default 0.0.0.0) — set HOSTNAME=127.0.0.1
 // to keep a manual test server private.
+//
+// It is also where the panel's environment variables are checked. The checks
+// live here rather than in the app modules because `next build` imports those
+// modules with NODE_ENV=production, so a process.exit() inside one would kill
+// the build as well as a misconfigured server. This file only ever runs on the
+// host, once, at boot — which is exactly when a missing variable should stop
+// the app instead of producing a site that looks fine and silently cannot send
+// mail or sign anyone in.
+//
+// ponytail: only the variables whose absence fails *silently* are checked.
+// DATABASE_URL throws on first query and BETTER_AUTH_SECRET throws inside
+// better-auth, so both already announce themselves.
 "use strict";
 /* eslint-disable @typescript-eslint/no-require-imports -- plain CommonJS, like server.js */
+
+function checkEnvironment() {
+  const problems = [];
+
+  // Sending mail is fire-and-forget (so SMTP latency cannot be used to probe
+  // which addresses exist), so a bad transport is invisible: sign-up returns
+  // 200, no mail arrives, and requireEmailVerification locks everyone out.
+  for (const name of ["SMTP_HOST", "EMAIL_FROM"]) {
+    if (!process.env[name]) problems.push(`${name} is not set — no verification or reset email can be sent.`);
+  }
+
+  // appOrigin() falls back to http://localhost:3000, which would put localhost
+  // links in every email and make the plans API reject every write with 403.
+  let origin = null;
+  try {
+    origin = process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_AUTH_URL).origin : null;
+  } catch {
+    origin = null;
+  }
+  if (!origin || !origin.startsWith("https://")) {
+    problems.push(`BETTER_AUTH_URL must be the site's https origin (got ${process.env.BETTER_AUTH_URL || "unset"}).`);
+  }
+
+  if (problems.length > 0) {
+    console.error(`FATAL: refusing to start.\n  - ${problems.join("\n  - ")}`);
+    process.exit(1);
+  }
+}
+
+checkEnvironment();
 
 require(require("node:path").join(__dirname, "server", "server.js"));

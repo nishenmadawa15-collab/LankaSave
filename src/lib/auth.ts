@@ -96,7 +96,12 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendOnSignIn: false,
-    autoSignInAfterVerification: true,
+    // The verification token is the one token that still travels in a query
+    // string (better-auth's /verify-email is GET-only), so it reaches the
+    // host's access log. Minting a session from it would turn a log read into
+    // account takeover; verifying only sets emailVerified, and the user signs
+    // in once afterwards.
+    autoSignInAfterVerification: false,
     expiresIn: EMAIL_LINK_TTL,
     async sendVerificationEmail({ user, token }) {
       const locale = normalizeEmailLocale((user as { locale?: unknown }).locale);

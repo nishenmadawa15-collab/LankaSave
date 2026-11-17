@@ -131,7 +131,10 @@ describe.skipIf(!hasDb)("auth + saved plans API (MySQL)", { timeout: 60_000 }, (
 
     const verified = await authRequest(`/verify-email?token=${encodeURIComponent(tokenFrom(message!.text, "/verify-email"))}`);
     expect(verified.status).toBe(200);
-    expect(cookieFrom(verified)).toContain("session_token=");
+    // Verifying must NOT mint a session: this token is the one that still
+    // travels in a query string, so it reaches the host's access log, and a
+    // session here would make a log read into account takeover.
+    expect(cookieFrom(verified)).not.toContain("session_token=");
 
     const signedIn = await signIn(user1);
     expect(signedIn.status).toBe(200);

@@ -26,6 +26,42 @@ export async function getUserId(request: Request): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
+/**
+ * Per-user request budget for the plans and account routes.
+ *
+ * better-auth's rate limiter only wraps /api/auth/*, so without this one
+ * signed-in account can loop a read endpoint, hold all five pooled database
+ * connections and stall everyone else's sign-in.
+ *
+ * ponytail: an in-process counter, which is enough because Passenger runs a
+ * single Node process for the app. If the host is ever scaled to more than one
+ * process, move the counter into the rate_limit table better-auth creates.
+ */
+const RATE_WINDOW_MS = 60_000;
+const hits = new Map<string, { count: number; resetAt: number }>();
+
+export function withinRateLimit(key: string, budget = 60): boolean {
+  const now = Date.now();
+  const entry = hits.get(key);
+  if (entry && now < entry.resetAt) {
+    if (entry.count >= budget) return false;
+    entry.count += 1;
+    return true;
+  }
+  // Expired or new: drop the other expired entries so an attacker cycling
+  // accounts cannot grow the map without bound.
+  if (hits.size > 5000) {
+    for (const [other, value] of hits) if (now >= value.resetAt) hits.delete(other);
+  }
+  hits.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+  return true;
+}
+
+/** Test hook: forget every counted request. */
+export function resetRateLimits(): void {
+  hits.clear();
+}
+
 /** State-changing requests must come from our own pages (CSRF defence). */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
