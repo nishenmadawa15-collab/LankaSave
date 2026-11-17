@@ -15,17 +15,19 @@ Two things in here are **not optional** and are easy to miss:
   the whole source tree becomes downloadable from the web.
 - **Part F.5** — `TRUSTED_PROXIES` must be set, or ten bad sign-ins lock every
   visitor out of sign-in for five minutes.
+- **Part B** — the website and the migrations use **two different** database
+  users. The one the website connects as must not be able to drop tables.
 
 **In five lines:**
 1. Confirm the subscription can host this site (Part A) — a **second** domain needs a paid add-on.
-2. In Plesk: create the MySQL database and user, import `0000_init.sql`, create the `no-reply@` mail account.
-3. In GitHub: set the `NEXT_PUBLIC_SITE_URL` variable, run "Build hosting bundle", download the artifact.
+2. In Plesk: create the MySQL database and its **two** users, import `0000_init.sql`, create the `no-reply@` mail account.
+3. In GitHub: set the `NEXT_PUBLIC_SITE_URL` variable, run "Build hosting bundle", download the artifact, **verify it against `SHA256SUMS`**.
 4. In Plesk: put the bundle in a folder **outside** `httpdocs`, create the Node.js app (startup file `app.js`), add the environment variables, restart.
 5. Issue the free certificate, turn on the 301 HTTP→HTTPS redirect, then run every smoke test in Part H — including the four that prove the security settings took effect.
 
 Contents:
 [A. What you need](#a-what-you-need) ·
-[B. Database](#b-create-the-mysql-database) ·
+[B. Database](#b-create-the-mysql-database-and-its-two-users) ·
 [C. Tables](#c-create-the-tables-schema) ·
 [D. Email](#d-create-the-email-account) ·
 [E. Get the build](#e-get-the-build) ·
@@ -97,33 +99,133 @@ real values everywhere.
 
 ---
 
-## B. Create the MySQL database
+## B. Create the MySQL database and its two users
+
+One database, **two users**. This is not optional tidiness:
+
+| User | Used by | Privileges |
+|---|---|---|
+| `lsapp` | the running website, every request | `SELECT, INSERT, UPDATE, DELETE` |
+| `lsddl` | `db:migrate` / `db:status` only, by hand | the above **plus** `CREATE, ALTER, DROP, INDEX, REFERENCES` |
+
+The website never gets `DROP` or `ALTER`. With a single all-privileges user, one
+SQL-injection bug anywhere in the app — or one mistaken migration run against
+the wrong database — can delete every table. With the split, the worst an
+injection in a request can do is read and change rows; it cannot destroy the
+schema, and `DROP TABLE` from a web request fails with "command denied".
+
+### 1. The database
 
 Plesk → **Databases** (in the left menu, or **Websites & Domains → Databases**).
 
-1. **Add Database**. Name it `lankasave`. Plesk may prefix it with the
-   subscription name — write down the **full** name it shows afterwards.
-2. In the same form (or **Add Database User** afterwards), create a user:
-   name `lsapp`, and use **Generate** for the password. Save it in a password
-   manager. Avoid the characters `@ : / ? #` if you can (otherwise see step 4).
-3. Give that user access to **this database only**, with read and write
-   permissions. Never point the app at the subscription's own administrative
-   database user.
-4. Build your connection string (you need it in Part F):
+**Add Database**. Name it `lankasave`. Plesk may prefix it with the subscription
+name — write down the **full** name it shows afterwards and use that everywhere
+below in place of `lankasave`.
 
-   ```
-   mysql://lsapp:PASSWORD@localhost:3306/lankasave
-   ```
+### 2. The two users
 
-   - Use the **full** database and user names exactly as Plesk shows them.
-   - The host is `localhost` when the database server runs on the same node,
-     which is the normal case here. If the panel shows a separate database host,
-     use that hostname instead.
-   - If the password has special characters, percent-encode them: `@` → `%40`,
-     `#` → `%23`, `/` → `%2F`, `:` → `%3A`, `?` → `%3F`.
-5. Connection limit: each running copy of the app opens up to **5** database
-   connections. Ask the provider what `max_user_connections` is for your user;
-   10 or more is fine.
+Create them in Plesk first, so the panel knows about them: **Add Database User**
+twice — `lsapp` and `lsddl`, each with **Generate** for the password, each with
+access to **this database only**. Save both passwords in a password manager.
+Avoid the characters `@ : / ? #` in them if you can (otherwise see step 4).
+
+Plesk's user form has no control fine-grained enough for this, so set the exact
+privileges in SQL. Open the database's **Webadmin / phpMyAdmin** from the
+Databases page (or any client connected as the subscription's own database
+admin user) and run, on the **SQL** tab:
+
+```sql
+-- The application user: read and write rows, nothing else.
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'lsapp'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON `lankasave`.* TO 'lsapp'@'localhost';
+
+-- The migration user: the same, plus the schema changes migrations make.
+-- INSERT is needed for the __drizzle_migrations bookkeeping row; SELECT,
+-- UPDATE and DELETE for migrations that backfill or clean up data.
+-- REFERENCES is what MySQL requires to create a foreign key.
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'lsddl'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
+  ON `lankasave`.* TO 'lsddl'@'localhost';
+
+FLUSH PRIVILEGES;
+```
+
+If the users do not exist yet (you are creating them entirely in SQL rather than
+in the panel), put these two statements before the grants — MySQL 8.4 keeps its
+default `caching_sha2_password` plugin, which `mysql2` speaks, so do not add an
+`IDENTIFIED WITH mysql_native_password` clause:
+
+```sql
+CREATE USER IF NOT EXISTS 'lsapp'@'localhost' IDENTIFIED BY 'APP-PASSWORD-HERE';
+CREATE USER IF NOT EXISTS 'lsddl'@'localhost' IDENTIFIED BY 'DDL-PASSWORD-HERE';
+```
+
+Use `'localhost'` as the host part: the app and the database are on the same
+node, and a `'%'` user would accept connections from anywhere. If the panel shows
+a **separate** database host, use the app server's address there instead of
+`localhost` — never `%`.
+
+Deliberately **not** granted to either user: `GRANT ALL`, `GRANT OPTION`,
+`CREATE USER`, `SUPER`, `FILE`, `PROCESS`, `RELOAD`, `SHUTDOWN`, `LOCK TABLES`,
+`CREATE TEMPORARY TABLES`, `TRIGGER`, `EVENT`, `EXECUTE`, and anything at all on
+`*.*` — no privilege outside this one database.
+
+### 3. Check it took effect
+
+Still in the SQL tab:
+
+```sql
+SHOW GRANTS FOR 'lsapp'@'localhost';
+SHOW GRANTS FOR 'lsddl'@'localhost';
+```
+
+For `lsapp` you must see exactly two lines: `GRANT USAGE ON *.*` (normal — it
+means "may connect", no data rights) and `GRANT SELECT, INSERT, UPDATE, DELETE`
+on this database. For `lsddl`, the same `USAGE` line plus the longer grant with
+`CREATE, ALTER, DROP, INDEX, REFERENCES`. If `lsapp` shows `ALL PRIVILEGES`, the
+panel re-granted them — run the `REVOKE`/`GRANT` pair again and re-check.
+
+Part H, test 8 proves from outside that the app user really cannot change the
+schema. Run it — do not assume.
+
+### 4. Build the two connection strings
+
+```
+DATABASE_URL          mysql://lsapp:APP-PASSWORD@localhost:3306/lankasave
+MIGRATE_DATABASE_URL  mysql://lsddl:DDL-PASSWORD@localhost:3306/lankasave
+```
+
+- Use the **full** database and user names exactly as Plesk shows them.
+- Percent-encode special characters in the passwords: `@` → `%40`, `#` → `%23`,
+  `/` → `%2F`, `:` → `%3A`, `?` → `%3F`.
+- Both go in the Node.js app's environment variables (Part F.5). The website
+  itself never reads `MIGRATE_DATABASE_URL`; only the migration scripts do.
+
+### 5. Connection limit
+
+Each running copy of the app opens up to **5** database connections. Ask the
+provider what `max_user_connections` is for your user; 10 or more is fine. The
+migration user needs one connection, briefly, and only when you run it.
+
+### 6. What the split does and does not buy you
+
+It stops the realistic bug: an SQL-injection hole in a request runs on the
+*app's* connection, so it can read and change rows but cannot `DROP TABLE`,
+`ALTER TABLE` or create new ones. It also stops a migration aimed at the wrong
+environment from being run with the website's own credentials.
+
+It does **not** make the data untouchable. `lsapp` can still `DELETE FROM` any
+table — the protection is against losing the schema, not against row-level
+damage, and backups (Part I) remain the answer for that.
+
+One residual exposure worth knowing about: `MIGRATE_DATABASE_URL` goes into the
+Node.js app's environment variables, because that is where the panel's script
+runner reads it from — so the `lsddl` password is present in the web process's
+environment even though no code in the site ever reads it. That is a deliberate
+trade for being able to migrate without shell access. If you have reliable shell
+access, the stricter option is to leave `MIGRATE_DATABASE_URL` out of the panel
+entirely and export it by hand for the length of a migration (Part C, Option 3).
 
 ---
 
@@ -133,6 +235,13 @@ Do this once, on the new empty database. You need the file
 `drizzle/phpmyadmin/0000_init.sql` — it is inside the hosting bundle (Part E)
 and in the GitHub repository.
 
+Creating tables is a schema change, so every option below runs as the **`lsddl`
+migration user** from Part B, never as the app user. The two script-based
+options pick it up from `MIGRATE_DATABASE_URL` automatically; if that variable
+is missing they fall back to `DATABASE_URL`, which on this host is `lsapp` and
+will stop with an "ALTER command denied" / "CREATE command denied" error. That
+error means the variable is not set, not that something is broken.
+
 When it has worked, the database holds **7** tables: `account`, `rate_limit`,
 `saved_plans`, `session`, `user`, `verification`, `__drizzle_migrations`. The
 last one records which migrations have been applied, so later updates know what
@@ -140,6 +249,9 @@ is already done. **Only ever import `0000_init.sql` into a database that does
 not have these tables yet** — a second import gives "table already exists".
 
 ### Option 1 — Import the dump in Plesk (no shell needed)
+
+The panel imports as the subscription's own database admin user, so this route
+does not involve `lsapp` or `lsddl` at all.
 
 1. Plesk → **Databases** → your database row.
 2. Use the database's **Import Dump** action and upload
@@ -153,8 +265,9 @@ not have these tables yet** — a second import gives "table already exists".
 ### Option 2 — The Node.js panel's script runner (after Part F)
 
 The bundle ships a migration tool that needs nothing installed, and its
-`package.json` exposes it as npm scripts. Once the app exists and
-`DATABASE_URL` is set in its environment variables:
+`package.json` exposes it as npm scripts. Once the app exists and both
+`DATABASE_URL` and `MIGRATE_DATABASE_URL` are set in its environment variables
+(Part F.5):
 
 1. Plesk → your domain → **Node.js**.
 2. Use the panel's **Run script** action (labelled "NPM run script" or similar
@@ -162,8 +275,9 @@ The bundle ships a migration tool that needs nothing installed, and its
    install** on the Node.js page) and run:
    - `db:status` — lists every migration as applied or PENDING.
    - `db:migrate` — applies the pending ones.
-3. The script reads `DATABASE_URL` from the app's environment variables, so
-   there is no password to type anywhere.
+3. The script reads the connection string from the app's environment variables,
+   so there is no password to type anywhere. Its first line of output says which
+   variable it used — it must say `MIGRATE_DATABASE_URL (migration/DDL user)`.
 
 ### Option 3 — SSH or shell, if the subscription has it
 
@@ -172,7 +286,7 @@ built-in browser terminal for subscription users. If you do have shell access:
 
 ```sh
 cd /var/www/vhosts/lankasave.lk/lankasave
-read -rs DATABASE_URL && export DATABASE_URL   # paste, press Enter; not echoed, not in history
+read -rs MIGRATE_DATABASE_URL && export MIGRATE_DATABASE_URL   # paste the lsddl URL, press Enter; not echoed, not in history
 node migrate.mjs --status
 node migrate.mjs
 ```
@@ -186,8 +300,9 @@ its full path rather than guessing).
 With the full repository and `npm ci` done, and remote access to the database
 allowed for your IP address (Plesk → **Databases** → the user's settings →
 allow remote connections, or ask the provider):
-`DATABASE_URL="mysql://…@your-server-host:3306/…" npm run db:migrate`.
-**Remove the remote access afterwards.**
+`MIGRATE_DATABASE_URL="mysql://lsddl:…@your-server-host:3306/…" npm run db:migrate`.
+**Remove the remote access afterwards.** Grant the remote access to `lsddl`
+only, and only for as long as you need it — never to `lsapp`.
 
 All four options write to the same `__drizzle_migrations` table, so you can mix
 them safely.
@@ -266,9 +381,45 @@ This is the simpler path for a normal deploy, because the artifact is a
    builds and packages.
 4. Open the run → **Artifacts** → click `lankasave-hosting-…` to download.
 5. GitHub always delivers artifacts as a `.zip`. **Unzip it on your computer.**
-   Inside is `lankasave-hosting-0.1.0-abc1234.tar.gz` — that is the file you
-   upload. Artifacts are kept for 14 days; run the workflow again for a fresh
-   one.
+   Inside are two files: `lankasave-hosting-0.1.0-abc1234.tar.gz` — the one you
+   upload — and `SHA256SUMS`. Artifacts are kept for 14 days; run the workflow
+   again for a fresh one.
+
+### Then: verify the bundle before you upload it — required
+
+The `.tar.gz` travels through GitHub's artifact storage, your browser's download
+folder, an unzip, and an upload. `SHA256SUMS` is how you prove the file you are
+about to put on the live server is byte-for-byte the one CI built. Run this in
+the folder you unzipped into, **before** Part F:
+
+```sh
+sha256sum -c SHA256SUMS            # Linux
+shasum -a 256 -c SHA256SUMS        # macOS
+```
+
+```powershell
+# Windows PowerShell — compare the printed hash with the line in SHA256SUMS
+Get-FileHash .\lankasave-hosting-*.tar.gz -Algorithm SHA256 | Format-List
+Get-Content .\SHA256SUMS
+```
+
+The only acceptable result is `OK` for the tarball (PowerShell: the two hashes
+match, ignoring case). **A `FAILED` line, or a mismatch, means do not upload the
+file.** Download the artifact again; if it fails a second time, re-run the
+workflow and say so — a changed bundle is a supply-chain problem, not a bad
+download.
+
+Cross-check the expected digest against the run itself: the workflow's **"Show
+the bundle checksums"** step prints `SHA256SUMS` into the run log, so you can
+compare it with the copy that came out of the zip. (This is a strong check
+against tampering after the build, not a signature: it does not prove *who*
+built the bundle. Signing — e.g. cosign/Sigstore attestations on the artifact —
+is the next step up and is not set up today.)
+
+Every action the workflow uses is pinned to a full commit SHA rather than a
+moving tag such as `@v4`, with the release written next to it as a comment, so a
+repointed tag in someone else's repository cannot silently change what runs
+inside this build.
 
 ### Path 2 — Plesk Git (Dev Tools → Git)
 
@@ -428,7 +579,8 @@ between Plesk versions) and add each line below, then save.
 
 | Name | Required | Value |
 |---|---|---|
-| `DATABASE_URL` | **Yes** | `mysql://lsapp:PASSWORD@localhost:3306/lankasave` (Part B) |
+| `DATABASE_URL` | **Yes** | `mysql://lsapp:APP-PASSWORD@localhost:3306/lankasave` — the **app** user (Part B) |
+| `MIGRATE_DATABASE_URL` | **Yes** | `mysql://lsddl:DDL-PASSWORD@localhost:3306/lankasave` — the **migration** user (Part B). Read only by `db:migrate` / `db:status`; the website never touches it. |
 | `BETTER_AUTH_SECRET` | **Yes** | a new random secret — see below |
 | `BETTER_AUTH_URL` | **Yes** | `https://lankasave.lk` — must be `https://`, no trailing slash |
 | `EMAIL_TRANSPORT` | **Yes** | `smtp` |
@@ -534,8 +686,25 @@ hide a clearer error.
    a "Preferred domain" setting.)
 5. The app already sends **HSTS** (`Strict-Transport-Security`) and the other
    security headers itself. Do not add them again in nginx — duplicate headers
-   confuse browsers. Note that HSTS tells browsers to use HTTPS for a long time,
-   so get the certificate working **before** announcing the site.
+   confuse browsers.
+
+   The header it sends is `max-age=63072000` and **nothing else**: deliberately
+   no `includeSubDomains` and no `preload`. This subscription serves webmail and
+   mail on subdomains of the same domain, and HSTS cannot be taken back — once a
+   browser has seen `includeSubDomains`, it refuses plain http *and* refuses to
+   let the visitor click past a certificate warning on **every** subdomain, for
+   up to two years. `preload` is worse: it lets anyone submit the domain to the
+   list compiled into browser binaries, where removal takes release cycles. One
+   subdomain whose certificate was never issued, or quietly stopped renewing, is
+   then webmail being unreachable with no fix we can deploy.
+
+   Because of that, step 3's 301 redirect is what protects the first plain-http
+   request to each hostname, and it is not optional.
+
+   Only consider adding `includeSubDomains` once the site has been live for a
+   while and **every** subdomain of the domain provably has an auto-renewing
+   certificate — then leave it alone for a few months before even thinking about
+   `preload`. Both are changes in `next.config.ts`, so they need a new build.
 
 ---
 
@@ -603,6 +772,11 @@ Open <https://securityheaders.com> and enter your domain. Expect
 curl -sI https://lankasave.lk/ | grep -i -E "strict|content-security|x-frame"
 ```
 
+`Strict-Transport-Security` must read exactly `max-age=63072000` — if it carries
+`includeSubDomains` or `preload`, an nginx rule is adding its own copy; remove
+it (Part G.5). securityheaders.com marks a missing `preload` down; that is a
+deliberate choice, not a finding — Part G.5 explains why.
+
 Also check that `http://lankasave.lk` jumps to `https://` (Part G.3).
 
 ### 6. The full account journey
@@ -620,14 +794,40 @@ Also check that `http://lankasave.lk` jumps to `https://` (Part G.3).
 
 Developer tools (F12) → **Console**: no red errors, no "mixed content" warnings.
 
+### 8. The app's database user cannot change the schema — required
+
+The whole point of Part B is that the user the website connects as cannot
+destroy data. Prove it rather than trusting the grant table. In **Webadmin /
+phpMyAdmin**, sign in **as `lsapp`** (not as the subscription's admin user) and
+run:
+
+```sql
+CREATE TABLE privilege_probe (id int);
+```
+
+It must fail with `CREATE command denied to user 'lsapp'@'localhost'`. Then:
+
+```sql
+SELECT COUNT(*) FROM user;
+```
+
+That one must succeed — the app user can still read. If the `CREATE` succeeds
+instead, `lsapp` still has more than `SELECT, INSERT, UPDATE, DELETE`: go back to
+Part B.2, run the `REVOKE`/`GRANT` pair again, and
+`DROP TABLE privilege_probe;` as the admin user.
+
+(Running `db:status` from the Node.js page is the matching check for the other
+direction: it must print the migration list, which proves `MIGRATE_DATABASE_URL`
+reaches a user that *does* have DDL rights.)
+
 ---
 
 ## I. Updates, rollback, backups, monitoring
 
 ### Updating to a new version
 
-1. Push the change to `main` (or run the workflow by hand) and download the new
-   artifact (Part E, path 1).
+1. Push the change to `main` (or run the workflow by hand), download the new
+   artifact and **verify it against `SHA256SUMS`** (Part E, path 1).
 2. **Back up the database first** if the update mentions a database change:
    Plesk → **Databases** → your database → **Export Dump** (or
    phpMyAdmin → **Export**). Download the file.
@@ -763,6 +963,19 @@ quiet period takes a few seconds — that is normal.
 - "Too many connections": each app process opens up to 5; ask the provider to
   raise `max_user_connections`.
 
+**`CREATE command denied` / `ALTER command denied` while migrating**
+Expected if `MIGRATE_DATABASE_URL` is not set: the migration tool fell back to
+`DATABASE_URL`, which is the app user and has no DDL rights by design. Its first
+line of output names the variable it used. Set `MIGRATE_DATABASE_URL` to the
+`lsddl` string (Part F.5) and run it again. If it *is* set and the error
+persists, `lsddl`'s grants are wrong — Part B.3.
+
+**The same error from the website itself, not from a migration**
+Then something in the app is trying to change the schema at runtime, which it
+must never do. Do not widen `lsapp`'s privileges to make it go away — that
+removes the protection the split exists for. Capture the log line and raise it
+with the developer.
+
 **Emails do not arrive, or land in spam**
 - Check the error log for SMTP failures. Try `587` if `465` fails, and the
   reverse.
@@ -794,8 +1007,18 @@ add-on (Rs. 194/month, in the provider's client area under
 
 - Build locally: `npm run build && node scripts/package-standalone.mjs` →
   `dist/lankasave-hosting/` + `dist/lankasave-hosting-<version>-<commit>.tar.gz`
-  (plus `.zip` when a zip tool exists). A Windows build contains Windows `sharp`
-  binaries — local testing only, never upload it.
+  (plus `.zip` when a zip tool exists) + `dist/SHA256SUMS`. A Windows build
+  contains Windows `sharp` binaries — local testing only, never upload it.
+- `dist/SHA256SUMS` is GNU coreutils text format (`<hex>  <bare filename>`), so
+  `cd dist && sha256sum -c SHA256SUMS` verifies it as is. The packaging script
+  re-reads and re-hashes the file it just wrote before reporting success, and CI
+  runs `sha256sum -c` as its own step and prints the digests into the run log.
+- `MIGRATE_DATABASE_URL` is the migration-only (DDL) database user;
+  `DATABASE_URL` is the app's `SELECT/INSERT/UPDATE/DELETE` user (Part B).
+  `drizzle.config.ts` and `scripts/migrate.mjs` both prefer
+  `MIGRATE_DATABASE_URL` and fall back to `DATABASE_URL`, so local development
+  and CI keep working with one variable. Nothing under `src/` reads
+  `MIGRATE_DATABASE_URL` — the server only ever has the restricted user.
 - Test the bundle locally: in `dist/lankasave-hosting`,
   `PORT=3130 HOSTNAME=127.0.0.1 BETTER_AUTH_URL=http://localhost:3130 DATABASE_URL=… BETTER_AUTH_SECRET=… EMAIL_TRANSPORT=console SMTP_HOST=localhost EMAIL_FROM="LankaSave <no-reply@localhost>" node app.js`
   — `app.js` refuses to start without `SMTP_HOST` and `EMAIL_FROM`, and it
@@ -825,10 +1048,17 @@ add-on (Rs. 194/month, in the provider's client area under
 - Rate limits live in MySQL (`rate_limit`), not in memory, because Passenger
   restarts and idles the Node process. Client IP comes from `x-forwarded-for`,
   with `TRUSTED_PROXIES` as the hop list to skip (`src/lib/auth.ts`).
+- `Strict-Transport-Security` is `max-age=63072000` with no `includeSubDomains`
+  and no `preload`, on purpose; `next.config.ts` carries the reasoning and the
+  upgrade path, and Part G.5 the operator-facing version.
 - CI: `.github/workflows/build.yml` — runs on **every branch** on Node **24**,
   generates Next route types, type-checks, lints, migrates and tests against a
   **MySQL 8.4 service container** (unit + integration), builds, and — **only on
-  `main`** — packages and uploads `dist/*.tar.gz`, kept 14 days.
-- All environment variables: `.env.example`. Note that it still describes
-  `TRUSTED_PROXIES` as optional and refers to cPanel in places; on this host it
-  is required (Part F.5).
+  `main`** — packages, prints and checks the digests, and uploads
+  `dist/*.tar.gz` plus `dist/SHA256SUMS`, kept 14 days.
+- Every action in that workflow is pinned to a full commit SHA with the release
+  in a trailing comment. Bump one with
+  `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` and update both. Do
+  not revert to `@v4`-style tags: tags are mutable, and the action runs with the
+  job's token.
+- All environment variables: `.env.example`.

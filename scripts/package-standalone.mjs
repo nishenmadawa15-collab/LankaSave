@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Assemble the cPanel / Passenger hosting bundle from a finished `next build`
+// Assemble the Plesk / Passenger hosting bundle from a finished `next build`
 // (next.config.ts sets output: "standalone"). No dependencies — Node built-ins
 // plus the system `tar` (and `zip` when available).
 //
@@ -9,10 +9,17 @@
 //   dist/lankasave-hosting/                 the folder to upload (layout below)
 //   dist/lankasave-hosting-<ver>-<id>.tar.gz
 //   dist/lankasave-hosting-<ver>-<id>.zip   (only if a zip tool is available)
+//   dist/SHA256SUMS                         digests of the archives above
 //
-// Bundle layout (= the cPanel "Application root"):
-//   app.js              startup file for "Setup Node.js App" (loads server/server.js)
-//   package.json        minimal, no dependencies (safe if "Run NPM Install" is pressed)
+// SHA256SUMS travels inside the CI artifact, so the operator can prove the file
+// they are about to upload to the host is the one CI built:
+//   sha256sum -c SHA256SUMS      (Linux)
+//   shasum -a 256 -c SHA256SUMS  (macOS)
+// See docs/DEPLOY.md, Part E.
+//
+// Bundle layout (= the Plesk "Application Root"):
+//   app.js              startup file for the Plesk Node.js page (loads server/server.js)
+//   package.json        minimal, no dependencies (safe if "NPM install" is pressed)
 //   migrate.mjs         `node migrate.mjs` applies pending DB migrations
 //   tools/node_modules/ mysql2 (+ its pure-JS dependencies) for migrate.mjs
 //   drizzle/            SQL migrations (+ phpmyadmin/ import files)
@@ -25,6 +32,7 @@
 // GitHub Actions workflow does this); a bundle built on Windows is for local
 // testing only.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -178,18 +186,24 @@ writeFileSync(
     "Baked into this build (change them = make a new build):",
     ...Object.entries(publicSettings).map(([key, value]) => `  ${key}=${value}`),
     "",
-    "cPanel > Setup Node.js App:",
-    "  Node.js version   20 or 22",
-    "  Application mode  Production",
-    "  Application root  the folder you extracted this bundle into",
-    "  Startup file      app.js",
+    "Plesk > the domain > Node.js:",
+    "  Node.js version   24 (must match the version this bundle was built with)",
+    "  Application Mode  production",
+    "  Application Root  the folder you extracted this bundle into",
+    "    -- it must NOT be the Document Root, or this whole tree is downloadable",
+    "  Startup File      app.js",
     "  Environment vars  see .env.example (DATABASE_URL, BETTER_AUTH_SECRET, ...)",
-    "  Do NOT press \"Run NPM Install\" - everything is already inside server/.",
+    "  Do NOT press \"NPM install\" - everything is already inside server/.",
     "",
     "Database tables (first time, or after an update that adds migrations):",
-    "  Either import drizzle/phpmyadmin/*.sql in phpMyAdmin (new database only),",
-    "  or in Terminal/SSH, inside this folder:  node migrate.mjs",
-    "  (needs DATABASE_URL set in that shell; `node migrate.mjs --status` lists them).",
+    "  Either import drizzle/phpmyadmin/*.sql in the panel (new database only),",
+    "  or run the `db:migrate` npm script from the Node.js page,",
+    "  or with shell access, inside this folder:  node migrate.mjs",
+    "  (`node migrate.mjs --status` lists them first).",
+    "  Migrations create and alter tables, so they need the DDL database user:",
+    "  set MIGRATE_DATABASE_URL to it. Without that variable the migration tool",
+    "  falls back to DATABASE_URL (the app user), which has no CREATE/ALTER/DROP",
+    "  rights once the two-user setup in docs/DEPLOY.md Part B is in place.",
     "",
     "Check it is running:  https://YOUR-DOMAIN/api/health  ->  {\"ok\":true,...}",
     "",
@@ -224,9 +238,32 @@ if (hasCommand("zip")) {
   }
 }
 
+// --- 6. Checksums ---------------------------------------------------------------
+// `<64 hex>  <name>` with two spaces is the GNU coreutils text format, so
+// `sha256sum -c SHA256SUMS` (or `shasum -a 256 -c`) reads this file as is. Names
+// are bare, never paths, so verification works from inside dist/ wherever the
+// operator unpacked the artifact.
+const archives = [tarName, zipName].filter(Boolean);
+const sumsFile = path.join(distDir, "SHA256SUMS");
+const digests = archives.map((name) => ({
+  name,
+  hex: createHash("sha256").update(readFileSync(path.join(distDir, name))).digest("hex"),
+}));
+writeFileSync(sumsFile, `${digests.map(({ hex, name }) => `${hex}  ${name}`).join("\n")}\n`);
+
+// Read it back and re-hash: a truncated write or a stale leftover file would
+// otherwise ship as a checksum nobody can verify.
+for (const line of readFileSync(sumsFile, "utf8").trim().split("\n")) {
+  const [hex, name] = line.split("  ");
+  const actual = createHash("sha256").update(readFileSync(path.join(distDir, name))).digest("hex");
+  if (actual !== hex) fail(`SHA256SUMS self-check failed for ${name}`);
+}
+
 console.log("\nHosting bundle ready:");
 console.log(`  folder  dist/${bundleName}/  (${mb(dirSize(bundleDir))} unpacked)`);
 console.log(`  archive dist/${tarName}  (${mb(statSync(path.join(distDir, tarName)).size)})`);
 if (zipName) console.log(`  archive dist/${zipName}  (${mb(statSync(path.join(distDir, zipName)).size)})`);
+console.log(`  digests dist/SHA256SUMS  (verify with: cd dist && sha256sum -c SHA256SUMS)`);
+for (const { hex, name } of digests) console.log(`    ${hex}  ${name}`);
 if (removedEnv.length > 0) console.log(`  removed from bundle (secrets stay out): ${removedEnv.join(", ")}`);
 console.log(`  baked in: ${Object.entries(publicSettings).map(([k, v]) => `${k}=${v}`).join("  ")}`);

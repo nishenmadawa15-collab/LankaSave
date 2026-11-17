@@ -11,7 +11,12 @@
 // `when` timestamp, so it can be mixed freely with `npm run db:migrate` and with
 // the phpMyAdmin import (drizzle/phpmyadmin/*.sql records the same row).
 //
-// Reads DATABASE_URL from the environment (or a .env file next to this script).
+// Connection: MIGRATE_DATABASE_URL if set, otherwise DATABASE_URL (from the
+// environment, or a .env file next to this script). Migrations issue DDL
+// (CREATE/ALTER/DROP), which the running app's database user deliberately does
+// not have — so production sets MIGRATE_DATABASE_URL to the migration-only user
+// and leaves DATABASE_URL as the app's SELECT/INSERT/UPDATE/DELETE user. With
+// only DATABASE_URL set, behaviour is exactly as before. See docs/DEPLOY.md Part B.
 // Uses only Node built-ins and `mysql2` (shipped in the bundle's tools/ folder).
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -22,7 +27,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const statusOnly = process.argv.includes("--status");
 
-if (!process.env.DATABASE_URL) {
+if (!process.env.MIGRATE_DATABASE_URL && !process.env.DATABASE_URL) {
   for (const name of [".env", ".env.local"]) {
     const file = path.join(here, name);
     if (existsSync(file)) {
@@ -31,12 +36,17 @@ if (!process.env.DATABASE_URL) {
     }
   }
 }
-const url = process.env.DATABASE_URL;
+const url = process.env.MIGRATE_DATABASE_URL || process.env.DATABASE_URL;
 if (!url) {
-  console.error("DATABASE_URL is not set. Example (one line, in the cPanel terminal):");
-  console.error("  DATABASE_URL='mysql://USER:PASSWORD@localhost:3306/DBNAME' node migrate.mjs");
+  console.error("Neither MIGRATE_DATABASE_URL nor DATABASE_URL is set. Example (one line, in a shell):");
+  console.error("  MIGRATE_DATABASE_URL='mysql://USER:PASSWORD@localhost:3306/DBNAME' node migrate.mjs");
   process.exit(1);
 }
+console.log(
+  process.env.MIGRATE_DATABASE_URL
+    ? "Connecting with MIGRATE_DATABASE_URL (migration/DDL user)."
+    : "Connecting with DATABASE_URL (MIGRATE_DATABASE_URL is not set).",
+);
 
 // In the bundle: ./drizzle next to this file. In the repo (scripts/): ../drizzle.
 const migrationsDir = [path.join(here, "drizzle"), path.join(here, "..", "drizzle")].find((dir) =>
