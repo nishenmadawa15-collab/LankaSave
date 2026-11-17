@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
@@ -84,16 +84,15 @@ export default function AccountView() {
             )}
           </div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="grid gap-6"
-          >
-            <AccountPlans />
-            <AccountSecurity user={user} />
-            <AccountData />
-          </motion.div>
+          // AccountPlans and AccountData still animate with framer-motion, so
+          // this is where its provider is mounted — nothing above /account needs it.
+          <MotionProvider>
+            <div className="rise-in grid gap-6">
+              <AccountPlans />
+              <AccountSecurity user={user} />
+              <AccountData />
+            </div>
+          </MotionProvider>
         )}
       </div>
     </div>

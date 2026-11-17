@@ -1,32 +1,62 @@
 "use client";
 
-import { motion, type Transition, type Variants } from "framer-motion";
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 type Tag = "div" | "ol" | "ul" | "li";
 
-interface MotionWrapperProps {
+interface WrapperProps {
   as: Tag;
   className?: string;
-  variants: Variants;
-  initial?: string;
-  whileInView?: string;
-  viewport?: { once?: boolean; margin?: string };
-  transition?: Transition;
+  style?: CSSProperties;
+  /** Callback ref — a plain function is assignable to every element's own ref type. */
+  nodeRef?: (el: HTMLElement | null) => void;
   children?: ReactNode;
+  "data-reveal"?: string;
+  "data-reveal-group"?: string;
 }
 
-function MotionWrapper({ as, children, ...rest }: MotionWrapperProps) {
+function Wrapper({ as, nodeRef, children, ...rest }: WrapperProps) {
   switch (as) {
     case "ol":
-      return <motion.ol {...rest}>{children}</motion.ol>;
+      return <ol ref={nodeRef} {...rest}>{children}</ol>;
     case "ul":
-      return <motion.ul {...rest}>{children}</motion.ul>;
+      return <ul ref={nodeRef} {...rest}>{children}</ul>;
     case "li":
-      return <motion.li {...rest}>{children}</motion.li>;
+      return <li ref={nodeRef} {...rest}>{children}</li>;
     default:
-      return <motion.div {...rest}>{children}</motion.div>;
+      return <div ref={nodeRef} {...rest}>{children}</div>;
   }
+}
+
+/**
+ * Sets `data-shown` on the element the first time it scrolls into view, then
+ * stops watching. The fade-and-slide itself lives in globals.css, so revealing
+ * content costs an IntersectionObserver instead of framer-motion's in-view
+ * tracking in the first-load JS of every page that reveals something.
+ */
+function useRevealOnce() {
+  const node = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = node.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        el.dataset.shown = "true";
+        observer.disconnect();
+      },
+      // Matches the viewport margin this replaces: hold off until the element's
+      // edge is 80px inside the viewport.
+      { rootMargin: "-80px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return useCallback((el: HTMLElement | null) => {
+    node.current = el;
+  }, []);
 }
 
 interface RevealProps {
@@ -40,51 +70,40 @@ interface RevealProps {
   as?: Tag;
 }
 
-const container = (stagger: number, delay: number): Variants => ({
-  hidden: {},
-  show: {
-    transition: { staggerChildren: stagger, delayChildren: delay },
-  },
-});
-
-const item = (y: number): Variants => ({
-  hidden: { opacity: 0, y },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-});
-
-/** Fades + slides content up as it scrolls into view. Respects prefers-reduced-motion globally via <MotionConfig reducedMotion="user"> in the root layout. */
+/**
+ * Fades + slides content up as it scrolls into view. Respects
+ * prefers-reduced-motion via the global rule in globals.css, which collapses the
+ * transition so the content simply appears.
+ */
 export function Reveal({ children, className, stagger = 0, delay = 0, y = 24, as = "div" }: RevealProps) {
+  const setNode = useRevealOnce();
+
+  // A stagger group isn't animated itself — it only switches its <RevealItem>
+  // children on, spaced out by --reveal-stagger.
   if (stagger > 0) {
     return (
-      <MotionWrapper
+      <Wrapper
         as={as}
+        nodeRef={setNode}
         className={className}
-        variants={container(stagger, delay)}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
+        data-reveal-group=""
+        style={{ "--reveal-delay": `${delay}s`, "--reveal-stagger": `${stagger}s` } as CSSProperties}
       >
         {children}
-      </MotionWrapper>
+      </Wrapper>
     );
   }
 
   return (
-    <MotionWrapper
+    <Wrapper
       as={as}
+      nodeRef={setNode}
       className={className}
-      variants={item(y)}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ delay }}
+      data-reveal=""
+      style={{ "--reveal-delay": `${delay}s`, "--reveal-y": `${y}px` } as CSSProperties}
     >
       {children}
-    </MotionWrapper>
+    </Wrapper>
   );
 }
 
@@ -101,8 +120,8 @@ export function RevealItem({
   as?: Tag;
 }) {
   return (
-    <MotionWrapper as={as} className={className} variants={item(y)}>
+    <Wrapper as={as} className={className} data-reveal="" style={{ "--reveal-y": `${y}px` } as CSSProperties}>
       {children}
-    </MotionWrapper>
+    </Wrapper>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, m, useMotionValueEvent, useScroll } from "framer-motion";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 
 /**
@@ -39,7 +39,7 @@ export default function FloatingActions() {
     <>
       <AnimatePresence>
         {showBar && (
-          <motion.div
+          <m.div
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
@@ -63,13 +63,13 @@ export default function FloatingActions() {
                 <UpIcon />
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {pastHero && (
-          <motion.button
+          <m.button
             type="button"
             onClick={toTop}
             aria-label={dict.header.backToTop}
@@ -81,7 +81,7 @@ export default function FloatingActions() {
             className="fixed bottom-6 right-6 z-40 hidden h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 md:flex"
           >
             <UpIcon />
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
     </>

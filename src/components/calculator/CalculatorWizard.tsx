@@ -11,7 +11,7 @@ import {
   useState,
   type ReactElement,
 } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, m, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { caretAfterSignificant, fixMoney, groupMoney, sanitizeMoney, significantBefore } from "@/lib/moneyInput";
 import {
   calculate,
@@ -353,7 +353,7 @@ export default function CalculatorWizard() {
         {dict.wizard.stepLabels.map((label, index) => (
           <li key={label} className="flex min-w-0 flex-col gap-2">
             <span className="relative block h-1.5 overflow-hidden rounded-full bg-border-soft/70">
-              <motion.span
+              <m.span
                 className="absolute inset-y-0 left-0 rounded-full bg-primary"
                 initial={false}
                 animate={{ width: index <= step ? "100%" : "0%" }}
@@ -361,7 +361,7 @@ export default function CalculatorWizard() {
               />
             </span>
             <span className="flex min-w-0 items-center gap-2">
-              <motion.span
+              <m.span
                 aria-current={index === step ? "step" : undefined}
                 animate={{ scale: index === step ? 1.08 : 1 }}
                 className={`tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
@@ -379,7 +379,7 @@ export default function CalculatorWizard() {
                 ) : (
                   index + 1
                 )}
-              </motion.span>
+              </m.span>
               <span className={`truncate ${index === step ? "text-ink" : "sr-only sm:not-sr-only"}`}>{label}</span>
             </span>
           </li>
@@ -455,7 +455,7 @@ export default function CalculatorWizard() {
 
       <div className="mt-6" aria-labelledby={headingId}>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={step}
             initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
@@ -643,7 +643,7 @@ export default function CalculatorWizard() {
             )}
           </div>
         )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 
@@ -1130,7 +1130,7 @@ function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
         {DEADLINE_PRESETS.map((preset) => {
           const active = total === preset;
           return (
-            <motion.button
+            <m.button
               key={preset}
               type="button"
               whileTap={{ scale: 0.94 }}
@@ -1143,7 +1143,7 @@ function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               }`}
             >
               {active && (
-                <motion.span
+                <m.span
                   layoutId="deadline-preset-active"
                   className="absolute inset-0 rounded-full bg-primary"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
@@ -1154,7 +1154,7 @@ function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
                   ? formatTemplate(s2.presetYears, { n: preset / 12 })
                   : formatTemplate(s2.presetMonths, { n: preset })}
               </span>
-            </motion.button>
+            </m.button>
           );
         })}
       </div>
@@ -1233,7 +1233,7 @@ function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
         {["0", "8", "10"].map((preset) => {
           const active = value.trim() === preset;
           return (
-            <motion.button
+            <m.button
               key={preset}
               type="button"
               whileTap={{ scale: 0.92 }}
@@ -1246,7 +1246,7 @@ function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               }`}
             >
               {preset}%
-            </motion.button>
+            </m.button>
           );
         })}
       </div>
@@ -1286,7 +1286,7 @@ function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {
         aria-valuenow={Math.round(pct * 100)}
         className="h-2 overflow-hidden rounded-full bg-accent-soft"
       >
-        <motion.div
+        <m.div
           className={`h-full rounded-full ${onTrack ? "bg-primary" : "bg-gold"}`}
           initial={{ width: 0 }}
           animate={{ width: `${pct * 100}%` }}

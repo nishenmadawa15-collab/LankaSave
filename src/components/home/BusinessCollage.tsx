@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 
 /**
  * Two overlapping photos (shopkeeper + tailor) that drift at different speeds as the
@@ -16,7 +16,7 @@ export default function BusinessCollage() {
 
   return (
     <div ref={ref} className="relative pb-[22%] pr-[14%]">
-      <motion.div
+      <m.div
         style={{ y: backY }}
         className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-accent-soft shadow-lg ring-1 ring-ink/5"
       >
@@ -27,9 +27,9 @@ export default function BusinessCollage() {
           sizes="(min-width: 1024px) 460px, 90vw"
           className="object-cover object-[75%_center] transition-transform duration-700 ease-out group-hover:scale-105"
         />
-      </motion.div>
+      </m.div>
 
-      <motion.div
+      <m.div
         style={{ y: frontY }}
         className="group absolute bottom-0 right-0 aspect-[16/10] w-[58%] overflow-hidden rounded-2xl border-4 border-surface-card bg-accent-soft shadow-2xl"
       >
@@ -40,7 +40,7 @@ export default function BusinessCollage() {
           sizes="(min-width: 1024px) 280px, 55vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-      </motion.div>
+      </m.div>
     </div>
   );
 }

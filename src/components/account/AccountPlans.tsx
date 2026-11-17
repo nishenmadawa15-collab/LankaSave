@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { formatLKR } from "@/lib/calculator";
 import { PLAN_NAME_MAX, PLANS_PER_USER_MAX, parsePlanName, type PlanSummary } from "@/lib/planSchema";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -103,7 +103,7 @@ export default function AccountPlans() {
         <ul className="grid gap-3">
           <AnimatePresence initial={false}>
             {plans.map((plan) => (
-              <motion.li
+              <m.li
                 key={plan.id}
                 layout
                 initial={{ opacity: 0, y: 8 }}
@@ -143,7 +143,7 @@ export default function AccountPlans() {
                   }}
                   onSessionEnded={() => router.replace(SIGN_IN_FOR_ACCOUNT)}
                 />
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
         </ul>

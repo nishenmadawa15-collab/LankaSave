@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, type PointerEvent } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -16,44 +16,50 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
 
-  const tiltX = useMotionValue(0);
-  const tiltY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(tiltY, [-0.5, 0.5], [5, -5]), { stiffness: 150, damping: 18 });
-  const rotateY = useSpring(useTransform(tiltX, [-0.5, 0.5], [-6, 6]), { stiffness: 150, damping: 18 });
+  // The pointer tilt is two angles that ease towards wherever the mouse is, which
+  // a CSS transition does as well as a spring — and without putting
+  // framer-motion's animation driver in the homepage's first-load JS. Same
+  // ranges as before: ±5deg on X (inverted), ±6deg on Y.
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  function setTilt(x: number, y: number) {
+    const card = cardRef.current;
+    if (!card) return;
+    card.style.setProperty("--tilt-x", `${y * -10}deg`);
+    card.style.setProperty("--tilt-y", `${x * 12}deg`);
+  }
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
-    tiltX.set((e.clientX - rect.left) / rect.width - 0.5);
-    tiltY.set((e.clientY - rect.top) / rect.height - 0.5);
+    setTilt((e.clientX - rect.left) / rect.width - 0.5, (e.clientY - rect.top) / rect.height - 0.5);
   }
 
   function resetTilt() {
-    tiltX.set(0);
-    tiltY.set(0);
+    setTilt(0, 0);
   }
 
   return (
     <div ref={ref} className="relative [perspective:1200px]" onPointerMove={handlePointerMove} onPointerLeave={resetTilt}>
       {/* Soft colour wash behind the photo */}
       <div aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10">
-        <motion.div
+        <m.div
           className="absolute right-0 top-0 h-48 w-48 rounded-full bg-gold/25 blur-3xl"
           animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
-        <motion.div
+        <m.div
           className="absolute bottom-0 left-4 h-40 w-40 rounded-full bg-teal-300/20 blur-3xl"
           animate={{ scale: [1.1, 1, 1.1] }}
           transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
 
-      <motion.div
-        style={{ rotateX, rotateY }}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15"
+      <div
+        ref={cardRef}
+        className="hero-tilt relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15"
       >
-        <motion.div
+        <m.div
           className="absolute inset-[-8%]"
           style={{ y: imageY }}
           initial={{ scale: 1.12 }}
@@ -68,26 +74,26 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
             sizes="(min-width: 1024px) 600px, 100vw"
             className="object-cover object-[70%_center]"
           />
-        </motion.div>
+        </m.div>
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
-      </motion.div>
+      </div>
 
       {/* Goal ring card */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         initial={{ opacity: 0, y: -16, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.6, duration: 0.6, ease }}
         className="absolute right-3 top-3 sm:-right-5 sm:-top-5"
       >
-        <motion.div
+        <m.div
           animate={{ y: [0, -6, 0] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
           className="flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur"
         >
           <svg viewBox="0 0 40 40" className="h-10 w-10 -rotate-90">
             <circle cx="20" cy="20" r="16" fill="none" stroke="var(--accent-soft)" strokeWidth="5" />
-            <motion.circle
+            <m.circle
               cx="20"
               cy="20"
               r="16"
@@ -104,17 +110,17 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
             <p className="tabular-nums text-sm font-bold text-ink">1,000,000.00 LKR</p>
             <p className="tabular-nums text-xs font-semibold text-primary">68%</p>
           </div>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
       {/* Live calculator badge */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 16, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.8, duration: 0.6, ease }}
         className="absolute -bottom-6 left-3 sm:-bottom-7 sm:-left-6"
       >
-        <motion.div
+        <m.div
           animate={{ y: [0, 6, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           className="flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-card/95 px-4 py-3 shadow-lg backdrop-blur"
@@ -131,8 +137,8 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
             <p className="text-xs font-medium text-ink-muted">{badgeLine1}</p>
             <p className="text-sm font-bold text-ink">{badgeLine2}</p>
           </div>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }

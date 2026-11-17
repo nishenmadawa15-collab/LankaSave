@@ -3,13 +3,13 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import HeroVisual from "@/components/home/HeroVisual";
 import BusinessCollage from "@/components/home/BusinessCollage";
 import ProductExplorer from "@/components/home/ProductExplorer";
-import FloatingActions from "@/components/home/FloatingActions";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
@@ -29,6 +29,12 @@ const CalculatorWizard = dynamic(() => import("@/components/calculator/Calculato
     />
   ),
 });
+
+// The sticky bottom bar and back-to-top button render nothing at all until the
+// hero has scrolled away, so there is no server HTML to lose and nothing to hold
+// space for — loading them separately keeps their scroll tracking out of the
+// homepage's first-load JS.
+const FloatingActions = dynamic(() => import("@/components/home/FloatingActions"), { ssr: false });
 
 const cardHover =
   "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40";
@@ -56,7 +62,10 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
   const path = useLocalePath();
 
   return (
-    <>
+    // The hero visual, the business collage, the rate explorer and the wizard all
+    // animate with framer-motion, so its provider lives here rather than in the
+    // root layout — the guides and legal pages then carry none of it.
+    <MotionProvider>
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
@@ -296,7 +305,7 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
 
       <SiteFooter reserveMobileBar />
       <FloatingActions />
-    </>
+    </MotionProvider>
   );
 }
 
@@ -324,9 +333,9 @@ function HeroSwoosh() {
       preserveAspectRatio="xMidYMid slice"
       className="pointer-events-none absolute inset-0 h-full w-full opacity-60"
     >
-      <motion.path d="M-40 520C160 380 360 420 520 260S760 40 860 -20" fill="none" stroke="var(--gold)" strokeWidth="2" {...draw(0.2)} />
-      <motion.path d="M-40 580C200 440 400 500 560 320S800 100 900 40" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="36" strokeLinecap="round" {...draw(0)} />
-      <motion.path d="M-60 460C120 330 320 340 470 200S700 -20 800 -60" fill="none" stroke="rgb(94 234 212 / 0.35)" strokeWidth="1.5" {...draw(0.4)} />
+      <m.path d="M-40 520C160 380 360 420 520 260S760 40 860 -20" fill="none" stroke="var(--gold)" strokeWidth="2" {...draw(0.2)} />
+      <m.path d="M-40 580C200 440 400 500 560 320S800 100 900 40" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="36" strokeLinecap="round" {...draw(0)} />
+      <m.path d="M-60 460C120 330 320 340 470 200S700 -20 800 -60" fill="none" stroke="rgb(94 234 212 / 0.35)" strokeWidth="1.5" {...draw(0.4)} />
     </svg>
   );
 }
