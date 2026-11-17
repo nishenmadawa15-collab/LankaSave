@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { isNegativeRate, products, type ProductKind } from "@/lib/products";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 
@@ -41,7 +41,7 @@ export default function ProductExplorer() {
               }`}
             >
               {active && (
-                <motion.span
+                <m.span
                   layoutId="product-filter-active"
                   className="absolute inset-0 rounded-full bg-primary"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
@@ -76,7 +76,7 @@ export default function ProductExplorer() {
           <tbody>
             <AnimatePresence initial={false}>
               {shown.map((product) => (
-                <motion.tr
+                <m.tr
                   key={`${product.provider}-${product.category}`}
                   layout
                   initial={{ opacity: 0 }}
@@ -97,7 +97,7 @@ export default function ProductExplorer() {
                   <td className="px-5 py-4 text-right">
                     <RateBadge rate={product.rate} />
                   </td>
-                </motion.tr>
+                </m.tr>
               ))}
             </AnimatePresence>
           </tbody>
@@ -105,10 +105,10 @@ export default function ProductExplorer() {
       </div>
 
       {/* Phones: cards */}
-      <motion.ul layout className="mt-5 grid gap-3 md:hidden">
+      <m.ul layout className="mt-5 grid gap-3 md:hidden">
         <AnimatePresence initial={false}>
           {shown.map((product) => (
-            <motion.li
+            <m.li
               key={`${product.provider}-${product.category}`}
               layout
               initial={{ opacity: 0, y: 8 }}
@@ -128,10 +128,10 @@ export default function ProductExplorer() {
                 <span className="font-medium">{product.date}</span>
                 <span>{product.note}</span>
               </div>
-            </motion.li>
+            </m.li>
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </m.ul>
     </div>
   );
 }

@@ -5,7 +5,6 @@
 
 import Link from "next/link";
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
-import { motion } from "framer-motion";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { checkPassword } from "./passwordRules";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
@@ -45,14 +44,10 @@ export function AuthShell({
         </div>
       </section>
       <div className={`mx-auto -mt-16 ${width} px-4 pb-16 sm:px-6`}>
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5 sm:p-8"
-        >
+        {/* One-shot fade-up on mount — a CSS keyframe (.rise-in in globals.css). */}
+        <div className="rise-in rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5 sm:p-8">
           {children}
-        </motion.div>
+        </div>
         {below && <div className="mt-6 text-center text-sm text-ink-muted">{below}</div>}
       </div>
     </div>

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yaldevi } from "next/font/google";
-import { MotionConfig } from "framer-motion";
 import { themeInitScript } from "@/lib/themeScript";
 import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -106,7 +105,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-surface text-ink">
         {/* Each route supplies its own LocaleProvider, with the strings for the
             language it renders — see src/lib/i18n/LocaleProvider.tsx. */}
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        {/* framer-motion's <MotionProvider> is not here: only the homepage and
+            the account screens animate with it, and they mount it themselves, so
+            the guides and legal pages carry none of it. */}
+        {children}
       </body>
     </html>
   );

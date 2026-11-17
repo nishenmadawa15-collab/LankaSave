@@ -8,7 +8,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
@@ -155,58 +154,52 @@ function AccountMenu({ user }: { user: HeaderUser }) {
           <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={menuId}
-            role="menu"
-            aria-label={formatTemplate(h.accountMenu, { name })}
-            onKeyDown={onMenuKeyDown}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right rounded-2xl border border-border-soft bg-surface-card p-2 shadow-xl shadow-black/10"
-          >
-            <div className="border-b border-border-soft px-3 pb-2 pt-1">
-              <p className="truncate text-sm font-bold text-ink">{user.name}</p>
-              <p className="truncate text-xs text-ink-muted">{user.email}</p>
-            </div>
-            <div className="mt-1 grid gap-0.5">
-              <Link
-                ref={(el) => {
-                  itemRefs.current[0] = el;
-                }}
-                href="/account"
-                role="menuitem"
-                tabIndex={-1}
-                onClick={() => setOpen(false)}
-                className={itemClass}
-              >
-                <PlansIcon />
-                {h.myPlans}
-              </Link>
-              <button
-                ref={(el) => {
-                  itemRefs.current[1] = el;
-                }}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                disabled={signingOut}
-                onClick={async () => {
-                  await signOut();
-                  setOpen(false);
-                }}
-                className={itemClass}
-              >
-                <SignOutIcon />
-                {signingOut ? h.signingOut : h.signOut}
-              </button>
-            </div>
-          </motion.div>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label={formatTemplate(h.accountMenu, { name })}
+          onKeyDown={onMenuKeyDown}
+          className="drop-in absolute right-0 top-full z-50 mt-2 w-64 origin-top-right rounded-2xl border border-border-soft bg-surface-card p-2 shadow-xl shadow-black/10"
+        >
+          <div className="border-b border-border-soft px-3 pb-2 pt-1">
+            <p className="truncate text-sm font-bold text-ink">{user.name}</p>
+            <p className="truncate text-xs text-ink-muted">{user.email}</p>
+          </div>
+          <div className="mt-1 grid gap-0.5">
+            <Link
+              ref={(el) => {
+                itemRefs.current[0] = el;
+              }}
+              href="/account"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+              className={itemClass}
+            >
+              <PlansIcon />
+              {h.myPlans}
+            </Link>
+            <button
+              ref={(el) => {
+                itemRefs.current[1] = el;
+              }}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={signingOut}
+              onClick={async () => {
+                await signOut();
+                setOpen(false);
+              }}
+              className={itemClass}
+            >
+              <SignOutIcon />
+              {signingOut ? h.signingOut : h.signOut}
+            </button>
+          </div>
+        </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

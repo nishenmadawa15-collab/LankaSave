@@ -7,7 +7,7 @@
 // a readout above the plot rather than a hover-only tooltip.
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { formatLKR, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
@@ -333,14 +333,14 @@ export default function ProjectionChart({
           ))}
 
           {/* Areas: contributions wash, and the growth band between contributions and balance */}
-          <motion.path
+          <m.path
             d={paths.contribArea}
             initial={false}
             animate={{ d: paths.contribArea }}
             transition={tween}
             fill="color-mix(in oklab, var(--chart-contrib) 14%, transparent)"
           />
-          <motion.path
+          <m.path
             d={paths.growthArea}
             initial={false}
             animate={{ d: paths.growthArea }}
@@ -373,7 +373,7 @@ export default function ProjectionChart({
           </text>
 
           {/* Lines draw in on mount, then tween when inputs change */}
-          <motion.path
+          <m.path
             d={paths.contribLine}
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1, d: paths.contribLine }}
@@ -384,7 +384,7 @@ export default function ProjectionChart({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <motion.path
+          <m.path
             d={paths.balanceLine}
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1, d: paths.balanceLine }}

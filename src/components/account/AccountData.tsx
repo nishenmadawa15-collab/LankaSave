@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { downloadTextFile } from "@/lib/exportPlan";
 import { DELETE_CONFIRM_WORD, formatTemplate } from "@/lib/i18n/format";
@@ -154,7 +154,7 @@ function DeleteAccount() {
       )}
       <AnimatePresence initial={false}>
         {open && (
-          <motion.form
+          <m.form
             id="delete-account-form"
             onSubmit={handleSubmit}
             noValidate
@@ -202,7 +202,7 @@ function DeleteAccount() {
                 </button>
               </div>
             </div>
-          </motion.form>
+          </m.form>
         )}
       </AnimatePresence>
     </div>
