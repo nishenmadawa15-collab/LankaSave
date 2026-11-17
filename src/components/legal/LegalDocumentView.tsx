@@ -135,7 +135,7 @@ export default function LegalDocumentView({
         <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-border-soft pt-8">
           <span className="text-sm text-ink-muted">{ui.alsoRead}:</span>
           <Link
-            href={other.href}
+            href={path(other.href)}
             className="inline-flex min-h-11 items-center rounded-full border border-border-soft bg-surface-card px-5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-accent-soft"
           >
             {otherTitle}
