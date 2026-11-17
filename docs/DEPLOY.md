@@ -1,25 +1,35 @@
-# Deploying LankaSave to a cPanel Node.js host
+# Deploying LankaSave to the Plesk host
 
-This guide takes LankaSave from GitHub to a live website on a Sri Lankan cPanel
-hosting plan with Node.js and MySQL. Follow the parts in order. Each step is
-short. Where a detail depends on your hosting company, the guide says
-**"check in your control panel"** — screens and names differ a little between
-providers.
+This guide takes LankaSave from GitHub to a live website on the project's real
+host: a **Plesk Obsidian** subscription (Web Host Edition, panel version
+18.0.81) from SriLanka Hosting, with Node.js and MySQL. Follow the parts in
+order. Each step is short.
+
+Plesk screens move between versions and providers. Where the layout may differ
+on your panel, the guide says **"if your panel differs, look for X"** instead of
+inventing a click path.
+
+Two things in here are **not optional** and are easy to miss:
+
+- **Part F.3** — the application files must sit *outside* the document root, or
+  the whole source tree becomes downloadable from the web.
+- **Part F.5** — `TRUSTED_PROXIES` must be set, or ten bad sign-ins lock every
+  visitor out of sign-in for five minutes.
 
 **In five lines:**
-1. Buy a cPanel plan with "Setup Node.js App" (Node 20/22) + MySQL, and a domain.
-2. In cPanel: create the MySQL database and user, import `0000_init.sql` in phpMyAdmin, create the `no-reply@` email account.
+1. Confirm the subscription can host this site (Part A) — a **second** domain needs a paid add-on.
+2. In Plesk: create the MySQL database and user, import `0000_init.sql`, create the `no-reply@` mail account.
 3. In GitHub: set the `NEXT_PUBLIC_SITE_URL` variable, run "Build hosting bundle", download the artifact.
-4. In cPanel: upload and extract the bundle outside `public_html`, create the Node.js app (startup file `app.js`), add the environment variables, restart.
-5. Turn on AutoSSL + force HTTPS, then run the smoke tests in Part H.
+4. In Plesk: put the bundle in a folder **outside** `httpdocs`, create the Node.js app (startup file `app.js`), add the environment variables, restart.
+5. Issue the free certificate, turn on the 301 HTTP→HTTPS redirect, then run every smoke test in Part H — including the four that prove the security settings took effect.
 
 Contents:
-[A. What to buy](#a-what-to-buy) ·
+[A. What you need](#a-what-you-need) ·
 [B. Database](#b-create-the-mysql-database) ·
 [C. Tables](#c-create-the-tables-schema) ·
 [D. Email](#d-create-the-email-account) ·
-[E. Get the build](#e-get-the-build-from-github) ·
-[F. Node.js app](#f-create-the-nodejs-app-in-cpanel) ·
+[E. Get the build](#e-get-the-build) ·
+[F. Node.js app](#f-create-the-nodejs-app-in-plesk) ·
 [G. Domain & HTTPS](#g-dns-https-and-redirects) ·
 [H. Smoke tests](#h-smoke-tests) ·
 [I. Updates, backups, monitoring](#i-updates-rollback-backups-monitoring) ·
@@ -29,28 +39,44 @@ Contents:
 
 ---
 
-## A. What to buy
+## A. What you need
 
-### Hosting plan checklist
+### The host as it stands today
 
-Ask the provider (or read the plan page) and tick each line before you pay.
+Checked in the panel on the date this guide was written:
 
-| Need | Why | Must / nice |
+| Thing | Value on this host | What it means for the deploy |
 |---|---|---|
-| cPanel with **"Setup Node.js App"** (Phusion Passenger / CloudLinux Node.js Selector) | This is how the site runs | **Must** |
-| **Node.js 20 or 22** available in that screen (20.9 or newer) | Next.js 16 needs Node 20.9+ | **Must** |
-| **MySQL 8** or **MariaDB 10.6+**, with phpMyAdmin | Accounts and saved plans | **Must** |
-| **At least 1 GB RAM** for your account (CloudLinux "LVE" memory limit) | The Node process uses about 200–400 MB; less RAM gives random 503 errors | **Must** |
-| **Free AutoSSL** (Let's Encrypt or Sectigo) | HTTPS; sign-in cookies need it | **Must** |
-| **Email accounts with SMTP** (not just forwarding) | Verification and password-reset emails | **Must** |
-| **MySQL max connections ≥ 10 per user** | The app keeps up to 5 connections per Node process | **Must** (ask) |
-| **SSH or cPanel "Terminal"** access | Easier updates, migrations and log reading | Strongly preferred |
-| **Daily backups** (files + databases) kept 7+ days, with restore button | Recovery from mistakes | Strongly preferred |
-| Disk ≥ 5 GB and **inode limit ≥ 100,000** | One bundle is ~45 MB and ~3,000 files; you keep 2–3 copies plus email | Nice |
-| Server location in Sri Lanka or Singapore | Faster for local visitors | Nice |
+| Panel | Plesk Obsidian **18.0.81**, Web Host Edition | Everything below is in Plesk, not cPanel. The server node's panel is on port **8443** (`https://your-server:8443`). |
+| Node.js | **24.22.3**, under the domain's **Dev Tools** | Matches CI. Pick 24 when creating the app. |
+| Git | Available in Plesk (**Dev Tools → Git**) | The panel can pull from GitHub directly — see Part E, path 2. |
+| PHP / Composer | PHP 8.4.27, Composer present | Not used by LankaSave. Ignore them. |
+| Database | MySQL, managed under **Databases** | Part B. |
+| TLS | **SSL/TLS Certificates** (free certificate available) | Part G. |
+| Security extras | **Imunify** and a **Web Application Firewall** are installed | Nothing to configure for this app, but see Part K if legitimate requests get blocked. |
+| Existing site | Document root `httpdocs/public`; one domain on the subscription | Important: see "Where LankaSave goes" below. |
+| Plan | "Pay as you Go Web Hosting", billed monthly | — |
+| Disk quota | **6,144 MB** (~3.1 GB free) | One bundle is ~45 MB. Keeping the previous `server/` for rollback is comfortable; building on the server is not — see Part E. |
+| Bandwidth | **10,240 MB / month** | Fine for a launch. Watch it if the site takes off. |
+| Linux system user | The subscription's own user | Files land under `/var/www/vhosts/<your-domain>/`. |
 
-Avoid plans that say "Node.js not supported", "static sites only", or that only
-offer Node through "Application Manager" with no environment-variable screen.
+### Where LankaSave goes — read this before anything else
+
+The subscription currently hosts **exactly one domain**, and that domain's
+document root is `httpdocs/public`. You have two choices:
+
+1. **Replace / reuse the existing domain.** Nothing extra to buy. The existing
+   site stops being served once you point the domain at the Node.js app.
+2. **Add a second website.** This requires the **"Plesk Extra Accounts"
+   add-on — Rs. 194/month**, bought in the provider's client area under
+   **Upgrade/Downgrade**. This is a prerequisite, not a footnote: without it the
+   panel's **Websites & Domains** page offers only **Add Subdomain**, and there
+   is no **Add Domain** button at all. Buy the add-on *first*, confirm **Add
+   Domain** has appeared, and only then start Part B.
+
+A subdomain (e.g. `app.your-domain.lk`) works technically and costs nothing, but
+it is a poor home for the main site: links, search results and share previews
+all carry the subdomain forever.
 
 ### Domain
 
@@ -61,37 +87,43 @@ offer Node through "Application Manager" with no environment-variable screen.
 - **.com** (e.g. `lankasave.com`): cheaper, registered in minutes, fine if you
   want visitors outside Sri Lanka too.
 - You can buy both and point one to the other later.
-- **Buy the domain from the same company as the hosting** if you can. Then DNS
-  is set up for you and "Email Deliverability" can fix SPF/DKIM in one click.
+- **Buying the domain from the same company as the hosting** keeps DNS in this
+  panel, which makes Part D and Part G one-click jobs.
 - Turn on auto-renew. An expired domain takes the site and email down.
 
-This guide uses `lankasave.lk` as the example. Use your real domain everywhere.
+This guide uses `lankasave.lk` as the example domain and
+`/var/www/vhosts/lankasave.lk/` as the example subscription folder. Use your
+real values everywhere.
 
 ---
 
 ## B. Create the MySQL database
 
-In cPanel, open **MySQL® Databases** (or "Manage My Databases").
+Plesk → **Databases** (in the left menu, or **Websites & Domains → Databases**).
 
-1. **Create New Database**: name it `lankasave`. cPanel adds your username in
-   front, e.g. `cpuser_lankasave`. Write down the full name.
-2. **Add New User**: name `lsapp` (becomes `cpuser_lsapp`). Use the
-   **Password Generator** — a long random password. Save it in a password manager.
-   Avoid the characters `@ : / ? #` if you can (otherwise see step 4).
-3. **Add User To Database**: pick `cpuser_lsapp` and `cpuser_lankasave`, tick
-   **ALL PRIVILEGES**, click **Make Changes**. Grant it on this database only —
-   never use your main cPanel login for the app.
+1. **Add Database**. Name it `lankasave`. Plesk may prefix it with the
+   subscription name — write down the **full** name it shows afterwards.
+2. In the same form (or **Add Database User** afterwards), create a user:
+   name `lsapp`, and use **Generate** for the password. Save it in a password
+   manager. Avoid the characters `@ : / ? #` if you can (otherwise see step 4).
+3. Give that user access to **this database only**, with read and write
+   permissions. Never point the app at the subscription's own administrative
+   database user.
 4. Build your connection string (you need it in Part F):
 
    ```
-   mysql://cpuser_lsapp:PASSWORD@localhost:3306/cpuser_lankasave
+   mysql://lsapp:PASSWORD@localhost:3306/lankasave
    ```
 
-   - The host is almost always `localhost` on cPanel (check in your control panel).
-   - If the password has special characters, replace them: `@` → `%40`,
+   - Use the **full** database and user names exactly as Plesk shows them.
+   - The host is `localhost` when the database server runs on the same node,
+     which is the normal case here. If the panel shows a separate database host,
+     use that hostname instead.
+   - If the password has special characters, percent-encode them: `@` → `%40`,
      `#` → `%23`, `/` → `%2F`, `:` → `%3A`, `?` → `%3F`.
 5. Connection limit: each running copy of the app opens up to **5** database
-   connections. Ask your host what "max_user_connections" is; 10 or more is fine.
+   connections. Ask the provider what `max_user_connections` is for your user;
+   10 or more is fine.
 
 ---
 
@@ -101,110 +133,182 @@ Do this once, on the new empty database. You need the file
 `drizzle/phpmyadmin/0000_init.sql` — it is inside the hosting bundle (Part E)
 and in the GitHub repository.
 
-### Option 1 — phpMyAdmin (easiest)
+When it has worked, the database holds **7** tables: `account`, `rate_limit`,
+`saved_plans`, `session`, `user`, `verification`, `__drizzle_migrations`. The
+last one records which migrations have been applied, so later updates know what
+is already done. **Only ever import `0000_init.sql` into a database that does
+not have these tables yet** — a second import gives "table already exists".
 
-1. cPanel → **phpMyAdmin**.
-2. Click your database `cpuser_lankasave` in the left list.
-3. Open the **Import** tab → **Choose File** → `0000_init.sql` from the
-   `drizzle/phpmyadmin/` folder. Leave the other settings as they are.
-4. Click **Import** (or "Go"). You should see a green success message.
-5. The left list should now show 7 tables: `account`, `rate_limit`,
-   `saved_plans`, `session`, `user`, `verification`, `__drizzle_migrations`.
+### Option 1 — Import the dump in Plesk (no shell needed)
 
-The last table records which migration was applied, so later updates know
-what is already done. **Import a file only into a database that doesn't have
-those tables yet** — importing twice gives "table already exists" errors.
+1. Plesk → **Databases** → your database row.
+2. Use the database's **Import Dump** action and upload
+   `drizzle/phpmyadmin/0000_init.sql`. Leave the other settings at their
+   defaults. (If your panel differs, look for an "Import Dump" button on the
+   database card, or open **phpMyAdmin** / **Webadmin** from the same row and
+   use its **Import** tab — Plesk ships phpMyAdmin as the database web admin
+   tool, so both routes end up in the same place.)
+3. Reopen the database and confirm the 7 tables are listed.
 
-### Option 2 — Terminal (after Part F, if you have SSH or cPanel Terminal)
+### Option 2 — The Node.js panel's script runner (after Part F)
 
-The bundle contains a small migration tool that needs nothing installed.
+The bundle ships a migration tool that needs nothing installed, and its
+`package.json` exposes it as npm scripts. Once the app exists and
+`DATABASE_URL` is set in its environment variables:
 
-1. cPanel → **Setup Node.js App** → your app. Copy the command shown at the
-   top ("Enter to the virtual environment…") and run it in **Terminal**. This
-   puts the right `node` on the path and moves into the app folder.
-2. Paste your connection string without it being shown or saved in history:
+1. Plesk → your domain → **Node.js**.
+2. Use the panel's **Run script** action (labelled "NPM run script" or similar
+   on some versions — if your panel differs, look for a button next to **NPM
+   install** on the Node.js page) and run:
+   - `db:status` — lists every migration as applied or PENDING.
+   - `db:migrate` — applies the pending ones.
+3. The script reads `DATABASE_URL` from the app's environment variables, so
+   there is no password to type anywhere.
 
-   ```sh
-   read -rs DATABASE_URL && export DATABASE_URL
-   node migrate.mjs --status   # lists migrations: applied / PENDING
-   node migrate.mjs            # applies the pending ones
-   ```
+### Option 3 — SSH or shell, if the subscription has it
 
-It uses the same records as phpMyAdmin Option 1 and as `npm run db:migrate`,
-so you can mix the methods safely.
+Web Host Edition subscriptions often have SSH switched off, and Plesk has no
+built-in browser terminal for subscription users. If you do have shell access:
 
-### Option 3 — from a developer's computer
+```sh
+cd /var/www/vhosts/lankasave.lk/lankasave
+read -rs DATABASE_URL && export DATABASE_URL   # paste, press Enter; not echoed, not in history
+node migrate.mjs --status
+node migrate.mjs
+```
 
-With the full repository and `npm ci` done, and cPanel **Remote MySQL®**
-allowing your computer's IP address:
+Use the Node 24 binary the panel uses (the Node.js page shows the version; if
+`node -v` in your shell reports something older, call the panel's Node binary by
+its full path rather than guessing).
+
+### Option 4 — from a developer's computer
+
+With the full repository and `npm ci` done, and remote access to the database
+allowed for your IP address (Plesk → **Databases** → the user's settings →
+allow remote connections, or ask the provider):
 `DATABASE_URL="mysql://…@your-server-host:3306/…" npm run db:migrate`.
-Remove the Remote MySQL entry afterwards.
+**Remove the remote access afterwards.**
+
+All four options write to the same `__drizzle_migrations` table, so you can mix
+them safely.
 
 ---
 
 ## D. Create the email account
 
-The site sends verification and password-reset emails from `no-reply@`.
+The site sends verification and password-reset emails from `no-reply@`. Without
+working email nobody can finish signing up, because accounts require a verified
+address.
 
-1. cPanel → **Email Accounts** → **Create**. Username `no-reply`, a strong
-   generated password, storage 250 MB is plenty.
-2. Click **Connect Devices** next to the new account. Note the **Outgoing
-   Server (SMTP)** host and the **SSL/TLS** port. Usually:
-   - `SMTP_HOST` = `mail.lankasave.lk` (or the server's own name — check in your control panel)
-   - `SMTP_PORT` = `465` (SSL/TLS). If only 587 is offered, use `587` (STARTTLS).
+1. Plesk → **Mail** → **Create Email Address**. Address `no-reply`, a strong
+   generated password, a small mailbox size (250 MB) is plenty.
+2. Note the outgoing (SMTP) settings. On Plesk these are normally:
+   - `SMTP_HOST` = `mail.lankasave.lk` (or the server's own hostname — if the
+     panel differs, look for the mail account's **Connect to your mailbox** /
+     configuration instructions, which print the exact host and ports)
+   - `SMTP_PORT` = `465` (implicit TLS). If only 587 is offered, use `587`
+     (STARTTLS).
    - `SMTP_USER` = `no-reply@lankasave.lk`
    - `SMTP_PASSWORD` = the password from step 1
-3. cPanel → **Email Deliverability**. For your domain, if SPF or DKIM shows a
-   problem, click **Repair** / **Install the suggested record**. If your DNS is
-   somewhere else, copy the suggested records there.
-4. Add a **DMARC** record (cPanel → **Zone Editor** → Add Record → TXT):
+3. **DKIM**: Plesk → **Mail** → **Mail Settings** → your domain → enable DKIM
+   signing of outgoing mail. (If your panel differs, look for "Use DKIM spam
+   protection system to sign outgoing mail".)
+4. **SPF**: if DNS for the domain is in this panel, Plesk writes an SPF record
+   for you — check **Websites & Domains → DNS Settings** for a `TXT` record
+   starting `v=spf1`. If DNS is elsewhere, copy that record there.
+5. **DMARC**: **Websites & Domains → DNS Settings** → **Add Record** → `TXT`:
    - Name: `_dmarc.lankasave.lk`
    - Value: `v=DMARC1; p=none; rua=mailto:postmaster@lankasave.lk`
+
    After a month with no problems, change `p=none` to `p=quarantine`.
-5. Optional: create `postmaster@` (or a forwarder to your own inbox) so DMARC
-   reports and bounces reach you.
+6. Optional but useful: create `postmaster@` (or forward it to your own inbox)
+   so DMARC reports and bounce messages reach you.
 
 ---
 
-## E. Get the build from GitHub
+## E. Get the build
 
-The site is built automatically by GitHub Actions on Linux (the host runs
-Linux, and some parts of the build are Linux-specific — never upload a build
-made on Windows).
+The site is built on Linux by GitHub Actions, on **Node 24** — the same major
+version the host runs. This matters: the packaged `node_modules` contains native
+binaries (notably `sharp`) compiled for one Node ABI. A bundle built on Node 22
+will not load on Node 24, and a bundle built on Windows or macOS will not load
+on Linux at all. **Never upload a build made on your own machine.**
 
 ### First: tell the build your domain
 
 Settings that start with `NEXT_PUBLIC_` are **baked into the build**. Changing
-them in cPanel later does nothing — you must make a new build.
+them in Plesk later does nothing — you must make a new build.
 
 1. GitHub → your repository → **Settings** → **Secrets and variables** →
    **Actions** → **Variables** tab → **New repository variable**.
 2. Add:
-   - `NEXT_PUBLIC_SITE_URL` = `https://lankasave.lk` (your real domain, `https://`, no slash at the end)
+   - `NEXT_PUBLIC_SITE_URL` = `https://lankasave.lk` (your real domain,
+     `https://`, no slash at the end)
    - `NEXT_PUBLIC_ACCOUNTS_ENABLED` = `true`
 3. Use the **Variables** tab, not "Secrets" — these values are public anyway.
-   Never put the database password or auth secret in GitHub.
+   Never put the database password or the auth secret in GitHub.
 
-### Then: build and download
+If `NEXT_PUBLIC_SITE_URL` is unset, the workflow prints a warning and builds
+with the Netlify preview URL, which produces wrong canonical links, sitemap and
+share previews.
 
-1. GitHub → **Actions** → **Build hosting bundle** (left list).
-2. Click **Run workflow** → branch `main` → **Run workflow**. (It also runs
-   by itself on every push to `main`.)
-3. Wait for the green tick (about 5 minutes). Open the run.
-4. At the bottom, under **Artifacts**, click `lankasave-hosting-…` to download.
+### Path 1 — the GitHub Actions artifact (recommended)
+
+This is the simpler path for a normal deploy, because the artifact is a
+**finished** bundle: no build, no `npm install`, nothing to compile on the host.
+
+1. GitHub → **Actions** → **Build hosting bundle**.
+2. **Run workflow** → branch `main` → **Run workflow**. (It also runs on every
+   push, to every branch — but only a build from `main` packages and uploads the
+   bundle.)
+3. Wait for the green tick. The run type-checks, lints, migrates a throwaway
+   MySQL service database, runs the unit **and** MySQL integration tests, then
+   builds and packages.
+4. Open the run → **Artifacts** → click `lankasave-hosting-…` to download.
 5. GitHub always delivers artifacts as a `.zip`. **Unzip it on your computer.**
    Inside is `lankasave-hosting-0.1.0-abc1234.tar.gz` — that is the file you
-   upload. Artifacts are kept for 14 days; run the workflow again for a fresh one.
+   upload. Artifacts are kept for 14 days; run the workflow again for a fresh
+   one.
+
+### Path 2 — Plesk Git (Dev Tools → Git)
+
+Plesk can pull from a GitHub repository directly, with no download-and-upload
+round trip. **But a Git pull gives you the source, not a built site.** The build
+still has to happen somewhere, and that is the whole decision:
+
+| Situation | Use |
+|---|---|
+| Normal deploy or update | **Path 1.** The bundle is prebuilt; nothing can fail on the host. |
+| You cannot upload files (slow or metered connection, no desktop to hand) | **Path 2**, then build on the server — only if it has the memory for it. |
+| You want a deploy on every push to `main` | **Path 2** with automatic deployment, with the same memory caveat. |
+
+Building on this host is genuinely risky: `npm ci` plus `next build` wants
+roughly 1 GB of free memory and well over 1 GB of disk for `node_modules` and
+`.next`, against a 6,144 MB quota with about 3.1 GB free. It may work; it may
+also die halfway and leave a broken tree. **Try it once while the site is not
+yet live, never as an emergency fix.**
+
+To set it up: Plesk → your domain → **Dev Tools → Git** → **Add Repository** →
+remote Git hosting → the repository URL and branch. For a private repository,
+Plesk shows a public key to add to GitHub as a deploy key. Choose the deployment
+path — point it at the **application root** from Part F.3, **not** at
+`httpdocs`. Plesk also supports "additional deployment actions", a shell command
+run after each pull, which is where `npm ci && npm run build` would go.
+
+(A third variant exists: have CI push the prebuilt bundle to a separate
+`deploy` branch and let Plesk Git pull *that*. It gives one-click deploys with
+no build on the host — but nothing in this repository sets it up today, so
+treat it as a project to do, not a step to follow.)
 
 ### What is inside the bundle
 
 ```
-lankasave-hosting/          ← this folder becomes the "Application root"
+lankasave-hosting/          ← this folder becomes the "Application Root"
 ├── app.js                  ← startup file (starts server/server.js)
 ├── package.json            ← no dependencies; nothing to install
 ├── README.txt              ← version, commit, baked-in settings, quick steps
 ├── .env.example            ← list of environment variables (no secrets)
-├── migrate.mjs             ← database migration tool (Part C, Option 2)
+├── migrate.mjs             ← database migration tool (Part C)
 ├── drizzle/                ← SQL migrations; drizzle/phpmyadmin/ = import files
 ├── tools/node_modules/     ← mysql2, used only by migrate.mjs
 └── server/                 ← the website itself (Next.js standalone server)
@@ -214,140 +318,307 @@ lankasave-hosting/          ← this folder becomes the "Application root"
     └── public/             ← images and icons
 ```
 
-Why `app.js` and a `server/` folder: on most cPanel hosts (CloudLinux), the
-Node.js screen manages a `node_modules` link in the application root and
-dislikes a real `node_modules` folder there. Keeping the server's own
-`node_modules` one level down avoids that conflict.
+Why `app.js` and a `server/` folder, under Plesk:
+
+- `app.js` is the startup file Passenger runs, and it is also where the
+  environment is checked at boot (Part F.6).
+- The server's own traced `node_modules` lives one level down, in `server/`, so
+  the panel's **NPM install** button — which runs against the *root*
+  `package.json`, and that file declares no dependencies — can never prune or
+  overwrite it.
+- The comment at the top of `scripts/passenger-app.cjs` explains the split in
+  terms of CloudLinux's Node.js selector on cPanel, which keeps packages in a
+  virtual environment and puts a `node_modules` **symlink** in the application
+  root. **That specific rationale does not apply on Plesk**, whose Node.js
+  extension installs into a real `node_modules` folder in the application root.
+  The split is still worth keeping for the reason above, and the wrapper is
+  still needed as the startup file and the place the environment checks run — so
+  the comment is stale about *why*, not wrong about *what*.
 
 ---
 
-## F. Create the Node.js app in cPanel
+## F. Create the Node.js app in Plesk
 
-### 1. Upload and extract
+### 1. Make sure Node.js is enabled for the domain
 
-1. cPanel → **File Manager**. Go to your **home folder** (`/home/cpuser`),
-   **not** `public_html`. The app's files must not be inside `public_html`.
+Plesk → **Websites & Domains** → your domain → **Dev Tools** section → **Node.js**.
+If the domain has never used it, enable it here. (If your panel differs, look for
+a "Node.js" tile or link on the domain's card.)
+
+### 2. Put the bundle on the server, outside the document root
+
+Using **Files** (Plesk's file manager):
+
+1. Open the subscription's home directory — the level that *contains*
+   `httpdocs`, `logs` and `tmp`, i.e. `/var/www/vhosts/lankasave.lk/`. **Do not
+   go into `httpdocs`.**
 2. **Upload** the `.tar.gz` file there.
-3. Right-click it → **Extract** → extract into `/home/cpuser`. You get the
-   folder `/home/cpuser/lankasave-hosting`.
-4. Rename that folder to `lankasave` (right-click → Rename). This is your
-   application root. Delete the uploaded `.tar.gz` afterwards.
+3. Select it → **Extract Files** (extract into the current folder). You get
+   `/var/www/vhosts/lankasave.lk/lankasave-hosting`.
+4. Rename that folder to `lankasave`. This is your **application root**. Delete
+   the uploaded `.tar.gz` afterwards to save quota.
 
-   (SFTP alternative: upload the `.tar.gz` with FileZilla, then in Terminal:
-   `tar -xzf lankasave-hosting-*.tar.gz && mv lankasave-hosting lankasave`.)
+With SSH instead: `tar -xzf lankasave-hosting-*.tar.gz && mv lankasave-hosting lankasave`.
 
-### 2. Create the application
+### 3. Document Root and Application Root must NOT be the same folder — required
 
-cPanel → **Setup Node.js App** → **Create Application**:
+In Plesk's Node.js extension these are **two separate settings, and both default
+to `httpdocs`.** Leaving them equal is not a cosmetic problem. nginx serves files
+it finds in the document root directly, without ever reaching the Node process,
+so every file in the bundle becomes a public download:
+
+| Publicly downloadable if the roots coincide | What it gives away |
+|---|---|
+| `/app.js`, `/package.json` | The startup wrapper and the exact script names |
+| `/README.txt` | **The exact version and git commit** — a shopping list of which CVEs to try |
+| `/migrate.mjs` | The migration tool |
+| `/drizzle/**/*.sql` | **The full database schema**, column by column |
+| `/server/.next/server/**` | Compiled server code, including the server-only chunks |
+
+Set them like this:
+
+| Setting | Value |
+|---|---|
+| **Document Root** | `/httpdocs` — leave it at whatever the domain already serves |
+| **Application Root** | `/lankasave` — the folder from step 2, **outside** the document root |
+
+Both paths are relative to the subscription folder, so `/lankasave` means
+`/var/www/vhosts/lankasave.lk/lankasave`. Part H, test 2 is how you prove this
+actually took effect — run it, do not assume.
+
+**If the panel refuses to let the two differ** (some provider configurations pin
+the document root), the fallback is to block the paths in nginx instead: Plesk →
+your domain → **Apache & nginx Settings** → **Additional nginx directives**, and
+add:
+
+```nginx
+# The application tree is inside the document root; keep it off the web.
+location ~ ^/(app\.js|migrate\.mjs|package\.json|package-lock\.json|README\.txt|\.env) { return 404; }
+location ^~ /drizzle/ { return 404; }
+location ^~ /server/  { return 404; }
+location ^~ /tools/   { return 404; }
+```
+
+Click **OK / Apply**; Plesk validates the configuration and tells you if nginx
+rejects it. These paths are not routes in the app, so nothing legitimate is
+shadowed — but if you add paths of your own here, check they are not real app
+routes first. This is a patch over a bad layout, not a substitute for it: prefer
+separate roots whenever the panel allows it.
+
+### 4. Create the application
+
+On the Node.js page, fill in:
 
 | Field | Value |
 |---|---|
-| Node.js version | **22** (or 20 — the newest 20.x/22.x offered) |
-| Application mode | **Production** |
-| Application root | `lankasave` (the folder from step 1) |
-| Application URL | your domain, e.g. `lankasave.lk`, with the path left empty |
-| Application startup file | `app.js` |
-| Passenger log file | `/home/cpuser/logs/lankasave.log` (if this field exists) |
+| Node.js version | **24** (the host has 24.22.3 — it must match the version CI built with) |
+| Document Root | `/httpdocs` (step 3) |
+| Application Mode | **production** |
+| Application Root | `/lankasave` (step 3) |
+| Application Startup File | `app.js` |
 
-Click **Create**. **Do not click "Run NPM Install"** — everything is already in
-the bundle. (If you click it by mistake, nothing breaks: `package.json` has no
+**Do not click "NPM install"** — everything is already in the bundle. (If you
+click it by mistake nothing breaks: the root `package.json` has no
 dependencies.)
 
-### 3. Environment variables
+### 5. Environment variables
 
-On the same screen, under **Environment variables**, click **Add Variable**
-for each line below, then **Save**.
+On the same page, open **Custom environment variables** (naming varies a little
+between Plesk versions) and add each line below, then save.
 
-| Name | Value |
-|---|---|
-| `DATABASE_URL` | `mysql://cpuser_lsapp:PASSWORD@localhost:3306/cpuser_lankasave` (Part B) |
-| `BETTER_AUTH_SECRET` | a new random secret, see below |
-| `BETTER_AUTH_URL` | `https://lankasave.lk` (same as `NEXT_PUBLIC_SITE_URL`, no slash at the end) |
-| `EMAIL_TRANSPORT` | `smtp` |
-| `SMTP_HOST` | from Part D, e.g. `mail.lankasave.lk` |
-| `SMTP_PORT` | `465` (or `587`) |
-| `SMTP_USER` | `no-reply@lankasave.lk` |
-| `SMTP_PASSWORD` | the email account's password |
-| `EMAIL_FROM` | `LankaSave <no-reply@lankasave.lk>` |
-| `NEXT_PUBLIC_SITE_URL` | `https://lankasave.lk` (already baked in; set it here too so both agree) |
-| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | `true` (same reason) |
-| `TRUSTED_PROXIES` | leave out for now — see Part K, "Everyone gets *Too many requests*" |
+| Name | Required | Value |
+|---|---|---|
+| `DATABASE_URL` | **Yes** | `mysql://lsapp:PASSWORD@localhost:3306/lankasave` (Part B) |
+| `BETTER_AUTH_SECRET` | **Yes** | a new random secret — see below |
+| `BETTER_AUTH_URL` | **Yes** | `https://lankasave.lk` — must be `https://`, no trailing slash |
+| `EMAIL_TRANSPORT` | **Yes** | `smtp` |
+| `SMTP_HOST` | **Yes** | from Part D, e.g. `mail.lankasave.lk` |
+| `SMTP_PORT` | **Yes** | `465` (or `587`) |
+| `SMTP_USER` | **Yes** | `no-reply@lankasave.lk` |
+| `SMTP_PASSWORD` | **Yes** | the mail account's password |
+| `EMAIL_FROM` | **Yes** | `LankaSave <no-reply@lankasave.lk>` |
+| `TRUSTED_PROXIES` | **Yes** | `127.0.0.1,::1` — see below. Not optional on this host. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | `https://lankasave.lk` (already baked into the build; set it here too so both agree) |
+| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | Recommended | `true` (same reason) |
+| `SITE_NOINDEX` | No | Build-time only. Never set it here on the real site — see Part J. |
 
-Make the secret once, on any computer with Node.js (or in cPanel Terminal):
+Make the secret once, on any computer with Node.js:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
 Keep it in your password manager. Changing it later signs everyone out.
-Do **not** set `PORT` or `NODE_ENV` — Passenger and the app handle them.
 
-### 4. Start
+Do **not** set `PORT` or `NODE_ENV`. Passenger takes over the listening socket,
+and the standalone server sets `NODE_ENV` itself.
 
-1. Click **Restart** (or **Start App**).
-2. If you haven't created the tables yet, do Part C now.
+#### Why `TRUSTED_PROXIES=127.0.0.1,::1` is required here
+
+Plesk serves the Node app through nginx, and nginx **appends** the real client
+address to whatever `X-Forwarded-For` header the visitor sent. So a request that
+arrives carrying `X-Forwarded-For: 1.2.3.4` reaches the app as
+`X-Forwarded-For: 1.2.3.4, 127.0.0.1` — the last hop being nginx on the local
+machine.
+
+With no trusted-proxy list, the app cannot tell which entry in that chain is
+real, so it treats the address as unknown and **every such request shares a
+single rate-limit bucket.** Sign-in allows 10 attempts per address per 5
+minutes; about ten requests with a spoofed header — trivially sent by anyone —
+then return "Too many requests" to *every other visitor* trying to sign in for
+the next five minutes. It is a one-line denial of service.
+
+Setting `TRUSTED_PROXIES=127.0.0.1,::1` tells the app to skip the local nginx
+hop and take the address before it, which is the real client. Part H, test 3
+verifies it. (If the provider later puts a CDN or another proxy in front of the
+site — Cloudflare, for instance — add that proxy's published addresses or CIDR
+ranges to the same comma-separated list, and ask the provider which proxies sit
+in front of the app.)
+
+### 6. Start, and what a refusal to start means
+
+1. Click **Restart App** (or **Enable Node.js** if this is the first time).
+2. If you have not created the tables yet, do Part C now.
 3. Open `http://lankasave.lk/api/health` (HTTPS comes in Part G). You should see
-   `{"ok":true,"time":"…","version":"…"}`. If not, see Part K.
+   `{"ok":true,"time":"…"}` — two fields, no version number.
+
+If the app does not come up, read the log (Part K) and look for this:
+
+```
+FATAL: refusing to start.
+  - SMTP_HOST is not set — no verification or reset email can be sent.
+  - BETTER_AUTH_URL must be the site's https origin (got unset).
+```
+
+**That is a feature, not a crash.** `app.js` checks the environment at boot and
+exits rather than serving a site that looks perfectly fine but silently cannot
+send mail or sign anyone in. It refuses to start when any of these is wrong:
+
+- `SMTP_HOST` is missing — sign-up would return success and no email would ever
+  arrive, and since accounts need a verified address, nobody could ever sign in.
+- `EMAIL_FROM` is missing — same outcome.
+- `BETTER_AUTH_URL` is missing, unparseable, or not an `https://` origin —
+  emails would carry `localhost` links and the plans API would reject every
+  write with 403.
+
+Fix the named variable in Part F.5 and restart. The message lists *all* the
+problems at once, so one restart is usually enough.
+
+`DATABASE_URL` and `BETTER_AUTH_SECRET` are deliberately **not** in that check:
+they throw loudly on the first request anyway, so an exit at boot would only
+hide a clearer error.
 
 ---
 
 ## G. DNS, HTTPS and redirects
 
-1. **DNS**: if the domain was bought with the hosting, it already points to the
+1. **DNS**: if the domain was bought with the hosting, it already points at the
    server. Otherwise, at your domain seller, set the **nameservers** to the ones
-   your host gave you (or an `A` record for `@` and `www` to the server IP).
+   the provider gave you (or `A` records for `@` and `www` to the server IP).
    Changes can take a few hours.
-2. **HTTPS**: cPanel → **SSL/TLS Status** → select the domain and `www.` →
-   **Run AutoSSL**. Wait until both show a green lock.
-3. **Force HTTPS**: cPanel → **Domains** → turn on **Force HTTPS Redirect** for
-   the domain. If your cPanel has no such switch, add these lines at the **very
-   top** of the `.htaccess` file in the domain's document root (usually
-   `public_html/.htaccess`; show hidden files in File Manager). Leave the
-   `CLOUDLINUX PASSENGER CONFIGURATION` block that cPanel wrote there untouched.
+2. **Certificate**: Plesk → your domain → **SSL/TLS Certificates** → install the
+   **free basic certificate** (Let's Encrypt). Tick both the domain and
+   `www.`, and include mail if offered. Wait until the page shows the
+   certificate as active and assigned to the domain.
+3. **Force HTTPS**: Plesk → your domain → **Hosting & DNS / Hosting Settings** →
+   tick **Permanent SEO-safe 301 redirect from HTTP to HTTPS** → **Apply**.
+   This is the Plesk equivalent of cPanel's "Force HTTPS Redirect".
 
-   ```apache
-   RewriteEngine On
-   RewriteCond %{HTTPS} !=on
-   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-   # Optional: send www.lankasave.lk to lankasave.lk
-   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
-   ```
-
-4. The app already sends **HSTS** (`Strict-Transport-Security`) and the other
-   security headers itself. Don't add them again in `.htaccess` (duplicates
-   can confuse browsers). Note: HSTS tells browsers to use HTTPS for a long time,
-   so get HTTPS working before announcing the site.
+   Do **not** try to do this with `.htaccess`. The Node app is served by nginx
+   and Passenger, which never read `.htaccess` — rules you put there will be
+   silently ignored and you will waste an afternoon.
+4. **www**: pick one hostname and redirect the other, so that
+   `BETTER_AUTH_URL` can match the address in the browser exactly. Either turn on
+   Plesk's **Redirect from www** style option in the same hosting settings, or add
+   a redirect in **Additional nginx directives**. (If your panel differs, look for
+   a "Preferred domain" setting.)
+5. The app already sends **HSTS** (`Strict-Transport-Security`) and the other
+   security headers itself. Do not add them again in nginx — duplicate headers
+   confuse browsers. Note that HSTS tells browsers to use HTTPS for a long time,
+   so get the certificate working **before** announcing the site.
 
 ---
 
 ## H. Smoke tests
 
-Do these after every first deploy and after big updates. Use a real email
-address you can read (not `@example.com`).
+Run all of these after the first deploy, and tests 1–5 after every update. Use a
+real email address you can read (not `@example.com`).
 
-1. `https://lankasave.lk/api/health` → `{"ok":true,…}`.
-   This proves the Node app is up. It does **not** touch the database — sign-in
-   (step 5) proves the database works.
-2. Home page loads with images and styles; switch Sinhala / Tamil / English; dark mode.
-3. `https://lankasave.lk/guides`, `/privacy`, `/terms`, `/sitemap.xml`,
-   `/robots.txt` load. The sitemap and robots.txt must show **your domain**,
-   not `netlify.app` or `localhost` (if they do, `NEXT_PUBLIC_SITE_URL` was
-   wrong at build time — fix the GitHub variable and rebuild).
-4. **Sign up** with your email → the verification email arrives within a
-   minute (check spam) → click the link.
-5. **Sign in** → make a plan in the calculator → **save** it.
-6. Open **Account** → reopen the saved plan → rename it → **Export my data**
-   (a JSON file downloads) → delete the plan.
-7. **Forgot password** → the reset email arrives → set a new password → sign in.
-8. **Delete account** (needs your password) → you are signed out; signing in
-   again fails.
-9. **Security headers**: open <https://securityheaders.com>, enter your domain.
-   Expect `Content-Security-Policy`, `Strict-Transport-Security`,
-   `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`,
-   `Permissions-Policy`. Or in Terminal: `curl -sI https://lankasave.lk/ | grep -i -E "strict|content-security|x-frame"`.
-10. Browser developer tools (F12) → **Console**: no red errors; no "mixed content" warnings.
-11. Try `http://lankasave.lk` → it must jump to `https://`.
+### 1. The app is up
+
+```
+curl -s https://lankasave.lk/api/health
+```
+
+Expect `{"ok":true,"time":"…"}`. Exactly two fields: there is deliberately no
+version number in the response. This does **not** touch the database — sign-in
+(test 6) is what proves the database works.
+
+### 2. The application tree is NOT on the web — required
+
+Each of these must return **404**:
+
+```
+curl -sI https://YOUR-DOMAIN/app.js
+curl -sI https://YOUR-DOMAIN/README.txt
+curl -sI https://YOUR-DOMAIN/drizzle/phpmyadmin/0000_init.sql
+```
+
+A **200 from any of them means the application tree is inside the document root
+and the deploy is not finished.** Go back to Part F.3: separate the roots, or add
+the nginx deny rules, restart, and run these three commands again. `README.txt`
+is the one to care about most — it names the exact version and commit.
+
+(Without `curl` to hand, open each URL in a browser: you must get the site's
+"page not found", never a file download or a page of text.)
+
+### 3. Rate limiting counts real visitors, not one shared bucket — required
+
+1. On one browser, try to sign in **eleven times in a row** with a deliberately
+   wrong password, quickly. The eleventh attempt must be refused with "Too many
+   requests" (HTTP 429). Sign-in allows 10 attempts per address per 5 minutes.
+2. **While that lockout is still in force**, on a second device on a *different*
+   network (mobile data, not the same Wi-Fi), sign in normally. It must work.
+
+If the second device is also locked out, `TRUSTED_PROXIES` is wrong or missing
+(Part F.5). Every visitor is sharing one bucket, and ten requests from anyone can
+lock out the whole site.
+
+### 4. Pages, languages, legal pages
+
+Home page loads with images and styles; switch Sinhala / Tamil / English; dark
+mode works. `/guides`, `/privacy`, `/terms`, `/sitemap.xml` and `/robots.txt`
+all load, and the sitemap and robots.txt show **your domain** — not
+`netlify.app`, not `localhost`. If they show the wrong domain,
+`NEXT_PUBLIC_SITE_URL` was wrong at build time: fix the GitHub variable and
+rebuild (Part E).
+
+### 5. Security headers
+
+Open <https://securityheaders.com> and enter your domain. Expect
+`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`,
+`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. Or:
+
+```
+curl -sI https://lankasave.lk/ | grep -i -E "strict|content-security|x-frame"
+```
+
+Also check that `http://lankasave.lk` jumps to `https://` (Part G.3).
+
+### 6. The full account journey
+
+1. **Sign up** with your email → the verification email arrives within a minute
+   (check spam) → click the link.
+2. **Sign in** → make a plan in the calculator → **save** it.
+3. Open **Account** → reopen the saved plan → rename it → **Export my data** (a
+   JSON file downloads) → delete the plan.
+4. **Forgot password** → the reset email arrives → set a new password → sign in.
+5. **Delete account** (it asks for your password) → you are signed out, and
+   signing in again fails.
+
+### 7. Browser console
+
+Developer tools (F12) → **Console**: no red errors, no "mixed content" warnings.
 
 ---
 
@@ -356,56 +627,71 @@ address you can read (not `@example.com`).
 ### Updating to a new version
 
 1. Push the change to `main` (or run the workflow by hand) and download the new
-   artifact (Part E).
+   artifact (Part E, path 1).
 2. **Back up the database first** if the update mentions a database change:
-   phpMyAdmin → your database → **Export** → Quick → SQL → Go.
-3. Upload the new `.tar.gz` to your home folder and extract it. You get
-   `/home/cpuser/lankasave-hosting` next to your live `/home/cpuser/lankasave`.
-4. In `lankasave`: rename `server` → `server-previous` (delete any older
-   `server-previous` first). Then **move** these from the new
-   `lankasave-hosting` into `lankasave`, replacing the old ones:
+   Plesk → **Databases** → your database → **Export Dump** (or
+   phpMyAdmin → **Export**). Download the file.
+3. Upload the new `.tar.gz` to the subscription home folder — *not* `httpdocs` —
+   and extract it. You get `lankasave-hosting` next to your live `lankasave`.
+4. Inside `lankasave`: rename `server` → `server-previous` (delete any older
+   `server-previous` first — the quota is only 6 GB). Then **move** these from
+   the new `lankasave-hosting` into `lankasave`, replacing the old ones:
    `server/`, `tools/`, `drizzle/`, `app.js`, `migrate.mjs`, `package.json`,
    `README.txt`, `.env.example`.
-5. If the update has new migrations: run `node migrate.mjs` (Part C, Option 2).
-   Without Terminal: import only the **new** files from `drizzle/phpmyadmin/`
-   in phpMyAdmin (never `0000_init.sql` again).
-6. **Setup Node.js App** → **Restart**. Run the smoke tests 1–5.
-7. Delete the empty `lankasave-hosting` folder and the `.tar.gz`.
+5. If the update has new migrations: run `db:migrate` from the Node.js page
+   (Part C, Option 2). Without that, import only the **new** files from
+   `drizzle/phpmyadmin/` (never `0000_init.sql` again).
+6. Node.js page → **Restart App**. Run smoke tests 1, 2, 3 and 6.
+7. Delete the now-empty `lankasave-hosting` folder and the `.tar.gz`.
 
-(Terminal shortcut for steps 4 and 6, run in your home folder:
-`cd lankasave && rm -rf server-previous && mv server server-previous && cp -r ../lankasave-hosting/. . && mkdir -p tmp && touch tmp/restart.txt`.)
+With SSH, steps 4 and 6 collapse to, from the subscription home folder:
+
+```sh
+cd lankasave && rm -rf server-previous && mv server server-previous \
+  && cp -r ../lankasave-hosting/. . && mkdir -p tmp && touch tmp/restart.txt
+```
+
+(`tmp/restart.txt` is Passenger's restart trigger; **Restart App** in the panel
+does the same thing.)
+
+Run smoke test 2 after **every** update, not just the first deploy. A mistake in
+step 4 — extracting into `httpdocs`, for example — puts the whole tree back on
+the web, and nothing else in the process would tell you.
 
 ### Rollback
 
-If the new version misbehaves: in `lankasave`, rename `server` → `server-broken`,
-rename `server-previous` → `server`, click **Restart**. If the update changed
-the database, restore the backup from step 2 as well (phpMyAdmin → Import).
-Also keep the previous `.tar.gz` on your computer.
+In `lankasave`, rename `server` → `server-broken`, rename `server-previous` →
+`server`, click **Restart App**. If the update changed the database, restore the
+dump from step 2 as well. Keep the previous `.tar.gz` on your computer too.
 
 ### Backups
 
-- cPanel **Backup** / **JetBackup**: check that daily backups include your
-  databases and home folder (check in your control panel).
-- Once a month, download a copy to your computer: phpMyAdmin → Export (or
-  cPanel Backup → "Download a MySQL Database Backup"). Keep 3 months.
-- Keep the environment variable values in your password manager — they are not
-  in GitHub and not in the bundle.
+- Plesk → **Backup Manager**: set up a scheduled backup that includes the
+  **databases** and the **subscription files**, and check it actually ran. Note
+  the 6,144 MB quota — if backups are stored inside the subscription they eat
+  into it, so prefer remote/FTP storage if the provider offers it.
+- Once a month, download a copy to your own computer: **Databases → Export
+  Dump**. Keep 3 months.
+- Keep the environment variable values in your password manager. They are not in
+  GitHub and not in the bundle — if you lose `BETTER_AUTH_SECRET`, everyone is
+  signed out.
 
 ### Monitoring
 
-Create a free uptime monitor (for example UptimeRobot or Better Stack) that
-checks `https://lankasave.lk/api/health` every 5 minutes and emails you when it
-fails. Also watch for the SSL certificate expiry warning emails from cPanel.
+Create a free uptime monitor (UptimeRobot, Better Stack, or similar) that checks
+`https://lankasave.lk/api/health` every 5 minutes and emails you when it fails.
+Plesk emails certificate-expiry warnings — do not filter them away.
 
 ---
 
 ## J. The Netlify preview after launch
 
-Netlify keeps building the site from GitHub as a preview. Once the real domain
-is live, in Netlify → **Site configuration** → **Environment variables**:
+Netlify keeps building the site from GitHub as a preview. Once the real domain is
+live, in Netlify → **Site configuration** → **Environment variables**:
 
-1. `NEXT_PUBLIC_SITE_URL` = `https://lankasave.lk` — canonical links point to the real site.
-2. `SITE_NOINDEX` = `true` — search engines won't index the preview.
+1. `NEXT_PUBLIC_SITE_URL` = `https://lankasave.lk` — canonical links point at the
+   real site.
+2. `SITE_NOINDEX` = `true` — search engines will not index the preview.
 3. Keep `NEXT_PUBLIC_ACCOUNTS_ENABLED` **unset** (or `false`). Netlify has no
    database, so the account features must stay hidden there.
 4. **Deploys** → **Trigger deploy** → **Clear cache and deploy site** (these
@@ -417,62 +703,90 @@ Or replace the preview with a redirect to the real domain.
 
 ## K. Troubleshooting
 
-**"We're sorry, but something went wrong" / Passenger error page / 503**
-The app didn't start. Look at the log (below). Common causes: a missing or
-wrong environment variable, the wrong startup file (must be `app.js`), wrong
-Node version (must be 20.9+), or the account ran out of memory.
+**Where the logs are**
+- Plesk → your domain → **Logs** (the page streams the access and error logs;
+  there is a filter for the error log).
+- Passenger and Node output — including `FATAL: refusing to start.` and
+  `[auth] failed to send … email: …` — goes to the domain's error log, and
+  Plesk also keeps files under `/var/www/vhosts/lankasave.lk/logs/`. If your
+  panel differs, look for a **Logs** link on the domain card or a log path on
+  the Node.js page.
 
-**Where the logs are** (check in your control panel)
-- The "Passenger log file" you set in Part F, e.g. `~/logs/lankasave.log`.
-- Otherwise a `stderr.log` in the application root, or cPanel → **Metrics** → **Errors**.
-- Email problems are logged as `[auth] failed to send … email: …`.
+**`FATAL: refusing to start.` in the log**
+Working as designed — the app will not serve a half-configured site. The lines
+after it name the exact variables. See Part F.6.
+
+**A Passenger error page, "something went wrong", or 503**
+The app did not start. Read the log. The usual causes: a missing or wrong
+environment variable (see above), the startup file not being `app.js`, the
+application root not being the folder that contains `app.js`, the wrong Node.js
+version selected, or the account running out of memory.
 
 **"Cannot find module …"**
-- The startup file is not `app.js`, or the application root is not the folder
-  that contains `app.js` and `server/`.
-- The upload/extract was incomplete — extract the `.tar.gz` again.
-- The bundle was built on Windows or macOS — use the GitHub Actions build.
-- Someone clicked "Run NPM Install" and the host replaced folders — re-extract.
+- The Application Startup File is not `app.js`, or the Application Root is not
+  the folder containing `app.js` and `server/`.
+- The upload or extraction was incomplete — extract the `.tar.gz` again.
+- The bundle was built on Windows or macOS, or on a different Node major
+  version. Use the GitHub Actions build (Node 24).
+- Someone clicked **NPM install** and it rearranged folders — re-extract.
 
-**502 / 503 errors that come and go, or the app restarts by itself**
-Usually the memory limit. cPanel → **Resource Usage** shows if you hit it. Ask
-the host for more memory, or a plan with at least 1 GB. Passenger also stops
-an idle app; the first visit after a quiet period takes a few seconds.
+**Node version mismatch / `sharp` or another native module fails to load**
+The host runs Node 24 and CI builds on Node 24. If the Node.js page is set to 20
+or 22, the packaged native binaries are for the wrong ABI. Set it to 24 and
+restart.
 
-**Images don't show, or `/_next/image` errors in the log**
-The image optimizer (sharp) couldn't load on this server (very old Linux).
-Tell the developer; the fix is a one-line config change (`images.unoptimized`).
-
-**Sign-in/sign-up says "Invalid origin" or cookies don't stick**
-`BETTER_AUTH_URL` must exactly equal the address in the browser, including
-`https://` and with or without `www`. Pick one, redirect the other (Part G).
-
-**Database errors ("Access denied", "ER_NO_SUCH_TABLE", "Too many connections")**
-- Access denied: check the user/password in `DATABASE_URL` and that the user was
-  added to the database with ALL PRIVILEGES (Part B). Encode special characters.
-- No such table: the tables were not created — Part C.
-- Too many connections: ask the host for a higher `max_user_connections`.
-
-**Emails don't arrive or land in spam**
-- Check the log for SMTP errors. Try port `587` if `465` fails (and the reverse).
-- `SMTP_USER` and the address in `EMAIL_FROM` should be the same mailbox.
-- Fix SPF/DKIM in **Email Deliverability**; add DMARC (Part D).
-- Ask the recipient to mark the first email "Not spam".
+**Visitors can download `/app.js` or `/README.txt`**
+The Document Root and Application Root are the same folder. Part F.3 — and run
+smoke test 2 again afterwards.
 
 **Everyone gets "Too many requests" at once**
-Sign-in and sign-up are rate-limited per visitor IP address. If the host or a
-CDN (e.g. Cloudflare) puts its own address into the `X-Forwarded-For` header,
-all visitors look like one visitor. Set `TRUSTED_PROXIES` to the proxy IPs or
-ranges, comma-separated (e.g. Cloudflare's published IP ranges, or the address
-the host gives you), then restart. Ask your host which proxies sit in front of
-the app.
+`TRUSTED_PROXIES` is missing or wrong, so every visitor shares one rate-limit
+bucket. It must be at least `127.0.0.1,::1` on this host; add any CDN or extra
+proxy addresses in front of the site. Part F.5, and smoke test 3.
 
-**Changes to `NEXT_PUBLIC_...` in cPanel do nothing**
-Those are baked into the build. Change the GitHub variable (Part E) and deploy a
-new build.
+**502 / 503 errors that come and go, or the app restarts by itself**
+Usually memory. Plesk → **Resource Usage** / the subscription's statistics shows
+whether you are hitting a limit; the provider can tell you the memory ceiling on
+"Pay as you Go". Passenger also stops an idle app, so the first visit after a
+quiet period takes a few seconds — that is normal.
 
-**The sitemap/robots/share previews show the wrong domain**
+**Sign-in or sign-up says "Invalid origin", or cookies do not stick**
+`BETTER_AUTH_URL` must exactly equal the address in the browser bar, including
+`https://` and including (or excluding) `www`. Pick one and redirect the other
+(Part G.4).
+
+**Database errors**
+- "Access denied": check the user and password in `DATABASE_URL`, that you used
+  the full names Plesk shows, that the user has rights on this database, and
+  that special characters in the password are percent-encoded (Part B).
+- `ER_NO_SUCH_TABLE`: the tables were never created — Part C.
+- "Too many connections": each app process opens up to 5; ask the provider to
+  raise `max_user_connections`.
+
+**Emails do not arrive, or land in spam**
+- Check the error log for SMTP failures. Try `587` if `465` fails, and the
+  reverse.
+- `SMTP_USER` and the address inside `EMAIL_FROM` should be the same mailbox.
+- Enable DKIM, confirm SPF, add DMARC (Part D).
+- Ask the first recipients to mark the mail "Not spam".
+
+**Legitimate requests get blocked, or the site behaves oddly for some visitors**
+This host has **Imunify** and a **Web Application Firewall** installed. Neither
+needs configuring for this app, but if real traffic is being refused, check the
+firewall's logs in the panel before blaming the application, and ask the
+provider to whitelist the rule that fired.
+
+**Changes to `NEXT_PUBLIC_…` in Plesk do nothing**
+Those values are baked into the build. Change the GitHub repository variable
+(Part E) and deploy a new build.
+
+**The sitemap, robots.txt or share previews show the wrong domain**
 Same cause: `NEXT_PUBLIC_SITE_URL` at build time. Rebuild.
+
+**Plesk offers "Add Subdomain" but not "Add Domain"**
+The subscription is at its one-domain limit. The **"Plesk Extra Accounts"**
+add-on (Rs. 194/month, in the provider's client area under
+**Upgrade/Downgrade**) is what adds a second website. Part A.
 
 ---
 
@@ -480,22 +794,41 @@ Same cause: `NEXT_PUBLIC_SITE_URL` at build time. Rebuild.
 
 - Build locally: `npm run build && node scripts/package-standalone.mjs` →
   `dist/lankasave-hosting/` + `dist/lankasave-hosting-<version>-<commit>.tar.gz`
-  (+ `.zip` when a zip tool exists). A Windows build contains Windows `sharp`
-  binaries — for local testing only.
+  (plus `.zip` when a zip tool exists). A Windows build contains Windows `sharp`
+  binaries — local testing only, never upload it.
 - Test the bundle locally: in `dist/lankasave-hosting`,
-  `PORT=3130 HOSTNAME=127.0.0.1 BETTER_AUTH_URL=http://localhost:3130 DATABASE_URL=… BETTER_AUTH_SECRET=… EMAIL_TRANSPORT=console node app.js`.
+  `PORT=3130 HOSTNAME=127.0.0.1 BETTER_AUTH_URL=http://localhost:3130 DATABASE_URL=… BETTER_AUTH_SECRET=… EMAIL_TRANSPORT=console SMTP_HOST=localhost EMAIL_FROM="LankaSave <no-reply@localhost>" node app.js`
+  — `app.js` refuses to start without `SMTP_HOST` and `EMAIL_FROM`, and it
+  requires an `https://` `BETTER_AUTH_URL`, so a plain `http://localhost` run
+  will exit with `FATAL: refusing to start.` That is expected: run `server/server.js`
+  directly to bypass the boot checks for local testing.
+- `scripts/passenger-app.cjs` becomes `app.js` in the bundle. It holds the boot
+  environment checks (`SMTP_HOST`, `EMAIL_FROM`, an `https://`
+  `BETTER_AUTH_URL`) — deliberately not inside the app modules, because
+  `next build` imports those with `NODE_ENV=production` and a `process.exit()`
+  there would kill the build too. Its header comment still explains the
+  `server/` split in terms of CloudLinux's cPanel Node.js selector; that
+  reasoning is specific to cPanel and does not describe this host (see Part E).
 - `next.config.ts` sets `output: "standalone"` except on Netlify
-  (`NETLIFY=true`), where Netlify's Next.js runtime picks its own output mode.
+  (`NETLIFY=true`), where Netlify's Next.js runtime chooses its own output mode.
 - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_ACCOUNTS_ENABLED` and `SITE_NOINDEX` are
   read at build time. Everything else is read at runtime from the panel.
-- The packaging script removes any `.env*` file from the standalone output, so
+- The packaging script strips every `.env*` file from the standalone output, so
   local secrets never reach the bundle.
 - Server-side packages (better-auth, drizzle-orm, mysql2, nodemailer) are
   compiled into `server/.next/server/chunks`; `server/node_modules` only holds
   Next.js, React and sharp.
-- `/api/health` returns `{ ok, time, version }` (version from `package.json`),
-  `Cache-Control: no-store`, no database call.
-- CI: `.github/workflows/build.yml` (type-check, lint, unit tests — the MySQL
-  integration suite skips without `DATABASE_URL` — build, package, upload
-  `dist/*.tar.gz`, kept 14 days).
-- All environment variables: `.env.example`.
+- `/api/health` returns `{ ok, time }` with `Cache-Control: no-store` and no
+  database call. No version field: it would only tell a passer-by which CVEs to
+  try. (`README.txt` does carry the version and commit — which is exactly why it
+  must not be web-readable; Part F.3.)
+- Rate limits live in MySQL (`rate_limit`), not in memory, because Passenger
+  restarts and idles the Node process. Client IP comes from `x-forwarded-for`,
+  with `TRUSTED_PROXIES` as the hop list to skip (`src/lib/auth.ts`).
+- CI: `.github/workflows/build.yml` — runs on **every branch** on Node **24**,
+  generates Next route types, type-checks, lints, migrates and tests against a
+  **MySQL 8.4 service container** (unit + integration), builds, and — **only on
+  `main`** — packages and uploads `dist/*.tar.gz`, kept 14 days.
+- All environment variables: `.env.example`. Note that it still describes
+  `TRUSTED_PROXIES` as optional and refers to cPanel in places; on this host it
+  is required (Part F.5).
