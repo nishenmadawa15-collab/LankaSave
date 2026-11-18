@@ -3,7 +3,9 @@
 import { matchPlans, type LiquidityNeed, type LossTolerance } from "@/lib/plans";
 import { isNegativeRate, parseRatePct, type Product } from "@/lib/products";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { getPlanInfo, getPlanReason } from "@/lib/i18n/planLabels";
+import Provenance from "../Provenance";
 
 export default function PlanMatches({
   liquidityNeed,
@@ -59,7 +61,9 @@ export default function PlanMatches({
             <p className="mt-2 text-xs text-ink-muted">{info.purpose}</p>
             <p className="mt-2 text-xs font-medium text-ink">{reason}</p>
 
-            {plan.eligible && <CandidateList products={plan.candidateProducts} bestRateLabel={pm.bestRate} />}
+            {plan.eligible && (
+              <CandidateList products={plan.candidateProducts} bestRateLabel={pm.bestRate} strings={dict.products} />
+            )}
 
             <p className="mt-3 text-xs text-ink-muted">{info.limitation}</p>
           </div>
@@ -70,7 +74,15 @@ export default function PlanMatches({
   );
 }
 
-function CandidateList({ products, bestRateLabel }: { products: Product[]; bestRateLabel: string }) {
+function CandidateList({
+  products,
+  bestRateLabel,
+  strings,
+}: {
+  products: Product[];
+  bestRateLabel: string;
+  strings: Dictionary["products"];
+}) {
   const positiveRates = products.map((p) => parseRatePct(p.rate)).filter((r) => r > 0);
   const maxRate = Math.max(...positiveRates, 0.0001);
 
@@ -104,6 +116,7 @@ function CandidateList({ products, bestRateLabel }: { products: Product[]; bestR
                 />
               </div>
             )}
+            <Provenance product={product} strings={strings} />
           </li>
         );
       })}

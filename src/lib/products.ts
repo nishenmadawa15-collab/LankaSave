@@ -63,12 +63,12 @@ export const products: Product[] = [
     kind: "fixed-deposit",
     rate: "10.00%",
     basis: "Annual rate and AER; paid at maturity",
-    date: "Effective 22 July 2026",
-    note: "Standard minimum not confirmed in the inspected table — verify with provider.",
-    // Rate confirmed: FD paid at maturity, "12 MONTHS 10.00, AER 10.00".
-    // The page now states "w.e.f. 21.10.2026", so the effective date above is
-    // stale even though the rate is unchanged — left as-is for a human to resolve.
-    source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-11-17" },
+    date: "Effective 21 October 2026",
+    note: "Standard minimum not stated for this term — verify with provider.",
+    // "12 MONTHS 10.00, AER 10.00" under "w.e.f. 21.10.2026" — rate, AER and
+    // date all match. The page states a minimum only for the 5- and 7-month
+    // terms (LKR 0.5 million), so none is claimed here.
+    source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-11-18" },
   },
   {
     provider: "NSB",
@@ -82,43 +82,46 @@ export const products: Product[] = [
     // "Term Deposits W.E.F. 02/06/2026" — rate, minimum and date all match.
     source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-11-17" },
   },
-  // The three NDB Wealth rows below carry no `source` on purpose (checked
-  // 2026-11-17). NDB Wealth publishes fund returns on its own site, but nothing
-  // it publishes corroborates these figures or the 1 October 2026 date:
-  //   - ndbwealth.com homepage, "As at 2026-11-16, Return YTD (Non Annualized)":
-  //     Money Fund 7.3%, Money Plus Fund 7.3%, Growth Fund -4.0%.
-  //   - October factsheets, "31-Oct-26": Money Fund YTD 6.88%, Money Plus Fund
-  //     6.91%, Growth Fund -10.58%.
-  // The issuer also names these funds "Money Fund" and "Money Plus Fund", not
-  // "Money Market (Plus) Fund". Both the live table and the factsheets are dated
-  // snapshots that have moved on, so neither verifies a 1 October 2026 figure.
-  // Rates, dates and names left untouched for a human to resolve; the UI says
-  // "source not verified" rather than linking to a page that disagrees.
+  // The three NDB Wealth rows come from the issuer's own live "Fund Prices (LKR)"
+  // table on ndbwealth.com, read 2026-11-18, which was headed
+  // "As at 2026-11-17 | Return YTD (Non Annualized)" — the same measure as the
+  // `basis` below, which is why that table and not the monthly factsheets is the
+  // source here. The factsheets state a differently-measured YTD yield (31-Oct-26:
+  // 6.88 / 6.91 / -10.58) and the two are not interchangeable; mixing them would
+  // put a number next to a basis it does not belong to.
+  //
+  // These are live fund figures, not contracted rates: they move every day, so the
+  // row carries the issuer's own as-at date and the date it was read. The fund
+  // names below are the issuer's ("Money Fund", "Money Plus Fund"), not the
+  // "Money Market" wording used earlier.
   {
     provider: "NDB Wealth",
-    category: "Money Market Fund",
+    category: "Money Fund",
     kind: "money-market-fund",
-    rate: "6.1%",
+    rate: "7.3%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 1 October 2026",
+    date: "As at 17 November 2026",
     note: "Variable fund return, not a contracted deposit rate.",
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
   },
   {
     provider: "NDB Wealth",
-    category: "Money Market Plus Fund",
+    category: "Money Plus Fund",
     kind: "money-market-fund",
-    rate: "6.2%",
+    rate: "7.4%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 1 October 2026",
+    date: "As at 17 November 2026",
     note: "Verify fund minimum, fees and redemption terms.",
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
   },
   {
     provider: "NDB Wealth",
     category: "Growth Fund",
     kind: "growth-fund",
-    rate: "-8.0%",
+    rate: "-4.3%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 1 October 2026",
+    date: "As at 17 November 2026",
     note: "Evidence that growth investments can lose value.",
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
   },
 ];
