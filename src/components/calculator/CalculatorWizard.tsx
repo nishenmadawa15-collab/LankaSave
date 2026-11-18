@@ -11,6 +11,7 @@ import {
   useState,
   type ReactElement,
 } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, animate, m, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { caretAfterSignificant, fixMoney, groupMoney, sanitizeMoney, significantBefore } from "@/lib/moneyInput";
 import {
@@ -29,9 +30,14 @@ import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
 import { ACCOUNTS_ENABLED } from "@/components/account/config";
 import { takeOpenPlan, takeReturnForm } from "@/components/account/openPlan";
-import SaveToAccount, { type LoadedPlanRef } from "@/components/account/SaveToAccount";
+import type { LoadedPlanRef } from "@/components/account/SaveToAccount";
 import PlanMatches from "./PlanMatches";
 import ProjectionChart from "./ProjectionChart";
+
+// Only reached on the review step, and only when accounts are on — and it is the
+// calculator's one route to better-auth's 41 KB browser client, so it is fetched
+// on render rather than bundled into the homepage's first load.
+const SaveToAccount = dynamic(() => import("@/components/account/SaveToAccount"));
 
 interface FormState {
   targetAmount: string;

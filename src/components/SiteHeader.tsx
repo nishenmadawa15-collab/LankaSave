@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -9,14 +10,21 @@ import { usePathname } from "next/navigation";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { ACCOUNTS_ENABLED } from "./account/config";
-import {
-  AccountLocaleSync,
-  HeaderAccountDesktop,
-  HeaderAccountMobile,
-  HeaderAccountUtilityText,
-} from "./account/HeaderAccount";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
 import { stripLocale } from "@/lib/i18n/routes";
+
+// The account controls reach better-auth, whose browser client is 41 KB. A
+// static import would put that in the first-load JS of every page that has a
+// header — which, while ACCOUNTS_ENABLED is off, is every page, none of which
+// ever renders them. Fetched on render instead, so it is only downloaded where
+// it is used. The desktop control lands inside the measured actions container,
+// and that container is observed by the nav-fit ResizeObserver below, so the nav
+// re-measures itself when the account button arrives a moment after hydration.
+const accountHeader = () => import("./account/HeaderAccount");
+const HeaderAccountDesktop = dynamic(() => accountHeader().then((m) => m.HeaderAccountDesktop));
+const HeaderAccountMobile = dynamic(() => accountHeader().then((m) => m.HeaderAccountMobile));
+const HeaderAccountUtilityText = dynamic(() => accountHeader().then((m) => m.HeaderAccountUtilityText));
+const AccountLocaleSync = dynamic(() => accountHeader().then((m) => m.AccountLocaleSync));
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);

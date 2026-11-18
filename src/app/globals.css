@@ -157,6 +157,18 @@ html:lang(ta) :is(h1, h2, h3, h4) {
   transform: none;
 }
 
+/* Nothing will ever set data-shown without JavaScript, so without this the
+   revealed content would stay invisible for a reader whose JS never arrives.
+   ponytail: browsers too old for the `scripting` media feature (pre-2023) with
+   JS switched off still see nothing; a <noscript><style> in the document head
+   would cover those too, if any ever turn up. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 [data-reveal-group] > [data-reveal] {
   transition-delay: calc(var(--reveal-delay, 0s) + var(--reveal-stagger, 0s) * var(--reveal-i, 0));
 }
