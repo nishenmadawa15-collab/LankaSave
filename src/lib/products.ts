@@ -55,7 +55,7 @@ export const products: Product[] = [
     note: "Standard FD minimum LKR 5,000.",
     // Ordinary LKR FD table: "12 Months 8.50% (8.50% AER) at maturity",
     // "Minimum deposit Rs. 5,000/-", "w.e.f 09th June 2026" — all three match.
-    source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-11-17" },
+    source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-11-18" },
   },
   {
     provider: "Seylan Bank",
@@ -80,7 +80,7 @@ export const products: Product[] = [
     note: "Minimum LKR 1,000.",
     // "Fixed Deposit 12 Months | 1000/- | 07.25 ... | 07.25" under the heading
     // "Term Deposits W.E.F. 02/06/2026" — rate, minimum and date all match.
-    source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-11-17" },
+    source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-11-18" },
   },
   // The three NDB Wealth rows come from the issuer's own live "Fund Prices (LKR)"
   // table on ndbwealth.com, read 2026-11-18, which was headed
