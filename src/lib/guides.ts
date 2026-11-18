@@ -13,6 +13,15 @@ export interface Guide {
   title: string;
   summary: string;
   readMinutes: number;
+  /**
+   * ISO 8601 date (YYYY-MM-DD) the guide's text was written, which is what the
+   * Article's `datePublished` declares. Taken from this file's own git history
+   * ("Add plan export (CSV/PDF) and real learning guide content", 2026-10-08),
+   * not from a launch date: the text is what the date is about. A guide whose
+   * prose is later rewritten gets a new date here, and the structured data
+   * follows.
+   */
+  writtenOn: string;
   sections: GuideSection[];
 }
 
@@ -23,6 +32,7 @@ export const guides: Guide[] = [
     summary:
       "What it actually takes to reach a round-number goal from ordinary take-home pay — and the habits that make or break it.",
     readMinutes: 5,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "Why LKR 1 million is a useful benchmark, not a magic number",
@@ -59,6 +69,7 @@ export const guides: Guide[] = [
     summary:
       "The same fixed deposit, two different interest structures — and why the choice depends on whether you need income now or growth later.",
     readMinutes: 4,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "The same deposit, two payout structures",
@@ -95,6 +106,7 @@ export const guides: Guide[] = [
     summary:
       "Why two deposits with the same quoted rate can pay you different amounts — and the one figure that lets you compare them honestly.",
     readMinutes: 4,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "The quoted rate isn't always what you earn",
@@ -129,6 +141,7 @@ export const guides: Guide[] = [
     summary:
       "Both promise easy access to your cash with a return above a savings account — but one is a bank deposit and the other isn't.",
     readMinutes: 5,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "Two different legal structures",
@@ -164,6 +177,7 @@ export const guides: Guide[] = [
     summary:
       "The price on the scale isn't the price you pay, and it isn't the price you'll get back — here's what sits in between.",
     readMinutes: 4,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "What you're actually buying",
@@ -198,6 +212,7 @@ export const guides: Guide[] = [
     summary:
       "The one savings goal that should usually come before the others — sized right, and kept somewhere you can actually reach it.",
     readMinutes: 4,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "What counts as an emergency",
@@ -232,6 +247,7 @@ export const guides: Guide[] = [
     summary:
       "The number on your statement and the number that matters are not the same — two adjustments worth making before you trust a plan.",
     readMinutes: 5,
+    writtenOn: "2026-10-08",
     sections: [
       {
         heading: "Nominal versus real return",

@@ -74,7 +74,16 @@ export function isIndexable(env: Record<string, string | undefined>, siteUrl: st
 export const SITE_INDEXABLE = isIndexable(process.env, SITE_URL);
 
 /** Public, crawlable routes (besides the individual guides). */
-export const PUBLIC_ROUTES = ["/", "/guides", "/privacy", "/terms"] as const;
+export const PUBLIC_ROUTES = [
+  "/",
+  "/guides",
+  "/about",
+  "/methodology",
+  "/editorial",
+  "/contact",
+  "/privacy",
+  "/terms",
+] as const;
 
 /** Private or utility routes that must never be indexed. */
 export const PRIVATE_ROUTE_PREFIXES = [
@@ -112,6 +121,11 @@ export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated
     { path: "/", changeFrequency: "weekly", priority: 1 },
     { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
     ...guideSlugs.map((slug) => ({ path: `/guides/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    // The trust pages carry no version date of their own, so no lastModified.
+    { path: "/about", changeFrequency: "yearly" as const, priority: 0.5 },
+    { path: "/methodology", changeFrequency: "yearly" as const, priority: 0.5 },
+    { path: "/editorial", changeFrequency: "yearly" as const, priority: 0.5 },
+    { path: "/contact", changeFrequency: "yearly" as const, priority: 0.5 },
     { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
     { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
   ];

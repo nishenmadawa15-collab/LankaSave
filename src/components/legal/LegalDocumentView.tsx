@@ -14,27 +14,33 @@ const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
 };
 
 /**
- * Privacy policy / terms of use. The document, UI strings and draft notices
- * arrive from the server component, which reads only this URL's language — so
- * the other two translations of the document never reach the browser.
+ * One long-form document page: the privacy policy and terms of use, and the
+ * trust pages (about, methodology, editorial policy, contact). The document, UI
+ * strings and draft notices arrive from the server component, which reads only
+ * this URL's language — so the other two translations never reach the browser.
+ *
+ * `kind` is set for the two legal documents only; they additionally carry the
+ * draft notice, the translation note, the [[placeholder]] key, the version date
+ * and a cross-link to each other. The trust pages have none of those: they are
+ * plain prose with no legal effect and no placeholders left in them.
  */
 export default function LegalDocumentView({
   kind,
   locale,
   doc,
   ui,
-  notices,
+  notices = [],
 }: {
-  kind: LegalKind;
+  kind?: LegalKind;
   locale: Locale;
   doc: LegalDocument;
   ui: LegalUi;
   /** The draft notice in all three languages, shown together at the top. */
-  notices: { locale: Locale; text: string }[];
+  notices?: { locale: Locale; text: string }[];
 }) {
   const path = (p = "/") => localePath(locale, p);
-  const other = OTHER[kind];
-  const otherTitle = other.kind === "privacy" ? ui.privacyLink : ui.termsLink;
+  const other = kind ? OTHER[kind] : null;
+  const otherTitle = other?.kind === "privacy" ? ui.privacyLink : ui.termsLink;
 
   return (
     <div lang={locale === "en" ? undefined : locale}>
@@ -48,27 +54,31 @@ export default function LegalDocumentView({
           </Link>
           <h1 className="mt-6 text-3xl font-extrabold leading-tight sm:text-[2.6rem]">{doc.title}</h1>
           <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{doc.summary}</p>
-          <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-            {ui.lastUpdatedLabel}: {ui.lastUpdatedDate}
-          </p>
+          {kind && (
+            <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+              {ui.lastUpdatedLabel}: {ui.lastUpdatedDate}
+            </p>
+          )}
         </div>
       </header>
 
       <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        {/* Draft notice — always shown in all three languages. */}
-        <div
-          role="note"
-          className="space-y-1.5 rounded-xl border-2 border-dashed border-warn/60 bg-warn-soft px-4 py-3 text-sm font-semibold leading-relaxed text-warn"
-        >
-          {notices.map((notice) => (
-            <p key={notice.locale} lang={notice.locale}>
-              {notice.text}
-            </p>
-          ))}
-        </div>
+        {/* Draft notice — the legal pages pass it, and always in all three languages. */}
+        {notices.length > 0 && (
+          <div
+            role="note"
+            className="space-y-1.5 rounded-xl border-2 border-dashed border-warn/60 bg-warn-soft px-4 py-3 text-sm font-semibold leading-relaxed text-warn"
+          >
+            {notices.map((notice) => (
+              <p key={notice.locale} lang={notice.locale}>
+                {notice.text}
+              </p>
+            ))}
+          </div>
+        )}
 
-        {ui.translationNote && (
+        {kind && ui.translationNote && (
           <p
             role="note"
             className="mt-4 rounded-xl border border-dashed border-gold/60 bg-surface-card px-4 py-3 text-sm leading-relaxed text-ink-muted"
@@ -77,9 +87,11 @@ export default function LegalDocumentView({
           </p>
         )}
 
-        <p className="mt-4 text-xs leading-relaxed text-ink-muted">
-          <mark className="rounded bg-gold/30 px-1 text-ink">[…]</mark> {ui.placeholderNote}
-        </p>
+        {kind && (
+          <p className="mt-4 text-xs leading-relaxed text-ink-muted">
+            <mark className="rounded bg-gold/30 px-1 text-ink">[…]</mark> {ui.placeholderNote}
+          </p>
+        )}
 
         <section aria-labelledby="legal-in-short" className="mt-10 rounded-2xl border border-border-soft bg-accent-soft/60 p-5 sm:p-6">
           <h2 id="legal-in-short" className="text-lg font-bold text-ink">
@@ -132,15 +144,17 @@ export default function LegalDocumentView({
           ))}
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-border-soft pt-8">
-          <span className="text-sm text-ink-muted">{ui.alsoRead}:</span>
-          <Link
-            href={path(other.href)}
-            className="inline-flex min-h-11 items-center rounded-full border border-border-soft bg-surface-card px-5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-accent-soft"
-          >
-            {otherTitle}
-          </Link>
-        </div>
+        {other && (
+          <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-border-soft pt-8">
+            <span className="text-sm text-ink-muted">{ui.alsoRead}:</span>
+            <Link
+              href={path(other.href)}
+              className="inline-flex min-h-11 items-center rounded-full border border-border-soft bg-surface-card px-5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-accent-soft"
+            >
+              {otherTitle}
+            </Link>
+          </div>
+        )}
       </article>
     </div>
   );

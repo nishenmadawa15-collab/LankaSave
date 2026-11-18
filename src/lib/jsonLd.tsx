@@ -3,14 +3,18 @@
 // HARD RULE: every value here must come from content that already exists in the
 // repo and is visible to the reader. Nothing is invented to satisfy a schema.
 // Deliberately absent, because the site has no honest source for them:
-//   - aggregateRating / review / ratingValue — there are no reviews at all (the
-//     homepage says so: dictionary.*.ts → reviews.noReviews).
-//   - datePublished / dateModified on guides — src/lib/guides.ts carries no
-//     dates. The legal pages DO have one (LEGAL_LAST_UPDATED), so they declare it.
+//   - aggregateRating / review / ratingValue — there are no reviews at all, and
+//     nowhere on the site collects one.
+//   - dateModified on guides — no guide's prose has been rewritten since it was
+//     written, so there is nothing to declare that datePublished does not
+//     already say. A rewritten guide gets a new writtenOn and this comment goes.
 //   - FAQPage — no page has question-and-answer content; guide sections are
 //     headings with prose, not Q&A pairs.
-//   - sameAs / contactPoint / address / telephone — no social or contact details
-//     exist yet (the legal text still has [[placeholder]] markers for them).
+//   - sameAs / contactPoint / address / telephone — there is no social account,
+//     postal address or phone line, and the one email address (infoContent.ts)
+//     is a pre-launch placeholder whose mailbox does not exist yet, so it is not
+//     declared as machine-readable contact data. The legal text still carries
+//     [[placeholder]] markers for the rest.
 //   - potentialAction / SearchAction — the site has no search.
 //
 // Rendered by server components only, so none of this reaches the client bundle,
@@ -124,11 +128,14 @@ export function guidesIndexNodes(
  * `author` is the organization, not a person: the guides are the site's own
  * original explainers (src/lib/guides.ts) and no page carries a byline, so
  * there is no person to name.
+ *
+ * `datePublished` comes from the guide's own `writtenOn`, which is why Google
+ * no longer warns about a dateless Article.
  */
 export function guideArticleNodes(
   locale: Locale,
   contentLocale: Locale,
-  guide: { slug: string; title: string; summary: string },
+  guide: { slug: string; title: string; summary: string; writtenOn: string },
   guidesLabel: string,
 ): Node[] {
   const url = absoluteUrl(localePath(locale, `/guides/${guide.slug}`));
@@ -139,6 +146,10 @@ export function guideArticleNodes(
       url,
       headline: guide.title,
       description: guide.summary,
+      // The date the English text was written (src/lib/guides.ts). A translation
+      // of it is the same article in another language, not a newer one, so the
+      // date does not move when `contentLocale` differs.
+      datePublished: guide.writtenOn,
       inLanguage: contentLocale,
       isPartOf: { "@id": WEBSITE_ID },
       mainEntityOfPage: url,
@@ -153,12 +164,17 @@ export function guideArticleNodes(
   ];
 }
 
-/** A legal document (privacy or terms), plus the trail to it. */
-export function legalPageNodes(
+/**
+ * A single standing page — the legal documents and the trust pages (about,
+ * methodology, editorial policy, contact) — plus the trail to it. WebPage, the
+ * same type for all of them: `dateModified` is only passed where the document
+ * itself carries a version date.
+ */
+export function docPageNodes(
   locale: Locale,
-  path: "/privacy" | "/terms",
+  path: string,
   doc: { title: string; summary: string },
-  dateModified: string,
+  dateModified?: string,
 ): Node[] {
   const url = absoluteUrl(localePath(locale, path));
   return [
@@ -169,7 +185,7 @@ export function legalPageNodes(
       name: doc.title,
       description: doc.summary,
       inLanguage: locale,
-      dateModified,
+      ...(dateModified ? { dateModified } : {}),
       isPartOf: { "@id": WEBSITE_ID },
       breadcrumb: { "@id": `${url}#breadcrumb` },
       publisher: { "@id": ORGANIZATION_ID },

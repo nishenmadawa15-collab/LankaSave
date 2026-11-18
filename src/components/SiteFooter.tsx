@@ -7,6 +7,7 @@ import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { legalUi } from "@/lib/legalContent";
+import { infoNav } from "@/lib/infoContent";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 /** `reserveMobileBar`: leave room under the footer for the homepage's fixed mobile action bar. */
@@ -15,14 +16,14 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
   const { locale } = useLocale();
   const path = useLocalePath();
   const legal = legalUi[locale];
+  const info = infoNav[locale];
 
   const linkClass = "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white";
 
+  // No id on the footer any more: "Methodology" in the nav is a real page
+  // (/methodology), not an anchor to this element.
   return (
-    <footer
-      id="methodology"
-      className={`bg-hero relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}
-    >
+    <footer className={`bg-hero relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
 
@@ -49,17 +50,17 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
             <h3 className="text-sm font-bold text-gold">{dict.footer.planningToolsHeading}</h3>
             <ul className="mt-3 space-y-1 text-sm">
               <li>
-                <Link href="/#calculator" className={linkClass}>
+                <Link href={`${path()}#calculator`} className={linkClass}>
                   {dict.footer.planningToolsBudget}
                 </Link>
               </li>
               <li>
-                <Link href="/#products" className={linkClass}>
+                <Link href={`${path()}#products`} className={linkClass}>
                   {dict.footer.planningToolsProducts}
                 </Link>
               </li>
               <li>
-                <Link href="/#learning" className={linkClass}>
+                <Link href={`${path()}#learning`} className={linkClass}>
                   {dict.footer.planningToolsLearning}
                 </Link>
               </li>
@@ -77,6 +78,30 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
         </div>
 
         <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
+          <nav aria-label={info.heading} className="mb-3">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
+              <li>
+                <Link href={path("/about")} className={linkClass}>
+                  {info.about}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/methodology")} className={linkClass}>
+                  {info.methodology}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/editorial")} className={linkClass}>
+                  {info.editorial}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/contact")} className={linkClass}>
+                  {info.contact}
+                </Link>
+              </li>
+            </ul>
+          </nav>
           <nav aria-label={legal.legalHeading} className="mb-4">
             <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
               <li>

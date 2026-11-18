@@ -68,20 +68,29 @@ export default function SiteHeader() {
   // but is invisible and inert.
   const desktopHidden = navFits ? "" : "lg:pointer-events-none lg:invisible lg:absolute lg:left-0 lg:top-0";
 
-  // Same order as the sections on the homepage, so the highlight moves left to right.
+  // Same order as the sections on the homepage, so the highlight moves left to
+  // right. `page: true` is a page of its own rather than a homepage section, so
+  // it takes no part in the active-section underline (and works off the
+  // homepage, which the old "#methodology" anchor did not).
   const navLinks = [
-    { id: "products", href: "/#products", label: dict.nav.products },
-    { id: "how-it-works", href: "/#how-it-works", label: dict.nav.howItWorks },
-    { id: "learning", href: "/#learning", label: dict.nav.learning },
-    { id: "reviews", href: "/#reviews", label: dict.nav.reviews },
-    { id: "methodology", href: "#methodology", label: dict.nav.methodology },
+    { id: "products", href: `${path()}#products`, label: dict.nav.products, page: false },
+    { id: "how-it-works", href: `${path()}#how-it-works`, label: dict.nav.howItWorks, page: false },
+    { id: "learning", href: `${path()}#learning`, label: dict.nav.learning, page: false },
+    { id: "methodology", href: path("/methodology"), label: dict.nav.methodology, page: true },
   ];
   // On the homepage the header doubles as the "you are here" indicator. The
   // homepage is served at /en, /si and /ta — "/" only redirects — so the locale
   // segment has to come off before the comparison.
-  const isHome = stripLocale(usePathname()) === "/";
+  const currentPath = stripLocale(usePathname());
+  const isHome = currentPath === "/";
+  // A page of its own gets aria-current="page" when you are on it; a homepage
+  // section gets "location" while it is the one in view.
+  const ariaCurrent = (link: (typeof navLinks)[number]) => {
+    if (link.page) return stripLocale(link.href) === currentPath ? "page" : undefined;
+    return activeSection === link.id ? "location" : undefined;
+  };
   const activeSection = useActiveSection(
-    navLinks.map((l) => l.id),
+    navLinks.filter((l) => !l.page).map((l) => l.id),
     isHome
   );
 
@@ -167,7 +176,7 @@ export default function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 data-nav-id={link.id}
-                aria-current={activeSection === link.id ? "location" : undefined}
+                aria-current={ariaCurrent(link)}
                 className={`relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors motion-safe:duration-150 hover:bg-accent-soft hover:text-ink ${
                   activeSection === link.id ? "text-primary" : "text-ink-muted"
                 }`}
@@ -184,7 +193,7 @@ export default function SiteHeader() {
           <div ref={actionsRef} inert={!navFits} className={`hidden shrink-0 items-center gap-3 lg:flex ${desktopHidden}`}>
             {ACCOUNTS_ENABLED && <HeaderAccountDesktop />}
             <Link
-              href="/#calculator"
+              href={`${path()}#calculator`}
               className="group inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gold px-5 text-sm font-bold text-gold-foreground shadow-sm shadow-gold/30 transition-all motion-safe:duration-150 hover:bg-gold-hover hover:shadow-md motion-safe:hover:-translate-y-0.5"
             >
               {dict.header.planMyGoal}
@@ -228,7 +237,7 @@ export default function SiteHeader() {
                     ref={index === 0 ? firstMenuLinkRef : undefined}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    aria-current={activeSection === link.id ? "location" : undefined}
+                    aria-current={ariaCurrent(link)}
                     className={`flex min-h-12 items-center justify-between rounded-xl px-4 text-base font-semibold hover:bg-accent-soft ${
                       activeSection === link.id ? "bg-accent-soft text-primary" : "text-ink"
                     }`}
@@ -251,7 +260,7 @@ export default function SiteHeader() {
                   <span className="text-xs font-medium text-ink-muted">{dict.header.mobileAccountsLine}</span>
                 )}
                 <Link
-                  href="/#calculator"
+                  href={`${path()}#calculator`}
                   onClick={() => setMenuOpen(false)}
                   className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-5 text-base font-bold text-gold-foreground"
                 >

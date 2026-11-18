@@ -277,30 +277,6 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
             </Reveal>
           </div>
         </section>
-
-        {/* Reviews */}
-        <section id="reviews" className="py-14 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeading title={dict.reviews.heading} />
-            <Reveal className="mt-8">
-              <div className="rounded-3xl border border-dashed border-border-soft bg-surface-card p-8 text-center sm:p-12">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-primary">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6">
-                    <path
-                      d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                <p className="mt-4 font-semibold text-ink">{dict.reviews.noReviews}</p>
-                <p className="mt-2 text-sm text-ink-muted">{dict.reviews.noReviewsDetail}</p>
-              </div>
-            </Reveal>
-          </div>
-        </section>
       </main>
 
       <SiteFooter reserveMobileBar />

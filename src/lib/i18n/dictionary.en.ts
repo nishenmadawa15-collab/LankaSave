@@ -241,7 +241,6 @@ const en: Dictionary = {
     howItWorks: "How it works",
     products: "Verified products",
     learning: "Learning",
-    reviews: "Reviews",
     methodology: "Methodology",
   },
   header: {
@@ -322,19 +321,12 @@ const en: Dictionary = {
       { title: "Select and inspect a plan", detail: "See candidate products, assumptions, fees and stress scenarios before choosing." },
       { title: "Download or save", detail: "A dated PDF/CSV of the exact plan you selected." },
       { title: "Update progress", detail: "Track actual contributions against the original forecast." },
-      { title: "Review your experience", detail: "Share a genuine review once you've used the planner." },
     ],
   },
   learning: {
     heading: "Learning guides",
     paragraph: "Original, Sri Lanka-specific explanations written to stay accurate over time — not a thin page generated for every salary amount.",
     minRead: "{n} min read",
-  },
-  reviews: {
-    heading: "User reviews",
-    noReviews: "No reviews yet.",
-    noReviewsDetail:
-      "LankaSave hasn't launched. Once signed-in users complete a planning session, genuine reviews will appear here — rating, date and review type always shown, never prefilled or purchased.",
   },
   footer: {
     tagline: "A provider-neutral savings and investment goal planner for Sri Lanka. Research and product specification stage — not yet a deployed service.",

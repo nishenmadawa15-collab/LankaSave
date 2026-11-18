@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { guides } from "./guides";
+import { aboutContent, contactContent, editorialContent, infoNav, methodologyContent } from "./infoContent";
 import { LEGAL_LAST_UPDATED, legalUi, privacyContent, splitPlaceholders, termsContent } from "./legalContent";
 import { LOCALES } from "./i18n/locale";
 import {
@@ -51,15 +52,17 @@ describe("buildSitemap", () => {
   );
   const urls = entries.map((e) => e.url);
 
-  it("lists home, guides, every guide, privacy and terms in every language", () => {
+  it("lists home, guides, every guide, the trust pages, privacy and terms in every language", () => {
     for (const locale of LOCALES) {
       expect(urls).toContain(`${site}/${locale}`);
       expect(urls).toContain(`${site}/${locale}/guides`);
       for (const g of guides) expect(urls).toContain(`${site}/${locale}/guides/${g.slug}`);
-      expect(urls).toContain(`${site}/${locale}/privacy`);
-      expect(urls).toContain(`${site}/${locale}/terms`);
+      for (const path of ["about", "methodology", "editorial", "contact", "privacy", "terms"]) {
+        expect(urls).toContain(`${site}/${locale}/${path}`);
+      }
     }
-    expect(urls).toHaveLength((guides.length + 4) * LOCALES.length);
+    // home + guides index + guides + four trust pages + privacy + terms
+    expect(urls).toHaveLength((guides.length + 8) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
   });
 
@@ -101,9 +104,11 @@ describe("buildRobots", () => {
   });
 });
 
-describe("legal content", () => {
+describe("legal and trust-page content", () => {
+  const documents = [privacyContent, termsContent, aboutContent, methodologyContent, editorialContent, contactContent];
+
   it("has the same section structure in every language", () => {
-    for (const content of [privacyContent, termsContent]) {
+    for (const content of documents) {
       const ids = content.en.sections.map((s) => s.id);
       for (const locale of LOCALES) {
         expect(content[locale].sections.map((s) => s.id)).toEqual(ids);
@@ -126,8 +131,19 @@ describe("legal content", () => {
   it("has a draft notice in every language and no empty strings", () => {
     for (const locale of LOCALES) {
       expect(legalUi[locale].draftNotice.length).toBeGreaterThan(10);
-      const json = JSON.stringify([legalUi[locale], privacyContent[locale], termsContent[locale]]);
+      const json = JSON.stringify([legalUi[locale], infoNav[locale], ...documents.map((d) => d[locale])]);
       expect(json).not.toMatch(/""/);
+    }
+  });
+
+  // The trust pages are rendered without the legal pages' "[…] is a placeholder"
+  // key, so a [[marker]] left in one would reach a reader unexplained.
+  it("leaves no [[placeholder]] in the trust pages, and gives the contact address in every language", () => {
+    for (const locale of LOCALES) {
+      for (const content of [aboutContent, methodologyContent, editorialContent, contactContent]) {
+        expect(JSON.stringify(content[locale])).not.toMatch(/\[\[/);
+      }
+      expect(JSON.stringify(contactContent[locale])).toContain("hello@lankasave.lk");
     }
   });
 

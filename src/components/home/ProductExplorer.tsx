@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { isNegativeRate, products, type Product, type ProductKind } from "@/lib/products";
+import { isNegativeRate, products, type ProductKind } from "@/lib/products";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import Provenance from "../Provenance";
 

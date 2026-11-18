@@ -23,7 +23,6 @@ export interface Dictionary {
     howItWorks: string;
     products: string;
     learning: string;
-    reviews: string;
     methodology: string;
   };
   header: {
@@ -96,11 +95,6 @@ export interface Dictionary {
     heading: string;
     paragraph: string;
     minRead: string; // "{n} min read" — {n} replaced at render time
-  };
-  reviews: {
-    heading: string;
-    noReviews: string;
-    noReviewsDetail: string;
   };
   footer: {
     tagline: string;
