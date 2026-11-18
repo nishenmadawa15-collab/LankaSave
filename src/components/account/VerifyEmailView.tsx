@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useLocalePath } from "@/lib/i18n/useLocalePath";
 import { runAuth } from "./authErrors";
 import { stripTokenFromUrl, useLinkToken } from "./linkToken";
 import { AuthShell, LoadingState, Notice, ResultIcon, primaryButton, secondaryButton, TextField, textLink } from "./ui";
@@ -12,6 +13,7 @@ type Status = "verifying" | "success" | "expired" | "invalid" | "missing" | "rat
 
 export default function VerifyEmailView({ token: queryToken }: { token?: string }) {
   const dict = useDictionary();
+  const path = useLocalePath();
   const a = dict.account;
   const v = a.verify;
   // The token normally arrives in the URL fragment, which only exists client-side.
@@ -56,7 +58,7 @@ export default function VerifyEmailView({ token: queryToken }: { token?: string 
             <Link href="/account" className={primaryButton}>
               {v.goToAccount}
             </Link>
-            <Link href="/#calculator" className={secondaryButton}>
+            <Link href={`${path()}#calculator`} className={secondaryButton}>
               {v.planGoal}
             </Link>
           </div>

@@ -93,7 +93,7 @@ export default function AccountPlans() {
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-soft bg-surface-sunken px-5 py-8 text-center">
           <p className="text-base font-semibold text-ink">{t.empty}</p>
           <p className="max-w-md text-sm text-ink-muted">{t.emptyBody}</p>
-          <Link href="/#calculator" className={`${primaryButton} mt-1`}>
+          <Link href={`${path()}#calculator`} className={`${primaryButton} mt-1`}>
             {t.emptyCta}
           </Link>
         </div>
