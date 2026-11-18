@@ -20,7 +20,7 @@ Two things in here are **not optional** and are easy to miss:
 
 **In five lines:**
 1. Confirm the subscription can host this site (Part A) — a **second** domain needs a paid add-on.
-2. In Plesk: create the MySQL database and its **two** users, import `0000_init.sql`, create the `no-reply@` mail account.
+2. In Plesk: create the MySQL database and its **two** users, import `0000_init.sql`, create the `hello@` mail account.
 3. In GitHub: set the `NEXT_PUBLIC_SITE_URL` variable, run "Build hosting bundle", download the artifact, **verify it against `SHA256SUMS`**.
 4. In Plesk: put the bundle in a folder **outside** `httpdocs`, create the Node.js app (startup file `app.js`), add the environment variables, restart.
 5. Issue the free certificate, turn on the 301 HTTP→HTTPS redirect, then run every smoke test in Part H — including the four that prove the security settings took effect.
@@ -311,19 +311,25 @@ them safely.
 
 ## D. Create the email account
 
-The site sends verification and password-reset emails from `no-reply@`. Without
-working email nobody can finish signing up, because accounts require a verified
-address.
+The site sends verification and password-reset emails from `hello@`, and the
+About, Methodology, Editorial and Contact pages print the same address as the
+only way to reach LankaSave. One mailbox, both jobs — chosen deliberately: a
+reader can reply to a verification email and a person reads it, and there is
+one sender reputation to look after instead of two. Without working email
+nobody can finish signing up, because accounts require a verified address.
 
-1. Plesk → **Mail** → **Create Email Address**. Address `no-reply`, a strong
-   generated password, a small mailbox size (250 MB) is plenty.
+1. Plesk → **Mail** → **Create Email Address**. Address `hello`, a strong
+   generated password, 250 MB is plenty for the mailbox.
+   Then set up **forwarding** to the inbox you actually read (Plesk → Mail →
+   the address → **Forwarding**), and keep a copy on the server. A contact
+   address nobody opens is worse than no contact address.
 2. Note the outgoing (SMTP) settings. On Plesk these are normally:
    - `SMTP_HOST` = `mail.lankasave.lk` (or the server's own hostname — if the
      panel differs, look for the mail account's **Connect to your mailbox** /
      configuration instructions, which print the exact host and ports)
    - `SMTP_PORT` = `465` (implicit TLS). If only 587 is offered, use `587`
      (STARTTLS).
-   - `SMTP_USER` = `no-reply@lankasave.lk`
+   - `SMTP_USER` = `hello@lankasave.lk`
    - `SMTP_PASSWORD` = the password from step 1
 3. **DKIM**: Plesk → **Mail** → **Mail Settings** → your domain → enable DKIM
    signing of outgoing mail. (If your panel differs, look for "Use DKIM spam
@@ -338,6 +344,15 @@ address.
    After a month with no problems, change `p=none` to `p=quarantine`.
 6. Optional but useful: create `postmaster@` (or forward it to your own inbox)
    so DMARC reports and bounce messages reach you.
+
+**Adding `.com` later.** The site is `lankasave.lk`; `lankasave.com` is meant to
+follow. When it does, do NOT serve the site at both addresses — point the `.com`
+at the same subscription and make it a 301 redirect to the `.lk` host (Plesk →
+Websites & Domains → the `.com` domain → **Hosting Settings / Redirect**).
+`NEXT_PUBLIC_SITE_URL`, every canonical, the sitemap, the hreflang set and this
+mail address all stay on `.lk`, so nothing in the app changes and Google keeps
+one address per page. A second mail account on the `.com` is not needed either:
+a forwarder to `hello@lankasave.lk` is enough.
 
 ---
 
@@ -586,9 +601,9 @@ between Plesk versions) and add each line below, then save.
 | `EMAIL_TRANSPORT` | **Yes** | `smtp` |
 | `SMTP_HOST` | **Yes** | from Part D, e.g. `mail.lankasave.lk` |
 | `SMTP_PORT` | **Yes** | `465` (or `587`) |
-| `SMTP_USER` | **Yes** | `no-reply@lankasave.lk` |
+| `SMTP_USER` | **Yes** | `hello@lankasave.lk` |
 | `SMTP_PASSWORD` | **Yes** | the mail account's password |
-| `EMAIL_FROM` | **Yes** | `LankaSave <no-reply@lankasave.lk>` |
+| `EMAIL_FROM` | **Yes** | `LankaSave <hello@lankasave.lk>` |
 | `TRUSTED_PROXIES` | **Yes** | `127.0.0.1,::1` — see below. Not optional on this host. |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | `https://lankasave.lk` (already baked into the build; set it here too so both agree) |
 | `NEXT_PUBLIC_ACCOUNTS_ENABLED` | Recommended | `true` (same reason) |

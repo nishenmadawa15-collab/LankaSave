@@ -160,15 +160,19 @@ export const draftNotices: { locale: Locale; text: string }[] = (["en", "si", "t
 // Privacy policy
 // ---------------------------------------------------------------------------
 
-const EN_CONTACT = "[[contact email — to be added before launch]]";
+// Decided 2026-11-18, so no longer a [[placeholder]]: the one address, shared
+// with ./infoContent.ts and with the emails the site sends. The operator's
+// legal name and registered address below are still open — they need the
+// business registration, not a decision.
+const EN_CONTACT = "hello@lankasave.lk";
 const EN_OPERATOR = "[[operator's legal name — to be added before launch]]";
 const EN_ADDRESS = "[[registered address — to be added before launch]]";
 
-const SI_CONTACT = "[[සම්බන්ධතා විද්‍යුත් තැපෑල — දියත් කිරීමට පෙර එක් කෙරේ]]";
+const SI_CONTACT = "hello@lankasave.lk";
 const SI_OPERATOR = "[[ක්‍රියාකරුගේ නීතිමය නාමය — දියත් කිරීමට පෙර එක් කෙරේ]]";
 const SI_ADDRESS = "[[ලියාපදිංචි ලිපිනය — දියත් කිරීමට පෙර එක් කෙරේ]]";
 
-const TA_CONTACT = "[[தொடர்பு மின்னஞ்சல் — வெளியீட்டுக்கு முன் சேர்க்கப்படும்]]";
+const TA_CONTACT = "hello@lankasave.lk";
 const TA_OPERATOR = "[[இயக்குநரின் சட்டப்பூர்வ பெயர் — வெளியீட்டுக்கு முன் சேர்க்கப்படும்]]";
 const TA_ADDRESS = "[[பதிவு செய்யப்பட்ட முகவரி — வெளியீட்டுக்கு முன் சேர்க்கப்படும்]]";
 

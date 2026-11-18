@@ -19,10 +19,15 @@
 import type { Locale } from "./i18n/locale";
 import type { LegalDocument } from "./legalContent";
 
-// TODO: confirm this address before launch. The mailbox does not exist yet — it
-// has to be created when the domain is bought, and kept in step with the
-// contact email in legalContent.ts (still [[placeholder]] there, because the
-// legal text is awaiting a lawyer's review and must not go out with a guess).
+// The site's one address, decided 2026-11-18: the same mailbox receives mail
+// from readers AND sends the verification and password-reset emails
+// (SMTP_USER / EMAIL_FROM in .env.example), so there is one inbox to watch and
+// one reputation to keep. ./legalContent.ts prints the same address.
+//
+// TODO (before launch, not a guess): the mailbox itself does not exist yet. It
+// is created in Plesk once lankasave.lk is on the subscription — docs/DEPLOY.md
+// part D. The domain is .lk first, with .com added later and redirected to it,
+// so this address stays as it is.
 const CONTACT_EMAIL = "hello@lankasave.lk";
 
 /** Footer labels for this group of pages. Short enough to live in a client bundle. */

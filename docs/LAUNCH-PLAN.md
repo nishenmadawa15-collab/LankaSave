@@ -76,7 +76,7 @@ BETTER_AUTH_URL=https://lankasave.lk   # public site origin
 NEXT_PUBLIC_ACCOUNTS_ENABLED=true      # "false" on the Netlify preview
 EMAIL_TRANSPORT=smtp                   # "console" in development
 SMTP_HOST= SMTP_PORT=465 SMTP_USER= SMTP_PASSWORD=
-EMAIL_FROM="LankaSave <no-reply@lankasave.lk>"
+EMAIL_FROM="LankaSave <hello@lankasave.lk>"
 ```
 
 ### Auth (owned by B, used by C)

@@ -147,6 +147,17 @@ describe("legal and trust-page content", () => {
     }
   });
 
+  // One address serves both the contact pages and the emails the site sends
+  // (SMTP_USER / EMAIL_FROM). Two copies of it in two modules is exactly the
+  // kind of pair that drifts, and the privacy policy is the one a regulator
+  // reads, so the two are checked against each other.
+  it("prints the same contact address in the privacy policy as on the trust pages", () => {
+    for (const locale of LOCALES) {
+      expect(JSON.stringify(privacyContent[locale])).toContain("hello@lankasave.lk");
+      expect(JSON.stringify(privacyContent[locale])).not.toMatch(/\[\[contact|\[\[සම්බන්ධ|\[\[தொடர்பு/);
+    }
+  });
+
   it("splits [[placeholders]] for highlighting", () => {
     expect(splitPlaceholders("Email [[contact — tbd]] now")).toEqual([
       { text: "Email ", placeholder: false },
