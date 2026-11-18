@@ -51,15 +51,18 @@ Owns: `drizzle.config.ts`, `drizzle/**` (generated migrations), `src/db/**`,
 `src/app/api/account/**`, tests for these (`*.test.ts` next to them).
 
 ### C. Account UI
-Owns: `src/app/account/**`, `src/app/(auth)/**` (sign-in, sign-up, verify,
+Owns: `src/app/(app)/account/**`, `src/app/(app)/(auth)/**` (sign-in, sign-up, verify,
 forgot/reset password pages), `src/components/account/**`,
 `src/components/SiteHeader.tsx`, `src/components/calculator/CalculatorWizard.tsx`,
 `src/lib/i18n/dictionary.ts` (all new UI strings, en/si/ta).
 
 ### D. Publishing polish (SEO, legal, PWA)
-Owns: `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts`,
-`src/app/manifest.ts`, `src/app/opengraph-image.tsx`, `src/app/not-found.tsx`,
-`src/app/privacy/**`, `src/app/terms/**`, `src/components/SiteFooter.tsx`,
+Owns: `src/app/rootDocument.tsx` and the two root layouts
+(`src/app/[locale]/layout.tsx`, `src/app/(app)/layout.tsx`),
+`src/app/sitemap.ts`, `src/app/robots.ts`,
+`src/app/manifest.ts`, `src/app/opengraph-image.tsx`,
+`src/app/global-not-found.tsx`, `src/app/[locale]/privacy/**`,
+`src/app/[locale]/terms/**`, `src/components/SiteFooter.tsx`,
 `src/lib/legalContent.ts` (its own en/si/ta strings — not dictionary.ts),
 `public/` icons.
 

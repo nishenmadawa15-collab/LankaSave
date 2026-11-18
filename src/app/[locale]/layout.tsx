@@ -1,11 +1,30 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
-import { isLocale, LOCALES } from "@/lib/i18n/locale";
+import { isLocale, LOCALES, OG_LOCALES } from "@/lib/i18n/locale";
 import { JsonLd, siteNodes } from "@/lib/jsonLd";
 import RootDocument, { rootMetadata, rootViewport } from "../rootDocument";
 
-export const metadata = rootMetadata;
+/**
+ * The root metadata, with the share card declaring the language this URL serves
+ * rather than English for all three. Pages set their own title, description and
+ * alternates on top and never touch openGraph, so this is the only place it is
+ * decided.
+ */
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return rootMetadata;
+  return {
+    ...rootMetadata,
+    openGraph: {
+      ...rootMetadata.openGraph,
+      locale: OG_LOCALES[locale],
+      alternateLocale: LOCALES.filter((code) => code !== locale).map((code) => OG_LOCALES[code]),
+    },
+  };
+}
+
 export const viewport = rootViewport;
 
 /** Only the three published languages exist as URLs; anything else is a 404. */
