@@ -5,15 +5,21 @@
 // the build instead: every /_next/static/*.js the prerendered HTML references
 // (scripts and preloads alike), de-duplicated, summed raw and gzipped.
 //
-// Usage: npm run build && node scripts/measure-first-load.mjs [budget-kb]
-// Exits 1 if any route is over the budget, so CI can hold the line.
+// Usage: npm run build && node scripts/measure-first-load.mjs [raw-kb] [gzip-kb]
+// Exits 1 if any route is over either budget, so CI can hold the line. Both are
+// tracked because they answer different questions: gzip is what the visitor
+// actually downloads over the wire, and raw is what their phone then has to
+// parse and execute, which on a cheap Android is the slower half. Across this
+// site gzip runs at about 31.5% of raw, so 190 KB gzip is the same wall as the
+// 600 KB raw the launch plan set.
 import { gzipSync } from "node:zlib";
 import { readFileSync, statSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
 const SERVER_APP = ".next/server/app";
-const budgetKb = Number(process.argv[2] ?? 0);
+const rawBudgetKb = Number(process.argv[2] ?? 0);
+const gzBudgetKb = Number(process.argv[3] ?? 0);
 
 /** Every .html file under .next/server/app, as route paths. */
 async function prerenderedPages(dir, prefix = "") {
@@ -61,15 +67,31 @@ const rows = pages
   .sort((a, b) => b.gz - a.gz);
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-console.log(`First-load JS per route (${rows.length} prerendered pages)\n`);
+const overRaw = (row) => rawBudgetKb > 0 && row.raw / 1024 > rawBudgetKb;
+const overGz = (row) => gzBudgetKb > 0 && row.gz / 1024 > gzBudgetKb;
+
+console.log(`First-load JS per route (${rows.length} prerendered pages)`);
+console.log();
 console.log("  gzip      raw       chunks  route");
 for (const row of rows) {
-  const over = budgetKb > 0 && row.raw / 1024 > budgetKb ? "  OVER" : "";
-  console.log(`  ${kb(row.gz).padEnd(9)} ${kb(row.raw).padEnd(9)} ${String(row.chunks).padEnd(6)}  ${row.route}${over}`);
+  // Name the budget that was missed, so a route over one of the two is not read
+  // as over both.
+  const missed = [overGz(row) ? "gzip" : "", overRaw(row) ? "raw" : ""].filter(Boolean);
+  const mark = missed.length > 0 ? `  OVER (${missed.join(" + ")})` : "";
+  console.log(`  ${kb(row.gz).padEnd(9)} ${kb(row.raw).padEnd(9)} ${String(row.chunks).padEnd(6)}  ${row.route}${mark}`);
 }
 
-if (budgetKb > 0) {
-  const over = rows.filter((r) => r.raw / 1024 > budgetKb);
-  console.log(`\nBudget ${budgetKb} KB raw: ${over.length === 0 ? "every route passes" : `${over.length} route(s) over`}`);
-  if (over.length > 0) process.exit(1);
+const budgets = [
+  { label: `${gzBudgetKb} KB gzip`, kb: gzBudgetKb, gzip: true, over: rows.filter(overGz) },
+  { label: `${rawBudgetKb} KB raw`, kb: rawBudgetKb, gzip: false, over: rows.filter(overRaw) },
+].filter((budget) => budget.kb > 0);
+
+if (budgets.length > 0) console.log();
+for (const budget of budgets) {
+  const worst = budget.over[0];
+  const detail = worst
+    ? `${budget.over.length} route(s) over, worst ${worst.route} at ${kb(budget.gzip ? worst.gz : worst.raw)}`
+    : "every route passes";
+  console.log(`Budget ${budget.label}: ${detail}`);
 }
+if (budgets.some((budget) => budget.over.length > 0)) process.exit(1);
