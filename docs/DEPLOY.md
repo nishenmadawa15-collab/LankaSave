@@ -186,7 +186,7 @@ on this database. For `lsddl`, the same `USAGE` line plus the longer grant with
 `CREATE, ALTER, DROP, INDEX, REFERENCES`. If `lsapp` shows `ALL PRIVILEGES`, the
 panel re-granted them — run the `REVOKE`/`GRANT` pair again and re-check.
 
-Part H, test 8 proves from outside that the app user really cannot change the
+Part H, test 9 proves from outside that the app user really cannot change the
 schema. Run it — do not assume.
 
 ### 4. Build the two connection strings
@@ -231,9 +231,12 @@ entirely and export it by hand for the length of a migration (Part C, Option 3).
 
 ## C. Create the tables (schema)
 
-Do this once, on the new empty database. You need the file
-`drizzle/phpmyadmin/0000_init.sql` — it is inside the hosting bundle (Part E)
-and in the GitHub repository.
+Do this once, on the new empty database. You need the files
+`drizzle/phpmyadmin/0000_init.sql` and `drizzle/phpmyadmin/0001_tan_talos.sql`,
+**in that order** — they are inside the hosting bundle (Part E) and in the
+GitHub repository. (`0001` adds the two-factor table and the flag on `user`;
+`npm run db:migrate` / `node migrate.mjs` applies both in one go and is the
+better option whenever you can run it.)
 
 Creating tables is a schema change, so every option below runs as the **`lsddl`
 migration user** from Part B, never as the app user. The two script-based
@@ -242,11 +245,22 @@ is missing they fall back to `DATABASE_URL`, which on this host is `lsapp` and
 will stop with an "ALTER command denied" / "CREATE command denied" error. That
 error means the variable is not set, not that something is broken.
 
-When it has worked, the database holds **7** tables: `account`, `rate_limit`,
-`saved_plans`, `session`, `user`, `verification`, `__drizzle_migrations`. The
-last one records which migrations have been applied, so later updates know what
-is already done. **Only ever import `0000_init.sql` into a database that does
-not have these tables yet** — a second import gives "table already exists".
+Every table in this schema is `utf8mb4` / `utf8mb4_unicode_ci`, and migration
+`0001` pins that explicitly, because a foreign key only works when both columns
+share a collation. On MySQL 8 the *server* default is `utf8mb4_0900_ai_ci`, so a
+table created without the clause lands on a different collation than the tables
+the import created, and the migration then stops half-way with
+`ER_FK_INCOMPATIBLE_COLUMNS ... are incompatible` — the table exists but the key
+and the migration record do not. If that ever happens, the fix is to drop the
+new table (it is empty at that point), make the collations match, and run the
+migration again; nothing else in the database is touched.
+
+When it has worked, the database holds **8** tables: `account`, `rate_limit`,
+`saved_plans`, `session`, `two_factor`, `user`, `verification`,
+`__drizzle_migrations`. The last one records which migrations have been applied,
+so later updates know what is already done. **Only ever import a migration file
+into a database that does not have its tables yet** — a second import gives
+"table already exists".
 
 ### Option 1 — Import the dump in Plesk (no shell needed)
 
@@ -802,14 +816,33 @@ Also check that `http://lankasave.lk` jumps to `https://` (Part G.3).
 3. Open **Account** → reopen the saved plan → rename it → **Export my data** (a
    JSON file downloads) → delete the plan.
 4. **Forgot password** → the reset email arrives → set a new password → sign in.
-5. **Delete account** (it asks for your password) → you are signed out, and
+5. **Two-step verification** (Account → Security): turn it on with an
+   authenticator app, keep the backup codes, sign out, and sign in again — it
+   must ask for a code. Then turn it off.
+6. **This device** list (Account → Security): the current device is listed and
+   has no "sign out" button; "sign out other devices" leaves only this one.
+7. **Delete account** (it asks for your password) → you are signed out, and
    signing in again fails.
+
+Setting a password also makes the server send one outbound HTTPS request to
+`api.pwnedpasswords.com` (only the first five characters of the password's SHA-1
+hash — see `src/lib/hibp.ts`). If the host blocks outbound HTTPS, the check
+fails open: sign-up still works, breached passwords simply stop being refused.
+To confirm it reaches HIBP, try setting the password `Password123!` — it must be
+refused as "appeared in a known data breach".
 
 ### 7. Browser console
 
 Developer tools (F12) → **Console**: no red errors, no "mixed content" warnings.
 
-### 8. The app's database user cannot change the schema — required
+### 8. Offline support
+
+Developer tools → **Application** → **Service Workers**: one worker, status
+*activated* (it registers in production only, so localhost shows none). Then
+visit a guide page, tick **Offline** in the Network tab and reload it — the page
+still opens. A page you have never visited shows `/offline.html` instead.
+
+### 9. The app's database user cannot change the schema — required
 
 The whole point of Part B is that the user the website connects as cannot
 destroy data. Prove it rather than trusting the grant table. In **Webadmin /
