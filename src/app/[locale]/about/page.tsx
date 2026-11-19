@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import LegalDocumentView from "@/components/legal/LegalDocumentView";
+import DocumentView from "@/components/document/DocumentView";
 import { aboutContent } from "@/lib/infoContent";
 import { legalUi } from "@/lib/legalContent";
 import { isLocale } from "@/lib/i18n/locale";
@@ -31,7 +31,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       <SiteHeader />
       <main id="main-content" className="flex-1">
         {/* Only this language's document crosses into the client component. */}
-        <LegalDocumentView locale={locale} doc={doc} ui={legalUi[locale]} />
+        <DocumentView locale={locale} doc={doc} ui={legalUi[locale]} />
       </main>
       <SiteFooter />
     </>

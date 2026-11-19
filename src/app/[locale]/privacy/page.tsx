@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import LegalDocumentView from "@/components/legal/LegalDocumentView";
+import DocumentView from "@/components/document/DocumentView";
 import { draftNotices, LEGAL_LAST_UPDATED, legalUi, privacyContent } from "@/lib/legalContent";
 import { isLocale } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/routes";
@@ -30,7 +30,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
       <SiteHeader />
       <main id="main-content" className="flex-1">
         {/* Only this language's document crosses into the client component. */}
-        <LegalDocumentView
+        <DocumentView
           kind="privacy"
           locale={locale}
           doc={doc}

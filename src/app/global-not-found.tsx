@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import NotFoundContent from "@/components/legal/NotFoundContent";
+import NotFoundContent from "@/components/document/NotFoundContent";
 import en from "@/lib/i18n/dictionary.en";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { SITE_NAME } from "@/lib/site";

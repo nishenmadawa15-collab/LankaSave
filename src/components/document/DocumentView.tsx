@@ -24,7 +24,7 @@ const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
  * and a cross-link to each other. The trust pages have none of those: they are
  * plain prose with no legal effect and no placeholders left in them.
  */
-export default function LegalDocumentView({
+export default function DocumentView({
   kind,
   locale,
   doc,
