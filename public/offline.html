@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Offline — LankaSave</title>
+    <!-- Served by the service worker when a page is requested with no usable
+         network and no cached copy. Plain HTML with inline styles: it must
+         render with nothing else fetched, so it carries no CSS or font file. -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: #f6f8f5;
+        --ink: #0f1f1a;
+        --brand: #043a2b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #03211a;
+          --ink: #e8f1ec;
+          --brand: #7fd8b6;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 32rem;
+        text-align: center;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 1rem;
+        color: var(--brand);
+      }
+      p {
+        margin: 0 0 0.75rem;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.7rem 1.4rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--brand);
+        color: var(--surface);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You are offline</h1>
+      <p>This page has not been opened on this phone before, so there is no saved copy. Reconnect and try again — pages you have already visited still work offline.</p>
+      <p lang="si">ඔබ දැන් offline. මේ පිටුව මේ දුරකථනයේ කලින් විවෘත කර නැති නිසා save වූ copy එකක් නැත. නැවත connect වී උත්සාහ කරන්න — කලින් බැලූ පිටු offline වුණත් වැඩ කරයි.</p>
+      <p lang="ta">நீங்கள் இணையத்தில் இல்லை. இந்தப் பக்கம் இந்தத் தொலைபேசியில் முன்பு திறக்கப்படவில்லை, எனவே சேமிக்கப்பட்ட நகல் இல்லை. மீண்டும் இணைந்து முயற்சிக்கவும் — நீங்கள் ஏற்கெனவே பார்த்த பக்கங்கள் இணையம் இல்லாமலும் வேலை செய்யும்.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
