@@ -120,6 +120,10 @@ export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated
   const pages: { path: string; changeFrequency: SitemapEntry["changeFrequency"]; priority: number; lastModified?: string }[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
     { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
+    // The standalone calculators: tools, so they change with the engine, not with a date.
+    { path: "/calculators/emergency-fund", changeFrequency: "monthly" as const, priority: 0.8 },
+    { path: "/calculators/retirement", changeFrequency: "monthly" as const, priority: 0.8 },
+    { path: "/calculators/pawning", changeFrequency: "monthly" as const, priority: 0.8 },
     ...guideSlugs.map((slug) => ({ path: `/guides/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     // The trust pages carry no version date of their own, so no lastModified.
     { path: "/about", changeFrequency: "yearly" as const, priority: 0.5 },

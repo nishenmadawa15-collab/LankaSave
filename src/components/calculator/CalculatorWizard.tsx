@@ -1,19 +1,8 @@
 "use client";
 
-import {
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, animate, m, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
-import { caretAfterSignificant, fixMoney, groupMoney, sanitizeMoney, significantBefore } from "@/lib/moneyInput";
 import {
   calculate,
   formatLKR,
@@ -31,6 +20,15 @@ import { getPlanInfo } from "@/lib/i18n/planLabels";
 import { ACCOUNTS_ENABLED } from "@/components/account/config";
 import { takeOpenPlan, takeReturnForm } from "@/components/account/openPlan";
 import type { LoadedPlanRef } from "@/components/account/SaveToAccount";
+import {
+  CurrencyInput,
+  Field,
+  inputShell,
+  numberError,
+  toNumber,
+  UnitInput,
+  type SimpleInputProps,
+} from "./fields";
 import PlanMatches from "./PlanMatches";
 import ProjectionChart from "./ProjectionChart";
 
@@ -110,29 +108,14 @@ function sanitizeDraftForm(raw: unknown): FormState {
   return form;
 }
 
-function toNumber(value: string): number {
-  const n = Number(value.replace(/,/g, "").trim());
-  return Number.isFinite(n) ? n : NaN;
-}
-
+/** This wizard's labels sit mid-sentence ("Enter your target amount."), so it keeps its own blank-field wording. */
 function fieldError(
   v: Dictionary["wizard"]["validation"],
   label: string,
   value: string,
   opts?: { min?: number; max?: number; allowBlank?: boolean }
 ): string | null {
-  // Labels are written to sit mid-sentence ("Enter your target amount."), so a
-  // template that starts with the label needs its first letter capitalised.
-  const say = (template: string, values: Record<string, string | number>) => {
-    const text = formatTemplate(template, values);
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  };
-  if (value.trim() === "") return opts?.allowBlank ? null : say(v.required, { label });
-  const n = toNumber(value);
-  if (Number.isNaN(n)) return say(v.mustBeNumber, { label });
-  if (opts?.min !== undefined && n < opts.min) return say(v.mustBeAtLeast, { label, min: opts.min });
-  if (opts?.max !== undefined && n > opts.max) return say(v.mustBeAtMost, { label, max: opts.max });
-  return null;
+  return numberError(v, label, value, { ...opts, required: v.required });
 }
 
 export default function CalculatorWizard() {
@@ -954,123 +937,6 @@ function PrintRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Field({
-  label,
-  help,
-  error,
-  warn,
-  className,
-  children,
-}: {
-  label: string;
-  help?: string;
-  error?: string;
-  warn?: boolean;
-  className?: string;
-  children: ReactElement<{ id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }>;
-}) {
-  const inputId = useId();
-  const noteId = useId();
-  const hasNote = Boolean(error || help);
-
-  const field = isValidElement(children)
-    ? cloneElement(children, {
-        id: inputId,
-        "aria-describedby": hasNote ? noteId : undefined,
-        "aria-invalid": Boolean(error),
-      })
-    : children;
-
-  // Subgrid rows (label / control / note) line up across side-by-side fields, so a
-  // label that wraps to two lines (common in Sinhala and Tamil) no longer pushes one
-  // input lower than its neighbour.
-  return (
-    <div className={`row-span-3 grid grid-rows-subgrid gap-y-1.5 ${className ?? ""}`}>
-      <label htmlFor={inputId} className="self-end text-sm font-medium text-ink">
-        {label}
-      </label>
-      <div>{field}</div>
-      <div>
-        {error ? (
-          <p id={noteId} className="text-xs font-medium text-danger">
-            {error}
-          </p>
-        ) : help ? (
-          <p id={noteId} className={`text-xs ${warn ? "font-medium text-warn" : "text-ink-muted"}`}>
-            {help}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-interface SimpleInputProps {
-  value: string;
-  onChange: (v: string) => void;
-  id?: string;
-  "aria-describedby"?: string;
-  "aria-invalid"?: boolean;
-}
-
-const inputShell =
-  "flex items-center rounded-lg border border-border-soft bg-surface-card transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15";
-
-/**
- * Money input that groups thousands while typing ("100,000") and settles to two
- * decimals on blur ("100,000.00"). Form state keeps the raw number string.
- */
-function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const pendingCaret = useRef<number | null>(null);
-  const [focused, setFocused] = useState(false);
-
-  const raw = sanitizeMoney(value.replace(/,/g, ""));
-  const display = focused ? groupMoney(raw) : raw === "" ? "" : groupMoney(fixMoney(raw));
-
-  // Keep the caret next to the same digit after commas are inserted or removed.
-  useLayoutEffect(() => {
-    if (pendingCaret.current === null || !inputRef.current) return;
-    const pos = caretAfterSignificant(display, pendingCaret.current);
-    inputRef.current.setSelectionRange(pos, pos);
-    pendingCaret.current = null;
-  });
-
-  return (
-    <div className={inputShell}>
-      <input
-        ref={inputRef}
-        id={id}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="0.00"
-        value={display}
-        onFocus={(e) => {
-          setFocused(true);
-          const el = e.currentTarget;
-          requestAnimationFrame(() => el.select());
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          // Read the field itself, not this render's `raw`: a paste/autofill followed
-          // immediately by blur could otherwise write back the previous value.
-          const current = sanitizeMoney(e.currentTarget.value);
-          if (current !== "") onChange(fixMoney(current));
-        }}
-        onChange={(e) => {
-          const el = e.target;
-          pendingCaret.current = significantBefore(el.value, el.selectionStart ?? el.value.length);
-          onChange(sanitizeMoney(el.value));
-        }}
-        className="tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-base text-ink outline-none"
-        {...rest}
-      />
-      <span className="mr-1.5 shrink-0 rounded-md bg-accent-soft px-2 py-1 text-xs font-semibold text-primary">LKR</span>
-    </div>
-  );
-}
-
 const DEADLINE_PRESETS = [6, 12, 24, 36, 60, 120];
 const MAX_DEADLINE_MONTHS = 1200;
 
@@ -1222,19 +1088,7 @@ function UnitStepper({
 function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className={`${inputShell} w-28`}>
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-base text-ink outline-none"
-          {...rest}
-        />
-        <span className="pr-3 text-ink-muted">%</span>
-      </div>
+      <UnitInput unit="%" className="w-28" value={value} onChange={onChange} id={id} {...rest} />
       <div className="flex gap-1.5">
         {["0", "8", "10"].map((preset) => {
           const active = value.trim() === preset;

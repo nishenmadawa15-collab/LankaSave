@@ -1,0 +1,227 @@
+// Math for the three standalone calculators: an emergency fund, retirement, and
+// pawning (borrowing against gold jewellery at a per-sovereign advance, the way
+// it is quoted in Sri Lanka).
+//
+// Same conventions as calculator.ts — pure functions, month-end amounts, cents
+// rounded once at the edge — and it reuses that file wherever the question is
+// already answered there rather than restating the formula.
+
+import { futureValue, monthlyRateFromAnnual, requiredMonthlyContribution, roundToCents } from "./calculator";
+
+/**
+ * Amounts, ages and month counts are never meaningfully negative here, and the
+ * forms clamp them too — but a stray "-" must still produce a sane number
+ * rather than NaN all the way through to the screen.
+ */
+function atLeastZero(n: number): number {
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * Keeps `1 + monthly rate` safely positive so the closed forms below cannot
+ * divide by zero, whatever a rate field is handed.
+ */
+function ratePct(pct: number): number {
+  if (!Number.isFinite(pct)) return 0;
+  return Math.max(-99, Math.min(1000, pct));
+}
+
+// ---------------------------------------------------------------- emergency fund
+
+export interface EmergencyFundInputs {
+  /** Rent, food, utilities, transport, medicine — what must be paid with no income. */
+  monthlyEssentials: number;
+  /** Months of essentials the fund should cover. */
+  monthsOfCover: number;
+  currentSavings: number;
+  monthlySaving: number;
+}
+
+export interface EmergencyFundResult {
+  targetFund: number;
+  /** Still missing; zero once the fund is covered. */
+  shortfall: number;
+  /** Months of essentials the current savings already cover, part months included. */
+  monthsCovered: number;
+  funded: boolean;
+  /** Whole months of saving to close the shortfall. Null when nothing is being saved, so it never closes. */
+  monthsToFund: number | null;
+}
+
+/**
+ * ponytail: no investment return is modelled. An emergency fund belongs in cash
+ * you can withdraw the same day, where the return is rounding error against the
+ * point of holding it. Add a rate here only if the site starts modelling
+ * savings-account interest on instant-access balances.
+ */
+export function emergencyFund(inputs: EmergencyFundInputs): EmergencyFundResult {
+  const essentials = atLeastZero(inputs.monthlyEssentials);
+  // Part months of cover are not a thing people plan in, so 3.7 reads as 3.
+  const monthsOfCover = Math.floor(atLeastZero(inputs.monthsOfCover));
+  const saved = atLeastZero(inputs.currentSavings);
+  const monthly = atLeastZero(inputs.monthlySaving);
+
+  const targetFund = roundToCents(essentials * monthsOfCover);
+  const shortfall = roundToCents(Math.max(0, targetFund - saved));
+
+  return {
+    targetFund,
+    shortfall,
+    monthsCovered: essentials === 0 ? 0 : roundToCents(saved / essentials),
+    funded: shortfall === 0,
+    monthsToFund: shortfall === 0 ? 0 : monthly === 0 ? null : Math.ceil(shortfall / monthly),
+  };
+}
+
+// ------------------------------------------------------------------- retirement
+
+export interface RetirementInputs {
+  currentAge: number;
+  retirementAge: number;
+  currentSavings: number;
+  monthlyContribution: number;
+  /** Assumed return while saving and while drawing down — see the ponytail note on `retirement`. */
+  annualReturnPct: number;
+  /** Monthly income wanted in retirement, in today's rupees. */
+  desiredMonthlyIncome: number;
+  annualInflationPct: number;
+  /** Years the pot has to last from the retirement date. */
+  retirementYears: number;
+}
+
+export interface RetirementResult {
+  monthsToRetirement: number;
+  /** What today's savings plus the monthly contributions grow to by the retirement date. */
+  projectedPot: number;
+  /** The first monthly withdrawal, in the rupees of the retirement year. */
+  firstMonthlyWithdrawal: number;
+  /** Pot needed on the retirement date to pay an inflation-matched income for `retirementYears`. */
+  requiredPot: number;
+  /** How far the projected pot falls short; zero when it does not. */
+  gap: number;
+  onTrack: boolean;
+  /** Monthly contribution that would reach `requiredPot`. Infinity when the retirement date has already passed. */
+  requiredContribution: number;
+}
+
+/**
+ * Pot needed on day one of retirement to pay `firstPayment` at the end of every
+ * month for `months`, raising each payment with inflation while the remainder
+ * keeps earning. Present value of a growing annuity; the pot lands at zero on
+ * the final payment.
+ */
+export function drawdownRequirement(
+  firstPayment: number,
+  months: number,
+  annualReturnPct: number,
+  annualInflationPct: number
+): number {
+  const payment = atLeastZero(firstPayment);
+  const n = Math.floor(atLeastZero(months));
+  if (payment === 0 || n === 0) return 0;
+  const r = monthlyRateFromAnnual(ratePct(annualReturnPct));
+  const g = monthlyRateFromAnnual(ratePct(annualInflationPct));
+  // Return and inflation cancel: every payment costs the same in real terms.
+  if (Math.abs(r - g) < 1e-12) return roundToCents((payment * n) / (1 + r));
+  const q = (1 + g) / (1 + r);
+  return roundToCents((payment * (1 - Math.pow(q, n))) / (r - g));
+}
+
+/**
+ * ponytail: one return assumption covers both saving and drawing down. A
+ * separate, lower post-retirement return is the usual refinement, and it is a
+ * second rate field plus a second rate in `drawdownRequirement` when the plan
+ * asks for it.
+ */
+export function retirement(inputs: RetirementInputs): RetirementResult {
+  const annualReturnPct = ratePct(inputs.annualReturnPct);
+  const annualInflationPct = ratePct(inputs.annualInflationPct);
+  const savings = atLeastZero(inputs.currentSavings);
+  const contribution = atLeastZero(inputs.monthlyContribution);
+  const income = atLeastZero(inputs.desiredMonthlyIncome);
+  const drawdownMonths = Math.round(atLeastZero(inputs.retirementYears) * 12);
+  // A retirement age at or below today's age means the date has passed: nothing
+  // is left to save, so the pot is whatever is already there.
+  const monthsToRetirement = Math.max(
+    0,
+    Math.round((atLeastZero(inputs.retirementAge) - atLeastZero(inputs.currentAge)) * 12)
+  );
+
+  // The income is given in today's rupees; the first withdrawal is that income
+  // after inflation has run for the whole wait.
+  const firstMonthlyWithdrawal = roundToCents(
+    income * Math.pow(1 + annualInflationPct / 100, monthsToRetirement / 12)
+  );
+  const requiredPot = drawdownRequirement(
+    firstMonthlyWithdrawal,
+    drawdownMonths,
+    annualReturnPct,
+    annualInflationPct
+  );
+  const projectedPot = futureValue(savings, contribution, annualReturnPct, monthsToRetirement);
+
+  return {
+    monthsToRetirement,
+    projectedPot,
+    firstMonthlyWithdrawal,
+    requiredPot,
+    gap: roundToCents(Math.max(0, requiredPot - projectedPot)),
+    onTrack: projectedPot >= requiredPot - 0.005,
+    // Rounded up to the whole rupee, not to cents: over a 30-year horizon the
+    // cents a rounded-down contribution drops compound into a pot that lands
+    // visibly short, and "save at least this much" has to actually get there.
+    requiredContribution: Math.ceil(
+      requiredMonthlyContribution(requiredPot, savings, annualReturnPct, monthsToRetirement)
+    ),
+  };
+}
+
+// ---------------------------------------------------------------------- pawning
+
+export interface PawningInputs {
+  /** Sovereigns of jewellery pawned. One sovereign is 8 g. */
+  sovereigns: number;
+  /** Rupees the pawnbroker advances per sovereign. */
+  advancePerSovereign: number;
+  /** Interest per month, the way pawning is quoted here — not per year. */
+  monthlyInterestPct: number;
+  /** Months until the jewellery is redeemed. */
+  months: number;
+}
+
+export interface PawningResult {
+  advance: number;
+  monthlyInterest: number;
+  /** Interest over the whole term when it is paid every month, so it never joins the debt. */
+  totalInterest: number;
+  totalRepayment: number;
+  /** Owed instead when nothing is paid and each month's interest is added to the debt. */
+  rolledUpRepayment: number;
+  /** The monthly rate × 12 — the yearly cost as quoted. */
+  annualSimpleRatePct: number;
+  /** The yearly cost of leaving the interest to compound. */
+  effectiveAnnualRatePct: number;
+}
+
+export function pawning(inputs: PawningInputs): PawningResult {
+  const advance = roundToCents(atLeastZero(inputs.sovereigns) * atLeastZero(inputs.advancePerSovereign));
+  const months = Math.floor(atLeastZero(inputs.months));
+  // A negative pawning rate does not exist; 100% a month is already far past any real broker.
+  const monthlyPct = Math.min(100, atLeastZero(inputs.monthlyInterestPct));
+  const m = monthlyPct / 100;
+
+  // Rounded once, then multiplied: this is the instalment actually handed over
+  // each month, so the term total is a whole number of those payments.
+  const monthlyInterest = roundToCents(advance * m);
+  const totalInterest = roundToCents(monthlyInterest * months);
+
+  return {
+    advance,
+    monthlyInterest,
+    totalInterest,
+    totalRepayment: roundToCents(advance + totalInterest),
+    rolledUpRepayment: roundToCents(advance * Math.pow(1 + m, months)),
+    annualSimpleRatePct: roundToCents(monthlyPct * 12),
+    effectiveAnnualRatePct: roundToCents((Math.pow(1 + m, 12) - 1) * 100),
+  };
+}

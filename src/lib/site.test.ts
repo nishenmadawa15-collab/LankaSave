@@ -62,7 +62,7 @@ describe("buildSitemap", () => {
       }
     }
     // home + guides index + guides + four trust pages + privacy + terms
-    expect(urls).toHaveLength((guides.length + 8) * LOCALES.length);
+    expect(urls).toHaveLength((guides.length + 11) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
   });
 

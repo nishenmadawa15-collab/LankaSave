@@ -64,6 +64,22 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
                   {dict.footer.planningToolsLearning}
                 </Link>
               </li>
+              {/* The standalone calculators, named by their own page titles rather than a second set of strings. */}
+              <li>
+                <Link href={path("/calculators/emergency-fund")} className={linkClass}>
+                  {dict.tools.emergencyFund.title}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/calculators/retirement")} className={linkClass}>
+                  {dict.tools.retirement.title}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/calculators/pawning")} className={linkClass}>
+                  {dict.tools.pawning.title}
+                </Link>
+              </li>
             </ul>
           </div>
 
