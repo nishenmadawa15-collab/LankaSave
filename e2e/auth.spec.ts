@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+
+// Rendering only, plus the client-side validation that runs before any request
+// is made: nothing here creates an account or touches the database.
+test("the sign-in page renders", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+});
+
+test("sign-up rejects a bad email without calling the server", async ({ page }) => {
+  await page.goto("/sign-up");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  // Everything else valid, so the email is the only thing left to complain about.
+  await page.getByLabel("Your name").fill("Smoke Test");
+  await page.getByLabel("Email address").fill("not-an-email");
+  await page.getByLabel("Password", { exact: true }).fill("correct horse battery");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  // The message shows twice (error summary and under the field), and dev mode
+  // injects its own alert region, so neither a bare getByText nor getByRole
+  // ("alert") is unique here.
+  await expect(page.getByText("Enter a valid email address").first()).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveAttribute("aria-invalid", "true");
+});

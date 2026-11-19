@@ -45,3 +45,8 @@ next-env.d.ts
 
 # the example env file has no secrets and must be committed
 !.env.example
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
