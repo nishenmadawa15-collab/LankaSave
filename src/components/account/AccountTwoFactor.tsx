@@ -1,0 +1,333 @@
+"use client";
+
+// Two-step verification (TOTP): enrol, confirm, backup codes, turn off.
+//
+// Everything goes through Better Auth's two-factor plugin, so the secret is
+// generated and stored (encrypted) server-side; the browser only ever sees the
+// otpauth:// URI once, during enrolment, and the backup codes once each time
+// they are issued. Enrolment is not active until a working code is typed, so a
+// mis-typed secret cannot lock anyone out. Turning 2FA on or off, and reissuing
+// backup codes, all re-enter the password.
+//
+// ponytail: the setup step shows the otpauth:// URI as text to paste into an
+// authenticator app instead of rendering a QR code. Ceiling: no scan-with-the-
+// camera setup, which is the way most people expect to do this. Upgrade path:
+// render the same URI as a QR code — a small local SVG encoder inside this
+// already code-split chunk, so /account's first-load budget is unaffected and
+// no new dependency is needed (the secret is already in the URI).
+
+import { useState, type FormEvent } from "react";
+import { downloadTextFile } from "@/lib/exportPlan";
+import { authClient } from "@/lib/auth-client";
+import { useDictionary } from "@/lib/i18n/useDictionary";
+import type { AccountUser } from "./AccountView";
+import { runAuth, runAuthFor, type AuthErrorKind } from "./authErrors";
+import { Notice, PasswordField, SectionCard, TextField, dangerButton, primaryButton, secondaryButton } from "./ui";
+
+const BACKUP_CODES_FILE = "lankasave-backup-codes.txt";
+const CODE_LENGTH = 6;
+
+export default function AccountTwoFactor({ user }: { user: AccountUser }) {
+  const dict = useDictionary();
+  const t = dict.account.twoFactor;
+  const enabled = Boolean(user.twoFactorEnabled);
+
+  return (
+    <SectionCard title={t.heading} titleId="account-2fa-heading">
+      <p className="text-sm text-ink-muted">{t.lead}</p>
+      <Notice tone={enabled ? "success" : "info"} className="mt-4">
+        {enabled ? t.statusOn : t.statusOff}
+      </Notice>
+      <div className="mt-6">{enabled ? <ManageTwoFactor user={user} /> : <EnrolTwoFactor user={user} />}</div>
+    </SectionCard>
+  );
+}
+
+/** Shared error-to-message mapping for every two-factor call. */
+function useMessageFor(): (kind: AuthErrorKind | "network") => string {
+  const dict = useDictionary();
+  const a = dict.account;
+  return (kind) => {
+    if (kind === "wrongPassword") return a.profile.wrongPassword;
+    if (kind === "invalidCode") return a.common.errors.invalidCode;
+    if (kind === "rateLimited") return a.common.errors.rateLimited;
+    if (kind === "network") return a.common.errors.network;
+    return a.twoFactor.error;
+  };
+}
+
+/** The codes are shown once; after this panel closes they cannot be read again. */
+function BackupCodes({ codes, heading, body }: { codes: string[]; heading: string; body: string }) {
+  const dict = useDictionary();
+  const t = dict.account.twoFactor;
+  return (
+    <div className="rounded-2xl border border-warn/30 bg-warn-soft p-4">
+      <h4 className="text-sm font-bold text-ink">{heading}</h4>
+      <p className="mt-1 text-xs text-ink">{body}</p>
+      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {codes.map((code) => (
+          <li key={code} className="rounded-lg bg-surface-card px-3 py-2 text-center font-mono text-sm text-ink">
+            {code}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => downloadTextFile(BACKUP_CODES_FILE, `${codes.join("\n")}\n`, "text/plain;charset=utf-8")}
+        className={`${secondaryButton} mt-3`}
+      >
+        {t.codesDownload}
+      </button>
+    </div>
+  );
+}
+
+function EnrolTwoFactor({ user }: { user: AccountUser }) {
+  const dict = useDictionary();
+  const a = dict.account;
+  const t = a.twoFactor;
+  const messageFor = useMessageFor();
+
+  const [step, setStep] = useState<"closed" | "password" | "confirm">("closed");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [setup, setSetup] = useState<{ uri: string; codes: string[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function reset() {
+    setStep("closed");
+    setPassword("");
+    setCode("");
+    setSetup(null);
+    setError(null);
+  }
+
+  async function startEnrolment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setError(null);
+    if (!password) {
+      setError(a.profile.wrongPassword);
+      return;
+    }
+    setBusy(true);
+    const result = await runAuthFor(() => authClient.twoFactor.enable({ password }));
+    setBusy(false);
+    // Keep the password out of memory for the rest of the flow either way.
+    setPassword("");
+    if (!result.ok) {
+      setError(messageFor(result.kind));
+      return;
+    }
+    const data = result.data as { totpURI?: string; backupCodes?: string[] };
+    if (!data.totpURI) {
+      setError(t.error);
+      return;
+    }
+    setSetup({ uri: data.totpURI, codes: data.backupCodes ?? [] });
+    setStep("confirm");
+  }
+
+  async function confirmEnrolment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    const outcome = await runAuth(() => authClient.twoFactor.verifyTotp({ code: code.trim() }));
+    setBusy(false);
+    if (!outcome.ok) {
+      setError(messageFor(outcome.kind));
+      return;
+    }
+    // useSession picks up twoFactorEnabled and this panel is replaced by the
+    // "on" one, which is the confirmation.
+    reset();
+  }
+
+  if (step === "closed") {
+    return (
+      <button type="button" onClick={() => setStep("password")} className={primaryButton}>
+        {t.enableOpen}
+      </button>
+    );
+  }
+
+  if (step === "password") {
+    return (
+      <form method="post" onSubmit={startEnrolment} noValidate className="grid gap-4">
+        {error && <Notice tone="error">{error}</Notice>}
+        <input type="email" name="username" autoComplete="username" value={user.email} readOnly hidden />
+        <PasswordField
+          label={a.common.passwordLabel}
+          name="current-password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          disabled={busy}
+          help={t.passwordHelp}
+        />
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" disabled={busy} className={primaryButton}>
+            {busy ? t.enabling : t.enableSubmit}
+          </button>
+          <button type="button" onClick={reset} disabled={busy} className={secondaryButton}>
+            {a.common.cancel}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="grid gap-5">
+      <div>
+        <h4 className="text-sm font-bold text-ink">{t.setupHeading}</h4>
+        <p className="mt-1 text-sm text-ink-muted">{t.setupBody}</p>
+        <TextField
+          label={t.uriLabel}
+          name="totp-uri"
+          readOnly
+          value={setup?.uri ?? ""}
+          onFocus={(event) => event.currentTarget.select()}
+          spellCheck={false}
+          autoComplete="off"
+          help={t.uriHelp}
+        />
+      </div>
+
+      {setup && setup.codes.length > 0 && (
+        <BackupCodes codes={setup.codes} heading={t.codesHeading} body={t.codesBody} />
+      )}
+
+      <form method="post" onSubmit={confirmEnrolment} noValidate className="grid gap-4">
+        <h4 className="text-sm font-bold text-ink">{t.verifyHeading}</h4>
+        {error && <Notice tone="error">{error}</Notice>}
+        <TextField
+          label={t.codeLabel}
+          name="totp-code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={CODE_LENGTH}
+          required
+          value={code}
+          onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+          disabled={busy}
+        />
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" disabled={busy || code.length < CODE_LENGTH} className={primaryButton}>
+            {busy ? t.verifying : t.verifySubmit}
+          </button>
+          <button type="button" onClick={reset} disabled={busy} className={secondaryButton}>
+            {a.common.cancel}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function ManageTwoFactor({ user }: { user: AccountUser }) {
+  const dict = useDictionary();
+  const a = dict.account;
+  const t = a.twoFactor;
+  const messageFor = useMessageFor();
+
+  const [action, setAction] = useState<"none" | "disable" | "regenerate">("none");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [freshCodes, setFreshCodes] = useState<string[] | null>(null);
+
+  function close() {
+    setAction("none");
+    setPassword("");
+    setError(null);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setError(null);
+    if (!password) {
+      setError(a.profile.wrongPassword);
+      return;
+    }
+    setBusy(true);
+    if (action === "disable") {
+      const outcome = await runAuth(() => authClient.twoFactor.disable({ password }));
+      setBusy(false);
+      setPassword("");
+      if (!outcome.ok) {
+        setError(messageFor(outcome.kind));
+        return;
+      }
+      // The panel is replaced by the "off" one; nothing left to show.
+      close();
+      return;
+    }
+    const result = await runAuthFor(() => authClient.twoFactor.generateBackupCodes({ password }));
+    setBusy(false);
+    setPassword("");
+    if (!result.ok) {
+      setError(messageFor(result.kind));
+      return;
+    }
+    setFreshCodes((result.data as { backupCodes?: string[] }).backupCodes ?? []);
+    close();
+  }
+
+  return (
+    <div className="grid gap-4">
+      {freshCodes && freshCodes.length > 0 && (
+        <BackupCodes codes={freshCodes} heading={t.codesHeading} body={t.regenerated} />
+      )}
+
+      {action === "none" ? (
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => setAction("regenerate")} className={secondaryButton}>
+            {t.regenerateOpen}
+          </button>
+          <button type="button" onClick={() => setAction("disable")} className={dangerButton}>
+            {t.disableOpen}
+          </button>
+        </div>
+      ) : (
+        <form method="post" onSubmit={submit} noValidate className="grid gap-4">
+          <p className="text-sm text-ink">{action === "disable" ? t.disableBody : t.regenerateBody}</p>
+          {error && <Notice tone="error">{error}</Notice>}
+          <input type="email" name="username" autoComplete="username" value={user.email} readOnly hidden />
+          <PasswordField
+            label={a.common.passwordLabel}
+            name="current-password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={busy}
+          />
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={busy}
+              className={action === "disable" ? dangerButton : primaryButton}
+            >
+              {action === "disable"
+                ? busy
+                  ? t.disabling
+                  : t.disableSubmit
+                : busy
+                  ? t.regenerating
+                  : t.regenerateSubmit}
+            </button>
+            <button type="button" onClick={close} disabled={busy} className={secondaryButton}>
+              {a.common.cancel}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

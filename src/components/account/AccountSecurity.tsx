@@ -185,11 +185,13 @@ function ChangePasswordForm({ user }: { user: AccountUser }) {
           ? a.signUp.passwordTooShort
           : outcome.kind === "passwordTooLong"
             ? a.signUp.passwordTooLong
-            : outcome.kind === "rateLimited"
-              ? a.common.errors.rateLimited
-              : outcome.kind === "network"
-                ? a.common.errors.network
-                : a.common.errors.generic;
+            : outcome.kind === "passwordCompromised"
+              ? a.common.errors.passwordCompromised
+              : outcome.kind === "rateLimited"
+                ? a.common.errors.rateLimited
+                : outcome.kind === "network"
+                  ? a.common.errors.network
+                  : a.common.errors.generic;
     setFeedback({ tone: "error", text });
   }
 

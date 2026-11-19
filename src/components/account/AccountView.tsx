@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import MotionProvider from "@/components/motion/MotionProvider";
@@ -14,6 +15,11 @@ import { SIGN_IN_FOR_ACCOUNT } from "./config";
 import { firstName } from "./format";
 import { LoadingState, Notice } from "./ui";
 
+// /account is already over its first-load JS budget, so the two newest panels
+// load as their own chunks once the page is interactive rather than shipping
+// with it. Both only matter to someone already signed in.
+const AccountTwoFactor = dynamic(() => import("./AccountTwoFactor"));
+const AccountSessions = dynamic(() => import("./AccountSessions"));
 
 export interface AccountUser {
   id: string;
@@ -21,6 +27,8 @@ export interface AccountUser {
   email: string;
   emailVerified: boolean;
   locale?: string | null;
+  /** Set once TOTP enrolment has been confirmed (two-factor plugin). */
+  twoFactorEnabled?: boolean | null;
 }
 
 /**
@@ -90,6 +98,8 @@ export default function AccountView() {
             <div className="rise-in grid gap-6">
               <AccountPlans />
               <AccountSecurity user={user} />
+              <AccountTwoFactor user={user} />
+              <AccountSessions />
               <AccountData />
             </div>
           </MotionProvider>

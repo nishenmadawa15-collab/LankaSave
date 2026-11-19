@@ -74,6 +74,9 @@ export default function ResetPasswordForm({ token: queryToken }: { token?: strin
       case "passwordTooLong":
         setError(a.signUp.passwordTooLong);
         break;
+      case "passwordCompromised":
+        setError(a.common.errors.passwordCompromised);
+        break;
       case "rateLimited":
         setError(a.common.errors.rateLimited);
         break;

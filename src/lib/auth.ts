@@ -2,13 +2,17 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "@/db";
 import { authSchema } from "@/db/schema";
 import { normalizeEmailLocale, passwordResetEmail, sendEmail, verificationEmail } from "@/lib/email";
+import { isPasswordPwned } from "@/lib/hibp";
 
 const DAY = 60 * 60 * 24;
 /** Both email links expire after one hour (the templates say so). */
 const EMAIL_LINK_TTL = 60 * 60;
+const PASSWORD_MIN = 10;
+const PASSWORD_MAX = 128;
 export const USER_NAME_MAX = 100;
 export const SUPPORTED_LOCALES = ["en", "si", "ta"] as const;
 
@@ -81,8 +85,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    minPasswordLength: 10,
-    maxPasswordLength: 128,
+    minPasswordLength: PASSWORD_MIN,
+    maxPasswordLength: PASSWORD_MAX,
     autoSignIn: false,
     resetPasswordTokenExpiresIn: EMAIL_LINK_TTL,
     revokeSessionsOnPasswordReset: true,
@@ -110,6 +114,17 @@ export const auth = betterAuth({
     },
   },
 
+  plugins: [
+    // TOTP second factor, plus single-use backup codes.
+    //
+    // No email/SMS OTP factor is configured: a code sent to the same mailbox
+    // that can reset the password is not a second factor. Enrolment is left on
+    // the plugin's default, unverified until the user types a working code, so
+    // a mis-scanned secret can never lock someone out of their own account.
+    // Nothing sends `trustDevice`, so every sign-in asks for a code.
+    twoFactor({ issuer: "LankaSave" }),
+  ],
+
   user: {
     additionalFields: {
       locale: {
@@ -129,6 +144,16 @@ export const auth = betterAuth({
     // this long. Rolls forward a day at a time while someone keeps using it.
     expiresIn: 7 * DAY,
     updateAge: DAY,
+    // Better Auth's default freshAge (1 day) would make /list-sessions fail
+    // with SESSION_NOT_FRESH for six days out of seven, i.e. the device list
+    // would be broken for anyone who hasn't just signed in. Freshness is the
+    // wrong control here: /list-sessions only reads back data the session
+    // cookie already proves ownership of, and every destructive path is
+    // guarded directly — revoke checks the session belongs to the caller, and
+    // change-password, delete-user, 2FA enable/disable all re-enter the
+    // password. /unlink-account is the only other endpoint that asked for
+    // freshness, and this install has no linked social accounts.
+    freshAge: 0,
   },
 
   rateLimit: {
@@ -149,6 +174,13 @@ export const auth = betterAuth({
       "/change-password": { window: 600, max: 10 },
       "/delete-user": { window: 600, max: 10 },
       "/verify-email": { window: 600, max: 20 },
+      "/revoke-session": { window: 600, max: 30 },
+      "/revoke-other-sessions": { window: 600, max: 10 },
+      // No rule for /two-factor/*: the plugin registers its own (3 requests
+      // per 10 seconds per IP across all of its paths), and a customRule here
+      // would replace it rather than add to it. Code guessing is additionally
+      // capped at 5 tries per sign-in challenge and 10 consecutive failures
+      // per account, after which the plugin locks it for 15 minutes.
     },
   },
 
@@ -181,6 +213,35 @@ export const auth = betterAuth({
         if (body.name.length > USER_NAME_MAX) {
           throw new APIError("BAD_REQUEST", { message: "Name is too long", code: "NAME_TOO_LONG" });
         }
+      }
+      // Refuse a password that already appears in a public breach corpus, on
+      // every path that sets one. Only the first five characters of its SHA-1
+      // hash leave the server, and the check fails open — see src/lib/hibp.ts.
+      const newPassword =
+        ctx.path === "/sign-up/email"
+          ? body.password
+          : ctx.path === "/change-password" || ctx.path === "/reset-password"
+            ? body.newPassword
+            : undefined;
+      if (
+        typeof newPassword === "string" &&
+        // Not in the test suite: it signs up real users, and one of its fixture
+        // passwords turned out to be in the corpus (22 breaches), which failed
+        // the run — a suite that needs api.pwnedpasswords.com to be up and
+        // honest about a particular phrase is a suite that breaks on its own.
+        // hibp.ts itself is covered offline; this wiring is checked by hand,
+        // docs/DEPLOY.md Part H.6 (`Password123!` must be refused).
+        process.env.NODE_ENV !== "test" &&
+        // Outside these bounds Better Auth rejects it anyway; don't spend a
+        // network round trip to say so twice.
+        newPassword.length >= PASSWORD_MIN &&
+        newPassword.length <= PASSWORD_MAX &&
+        (await isPasswordPwned(newPassword))
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          message: "This password has appeared in a known data breach",
+          code: "PASSWORD_COMPROMISED",
+        });
       }
     }),
   },

@@ -15,12 +15,19 @@
 //   changePassword          POST /change-password
 //   deleteUser              POST /delete-user     ({ password } — required by our server)
 //   updateUser              POST /update-user     (e.g. { locale })
+//   listSessions            GET  /list-sessions
+//   revokeSession           POST /revoke-session  ({ token } — server checks it is yours)
+//   revokeOtherSessions     POST /revoke-other-sessions
 
 import { createAuthClient } from "better-auth/react";
-import { inferAdditionalFields } from "better-auth/client/plugins";
+import { inferAdditionalFields, twoFactorClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
   plugins: [
+    // Second factor. No `twoFactorPage`/`onTwoFactorRedirect` is configured:
+    // the sign-in form handles `twoFactorRedirect` itself and asks for the
+    // code in place, so the half-finished sign-in never needs a URL of its own.
+    twoFactorClient(),
     inferAdditionalFields({
       user: {
         locale: { type: "string", required: false },

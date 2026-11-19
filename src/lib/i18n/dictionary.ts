@@ -111,7 +111,8 @@ export interface Dictionary {
   };
   wizard: {
     validation: {
-      required: string; // "Enter {label}."
+      required: string; // "Enter {label}." — with the wizard's mid-sentence labels
+      requiredField: string; // "{label} is required." — with a field's own visible label
       mustBeNumber: string; // "{label} must be a number."
       mustBeAtLeast: string; // "{label} must be at least {min}."
       mustBeAtMost: string; // "{label} must be at most {max}."
@@ -264,6 +265,84 @@ export interface Dictionary {
       reasonDefault: string;
     };
   };
+  /** The three standalone calculators under /calculators. */
+  tools: ToolsDictionary;
+}
+
+/**
+ * The part of a calculator's copy its page renders on the server, without
+ * knowing which calculator it is holding.
+ */
+export interface ToolPageCopy {
+  title: string;
+  lead: string;
+  /** What the calculator assumes — the page's indexable prose, one bullet each. */
+  assumptions: string[];
+}
+
+export interface ToolsDictionary {
+  resultHeading: string;
+  assumptionsHeading: string;
+  /** Bare unit words beside a number input. The durations in `duration` carry a count; these do not. */
+  unitMonths: string;
+  unitYears: string;
+  unitSovereigns: string;
+  emergencyFund: ToolPageCopy & {
+    essentialsLabel: string;
+    essentialsHelp: string;
+    coverLabel: string;
+    coverHelp: string;
+    savedLabel: string;
+    monthlyLabel: string;
+    targetRow: string;
+    coveredRow: string;
+    shortfallRow: string;
+    timeRow: string;
+    fundedNote: string;
+    noSavingNote: string;
+  };
+  retirement: ToolPageCopy & {
+    currentAgeLabel: string;
+    retirementAgeLabel: string;
+    savedLabel: string;
+    monthlyLabel: string;
+    returnLabel: string;
+    returnHelp: string;
+    incomeLabel: string;
+    incomeHelp: string;
+    inflationLabel: string;
+    inflationHelp: string;
+    yearsLabel: string;
+    yearsHelp: string;
+    projectedRow: string;
+    requiredRow: string;
+    firstWithdrawalRow: string;
+    gapRow: string;
+    neededMonthlyRow: string;
+    onTrackNote: string;
+    /** Both pots are stated in the rupees of the retirement year, not today's. */
+    nominalNote: string;
+    /** The retirement age is not in the future, so no months are left to contribute. */
+    retiredNote: string;
+  };
+  pawning: ToolPageCopy & {
+    sovereignsLabel: string;
+    sovereignsHelp: string;
+    advanceLabel: string;
+    advanceHelp: string;
+    rateLabel: string;
+    rateHelp: string;
+    monthsLabel: string;
+    monthsHelp: string;
+    advanceRow: string;
+    monthlyInterestRow: string;
+    totalInterestRow: string;
+    totalRow: string;
+    rolledUpRow: string;
+    annualSimpleRow: string;
+    effectiveAnnualRow: string;
+    rolledUpNote: string;
+  };
 }
 
 /** Strings for accounts: sign-in/up, email links, the account page, the header menu and saving plans. */
@@ -282,6 +361,10 @@ export interface AccountDictionary {
       rateLimited: string;
       network: string;
       generic: string;
+      /** The chosen password appears in a known breach corpus (HIBP). */
+      passwordCompromised: string;
+      /** A two-step verification code (TOTP or backup) that didn't check out. */
+      invalidCode: string;
     };
     passwordRules: {
       heading: string;
@@ -311,6 +394,18 @@ export interface AccountDictionary {
     resending: string;
     resent: string;
     alreadySignedIn: string;
+    // Second step for an account with two-step verification on.
+    twoFactorTitle: string;
+    twoFactorBody: string;
+    backupCodeBody: string;
+    codeLabel: string;
+    backupCodeLabel: string;
+    twoFactorSubmit: string;
+    twoFactorVerifying: string;
+    useBackupCode: string;
+    useAuthenticator: string;
+    twoFactorRestart: string;
+    twoFactorExpired: string;
   };
   signUp: {
     title: string;
@@ -433,6 +528,60 @@ export interface AccountDictionary {
     languageHelp: string;
     languageSaved: string;
     languageError: string;
+  };
+  /** Two-step verification (TOTP): enrolment, backup codes, turning it off. */
+  twoFactor: {
+    heading: string;
+    lead: string;
+    statusOn: string;
+    statusOff: string;
+    enableOpen: string;
+    passwordHelp: string;
+    enableSubmit: string;
+    enabling: string;
+    setupHeading: string;
+    setupBody: string;
+    uriLabel: string;
+    uriHelp: string;
+    codesHeading: string;
+    codesBody: string;
+    codesDownload: string;
+    verifyHeading: string;
+    codeLabel: string;
+    verifySubmit: string;
+    verifying: string;
+    disableOpen: string;
+    disableBody: string;
+    disableSubmit: string;
+    disabling: string;
+    regenerateOpen: string;
+    regenerateBody: string;
+    regenerateSubmit: string;
+    regenerating: string;
+    regenerated: string;
+    error: string;
+  };
+  /** The signed-in device list and its revoke actions. */
+  sessions: {
+    heading: string;
+    lead: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    current: string;
+    unknownDevice: string;
+    deviceOn: string; // "{browser} on {system}"
+    lastActive: string; // "Last active {date}"
+    ipLine: string; // "IP {ip}"
+    ipUnknown: string;
+    onlyThisDevice: string;
+    revoke: string;
+    revoking: string;
+    revoked: string;
+    revokeOthers: string;
+    revokingOthers: string;
+    revokedOthers: string;
+    actionError: string;
   };
   data: {
     heading: string;

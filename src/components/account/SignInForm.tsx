@@ -19,6 +19,8 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  /** Set when sign-in answered with twoFactorRedirect: the password step is done. */
+  const [needsCode, setNeedsCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
@@ -53,7 +55,21 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
       return;
     }
     setSubmitting(true);
-    const outcome = await runAuth(() => authClient.signIn.email({ email: trimmedEmail, password }));
+    // A 2FA account answers the password step with { twoFactorRedirect: true }
+    // and no session: the second factor is still owed.
+    let twoFactorRedirect = false;
+    const outcome = await runAuth(async () => {
+      const result = await authClient.signIn.email({ email: trimmedEmail, password });
+      twoFactorRedirect = Boolean((result.data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect);
+      return result;
+    });
+    if (outcome.ok && twoFactorRedirect) {
+      setSubmitting(false);
+      // The password is no longer needed, and shouldn't sit in state.
+      setPassword("");
+      setNeedsCode(true);
+      return;
+    }
     if (outcome.ok) {
       // Stay in the submitting state while the next page loads.
       router.replace(next);
@@ -104,6 +120,14 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
     >
       {alreadySignedIn ? (
         <LoadingState label={s.alreadySignedIn} />
+      ) : needsCode ? (
+        <TwoFactorStep
+          onVerified={() => router.replace(next)}
+          onRestart={() => {
+            setNeedsCode(false);
+            setError(null);
+          }}
+        />
       ) : (
         <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-5">
           {error && (
@@ -173,5 +197,103 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
         </form>
       )}
     </AuthShell>
+  );
+}
+
+/**
+ * The second half of a sign-in for an account with two-step verification on.
+ * The password step has already created the short-lived two-factor cookie; this
+ * only sends the code, so the password is no longer held anywhere.
+ */
+function TwoFactorStep({ onVerified, onRestart }: { onVerified: () => void; onRestart: () => void }) {
+  const dict = useDictionary();
+  const a = dict.account;
+  const s = a.signIn;
+  const [mode, setMode] = useState<"totp" | "backup">("totp");
+  const [code, setCode] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    setSubmitting(true);
+    setError(null);
+    const outcome = await runAuth(() =>
+      mode === "totp"
+        ? authClient.twoFactor.verifyTotp({ code: trimmed })
+        : authClient.twoFactor.verifyBackupCode({ code: trimmed })
+    );
+    if (outcome.ok) {
+      // Stay in the submitting state while the next page loads.
+      onVerified();
+      return;
+    }
+    setSubmitting(false);
+    setCode("");
+    setError(
+      outcome.kind === "invalidCode"
+        ? a.common.errors.invalidCode
+        : outcome.kind === "twoFactorExpired"
+          ? s.twoFactorExpired
+          : outcome.kind === "rateLimited"
+            ? a.common.errors.rateLimited
+            : outcome.kind === "network"
+              ? a.common.errors.network
+              : a.common.errors.generic
+    );
+  }
+
+  return (
+    <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-5">
+      <div>
+        <h2 className="text-lg font-bold text-ink">{s.twoFactorTitle}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{mode === "totp" ? s.twoFactorBody : s.backupCodeBody}</p>
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
+      <TextField
+        // Remounted on mode change so the browser doesn't offer a stale value.
+        key={mode}
+        label={mode === "totp" ? s.codeLabel : s.backupCodeLabel}
+        name="one-time-code"
+        inputMode={mode === "totp" ? "numeric" : "text"}
+        autoComplete="one-time-code"
+        autoCapitalize="none"
+        spellCheck={false}
+        required
+        autoFocus
+        maxLength={mode === "totp" ? 6 : 24}
+        value={code}
+        onChange={(event) => setCode(mode === "totp" ? event.target.value.replace(/\D/g, "") : event.target.value)}
+        disabled={submitting}
+      />
+      <button type="submit" disabled={submitting || code.trim().length === 0} className={primaryButton}>
+        {submitting ? s.twoFactorVerifying : s.twoFactorSubmit}
+      </button>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <button
+          type="button"
+          onClick={() => {
+            setMode(mode === "totp" ? "backup" : "totp");
+            setCode("");
+            setError(null);
+          }}
+          disabled={submitting}
+          className={`${textLink} inline-flex min-h-10 items-center`}
+        >
+          {mode === "totp" ? s.useBackupCode : s.useAuthenticator}
+        </button>
+        <button
+          type="button"
+          onClick={onRestart}
+          disabled={submitting}
+          className={`${textLink} inline-flex min-h-10 items-center`}
+        >
+          {s.twoFactorRestart}
+        </button>
+      </div>
+    </form>
   );
 }

@@ -1,6 +1,7 @@
 // Database schema (MySQL 8 / MariaDB 10.6+, utf8mb4).
 //
-// The first five tables are the ones Better Auth 1.7.5's Drizzle adapter needs.
+// The first six tables are the ones Better Auth 1.7.5's Drizzle adapter needs
+// (`two_factor` belongs to its two-factor plugin).
 // The adapter looks tables up by model name (the keys of `authSchema`) and
 // columns by their camelCase JS property names; the SQL column names are
 // snake_case. Ids are Better Auth's random 32-char strings (varchar(36)).
@@ -36,6 +37,8 @@ export const user = mysqlTable("user", {
   image: text("image"),
   /** Preferred email language: "en" | "si" | "ta" (Better Auth additionalField). */
   locale: varchar("locale", { length: 8 }),
+  /** Set by the two-factor plugin once TOTP enrolment is confirmed. */
+  twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -92,6 +95,31 @@ export const verification = mysqlTable(
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
 
+/**
+ * TOTP enrolment, one row per user, for Better Auth's two-factor plugin. The
+ * secret and the backup codes are stored encrypted by the plugin with
+ * BETTER_AUTH_SECRET, so a database dump alone does not yield working codes.
+ */
+export const twoFactor = mysqlTable(
+  "two_factor",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** AES-encrypted TOTP secret. */
+    secret: varchar("secret", { length: 255 }).notNull(),
+    /** AES-encrypted list of single-use recovery codes. */
+    backupCodes: text("backup_codes").notNull(),
+    /** False between enrolment and the first correct code — see src/lib/auth.ts. */
+    verified: boolean("verified").notNull().default(true),
+    /** Consecutive failures; the plugin locks the account after 10 for 15 minutes. */
+    failedVerificationCount: int("failed_verification_count").notNull().default(0),
+    lockedUntil: datetime("locked_until", { mode: "date", fsp: 3 }),
+  },
+  (t) => [index("two_factor_user_id_idx").on(t.userId)],
+);
+
 /** Better Auth rate-limit counters (rateLimit.storage = "database"). */
 export const rateLimit = mysqlTable("rate_limit", {
   id: varchar("id", { length: 36 }).primaryKey(),
@@ -117,6 +145,6 @@ export const savedPlans = mysqlTable(
 );
 
 /** Model-name → table map for Better Auth's Drizzle adapter. */
-export const authSchema = { user, session, account, verification, rateLimit };
+export const authSchema = { user, session, account, verification, rateLimit, twoFactor };
 
 export type SavedPlanRow = typeof savedPlans.$inferSelect;

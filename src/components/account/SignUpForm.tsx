@@ -110,6 +110,9 @@ export default function SignUpForm({ next: rawNext }: { next?: string }) {
       case "passwordTooLong":
         setServerFieldErrors({ password: s.passwordTooLong });
         break;
+      case "passwordCompromised":
+        setServerFieldErrors({ password: a.common.errors.passwordCompromised });
+        break;
       default:
         setFormError(a.common.errors.generic);
     }

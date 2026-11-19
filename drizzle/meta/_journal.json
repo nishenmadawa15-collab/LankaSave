@@ -8,6 +8,13 @@
       "when": 1791467264735,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795106309333,
+      "tag": "0001_tan_talos",
+      "breakpoints": true
     }
   ]
 }
