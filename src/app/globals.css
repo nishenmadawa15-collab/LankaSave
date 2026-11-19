@@ -306,6 +306,141 @@ html:lang(ta) :is(h1, h2, h3, h4) {
   transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The rest of the hero visual's motion (src/components/home/HeroVisual.tsx) and
+   the brand swooshes behind it (HeroSwoosh in HomePage.tsx). This is CSS rather
+   than framer-motion because the hero is above the fold on the homepage, so
+   whatever it imports lands in that route's first-load JS. The
+   prefers-reduced-motion rule below collapses all of it. */
+@keyframes hero-photo-in {
+  from {
+    transform: scale(1.12);
+  }
+}
+.hero-photo {
+  animation: hero-photo-in 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll parallax, where the browser supports a scroll-driven timeline; older
+   WebViews (much of the audience) simply hold the photo still. */
+@keyframes hero-parallax {
+  from {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(6%);
+  }
+}
+@supports (animation-timeline: view()) {
+  .hero-parallax {
+    animation: hero-parallax linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes hero-blob-a {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@keyframes hero-blob-b {
+  0%,
+  100% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+.hero-blob-a {
+  animation: hero-blob-a 8s ease-in-out infinite;
+}
+.hero-blob-b {
+  animation: hero-blob-b 9s ease-in-out infinite;
+}
+
+/* The two info cards: an entrance on the outer element, an endless bob on the
+   inner one, because both animate `transform`. */
+@keyframes hero-card-top {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.9);
+  }
+}
+@keyframes hero-card-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.9);
+  }
+}
+.hero-card-top {
+  animation: hero-card-top 600ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+.hero-card-bottom {
+  animation: hero-card-bottom 600ms cubic-bezier(0.22, 1, 0.36, 1) 800ms both;
+}
+@keyframes hero-bob-up {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes hero-bob-down {
+  50% {
+    transform: translateY(6px);
+  }
+}
+.hero-bob-up {
+  animation: hero-bob-up 4.5s ease-in-out infinite;
+}
+.hero-bob-down {
+  animation: hero-bob-down 5s ease-in-out infinite;
+}
+
+/* The goal ring filling to 68%. r=16, so the circumference is 2*pi*16 = 100.53
+   and 32% of it is the 32.17 left undrawn. */
+@keyframes hero-ring {
+  from {
+    stroke-dashoffset: 100.53;
+  }
+}
+.hero-ring {
+  stroke-dasharray: 100.53;
+  stroke-dashoffset: 32.17;
+  animation: hero-ring 1400ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+}
+
+/* Rate rows and cards appearing (src/components/home/ProductExplorer.tsx). The
+   filter is part of each row's key, so a filter change remounts them and this
+   runs again. ponytail: rows leaving are removed at once — an exit animation
+   needs the element kept in the tree, which is what framer-motion was for. */
+@keyframes rate-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.rate-row {
+  animation: rate-row-in 200ms ease both;
+}
+
+/* The swooshes draw themselves on. Each path carries pathLength="1", so one
+   dash of length 1 covers it whatever its real length is. */
+@keyframes swoosh-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+.hero-swoosh path {
+  stroke-dasharray: 1;
+  animation: swoosh-draw 1800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -324,6 +459,17 @@ html:lang(ta) :is(h1, h2, h3, h4) {
      the equivalent of what <MotionConfig reducedMotion="user"> did for the
      useSpring version of this tilt. */
   .hero-tilt {
+    transform: none !important;
+  }
+  /* Same for the hero's own transforms: with the easing gone they would snap to
+     their end state, and the parallax would still follow the scroll. */
+  .hero-parallax,
+  .hero-photo,
+  .hero-blob-a,
+  .hero-blob-b,
+  .hero-bob-up,
+  .hero-bob-down {
+    animation: none !important;
     transform: none !important;
   }
 }

@@ -3,13 +3,10 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
-import { m } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import HeroVisual from "@/components/home/HeroVisual";
-import BusinessCollage from "@/components/home/BusinessCollage";
 import ProductExplorer from "@/components/home/ProductExplorer";
-import MotionProvider from "@/components/motion/MotionProvider";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
@@ -20,7 +17,7 @@ import { useLocalePath } from "@/lib/i18n/useLocalePath";
 // indexable copy — the headings, worked example and guide links below all render
 // on the server either way. So it loads as its own chunk after the page is
 // interactive, with a placeholder holding its space in the meantime.
-const CalculatorWizard = dynamic(() => import("@/components/calculator/CalculatorWizard"), {
+const WizardIsland = dynamic(() => import("@/components/home/WizardIsland"), {
   ssr: false,
   loading: () => (
     <div
@@ -35,6 +32,14 @@ const CalculatorWizard = dynamic(() => import("@/components/calculator/Calculato
 // space for — loading them separately keeps their scroll tracking out of the
 // homepage's first-load JS.
 const FloatingActions = dynamic(() => import("@/components/home/FloatingActions"), { ssr: false });
+
+// Decorative photos well below the fold. Loading them separately keeps both
+// framer-motion's scroll tracking and next/image's runtime out of the first-load
+// JS; the placeholder holds the same space, so nothing shifts when they arrive.
+const BusinessCollage = dynamic(() => import("@/components/home/BusinessCollage"), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="relative pb-[22%] pr-[14%]"><div className="aspect-[16/10] w-full rounded-2xl bg-accent-soft" /></div>,
+});
 
 const cardHover =
   "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40";
@@ -62,10 +67,11 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
   const path = useLocalePath();
 
   return (
-    // The hero visual, the business collage, the rate explorer and the wizard all
-    // animate with framer-motion, so its provider lives here rather than in the
-    // root layout — the guides and legal pages then carry none of it.
-    <MotionProvider>
+    // No MotionProvider here any more: the hero and the rate explorer animate in
+    // CSS, and the three islands that do use framer-motion (the wizard, the
+    // collage, the floating actions) each load it with their own chunk. So the
+    // homepage's first-load JS carries none of it.
+    <>
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
@@ -142,7 +148,7 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
 
             <Reveal delay={0.1} className="mt-8">
               <div id="calculator-tool">
-                <CalculatorWizard />
+                <WizardIsland />
               </div>
             </Reveal>
 
@@ -281,7 +287,7 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
 
       <SiteFooter reserveMobileBar />
       <FloatingActions />
-    </MotionProvider>
+    </>
   );
 }
 
@@ -297,21 +303,18 @@ function SectionHeading({ title, lead }: { title: string; lead?: string }) {
 
 /** Sweeping gold/teal arcs behind the hero, drawn in on load. */
 function HeroSwoosh() {
-  const draw = (delay: number) => ({
-    initial: { pathLength: 0, opacity: 0 },
-    animate: { pathLength: 1, opacity: 1 },
-    transition: { delay, duration: 1.8, ease: [0.22, 1, 0.36, 1] as const },
-  });
+  // pathLength="1" lets one CSS dash of length 1 cover any path — see
+  // .hero-swoosh in globals.css. The delays stagger the three strokes.
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 800 600"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-60"
+      className="hero-swoosh pointer-events-none absolute inset-0 h-full w-full opacity-60"
     >
-      <m.path d="M-40 520C160 380 360 420 520 260S760 40 860 -20" fill="none" stroke="var(--gold)" strokeWidth="2" {...draw(0.2)} />
-      <m.path d="M-40 580C200 440 400 500 560 320S800 100 900 40" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="36" strokeLinecap="round" {...draw(0)} />
-      <m.path d="M-60 460C120 330 320 340 470 200S700 -20 800 -60" fill="none" stroke="rgb(94 234 212 / 0.35)" strokeWidth="1.5" {...draw(0.4)} />
+      <path d="M-40 520C160 380 360 420 520 260S760 40 860 -20" pathLength={1} fill="none" stroke="var(--gold)" strokeWidth="2" style={{ animationDelay: "200ms" }} />
+      <path d="M-40 580C200 440 400 500 560 320S800 100 900 40" pathLength={1} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="36" strokeLinecap="round" />
+      <path d="M-60 460C120 330 320 340 470 200S700 -20 800 -60" pathLength={1} fill="none" stroke="rgb(94 234 212 / 0.35)" strokeWidth="1.5" style={{ animationDelay: "400ms" }} />
     </svg>
   );
 }

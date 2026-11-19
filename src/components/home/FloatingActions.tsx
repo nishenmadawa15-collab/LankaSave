@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, m, useMotionValueEvent, useScroll } from "framer-motion";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 
 /**
  * Phones: a thumb-reach bottom bar with the main call to action, shown once the
  * hero has scrolled away and hidden while the calculator itself is on screen.
  * Larger screens: just a floating back-to-top button.
+ *
+ * Loaded on demand by HomePage, and it brings its own MotionProvider so that
+ * framer-motion stays out of the homepage's first-load JS — see WizardIsland.
  */
 export default function FloatingActions() {
   const dict = useDictionary();
@@ -36,7 +40,7 @@ export default function FloatingActions() {
   }
 
   return (
-    <>
+    <MotionProvider>
       <AnimatePresence>
         {showBar && (
           <m.div
@@ -84,7 +88,7 @@ export default function FloatingActions() {
           </m.button>
         )}
       </AnimatePresence>
-    </>
+    </MotionProvider>
   );
 }
 
