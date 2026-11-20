@@ -391,9 +391,24 @@ them in Plesk later does nothing — you must make a new build.
 2. Add:
    - `NEXT_PUBLIC_SITE_URL` = `https://lankasave.lk` (your real domain,
      `https://`, no slash at the end)
-   - `NEXT_PUBLIC_ACCOUNTS_ENABLED` = `true`
+   - `NEXT_PUBLIC_ACCOUNTS_ENABLED` = `false` for the first launch, `true` once
+     the mailbox is proven — see the box below.
 3. Use the **Variables** tab, not "Secrets" — these values are public anyway.
    Never put the database password or the auth secret in GitHub.
+
+> **Launch with accounts off.** Sign-up, password reset and email verification
+> all depend on the `hello@` mailbox (Part D), which does not exist until the
+> domain is on this subscription — and the domain is the last thing being bought.
+> With `NEXT_PUBLIC_ACCOUNTS_ENABLED` unset or `false`, every account surface
+> shows a "coming soon" state and never calls the auth or plans API, while the
+> calculators, the rate tables and the guides — which is what the site is for —
+> work for everyone. A sign-up that silently fails to send its verification
+> email on day one costs more trust than a missing feature does.
+>
+> Switching accounts on later means **a new build, not a restart**:
+> `NEXT_PUBLIC_*` values are inlined when the bundle is compiled. So the order
+> is: domain → mailbox → send yourself a verification and a reset email from the
+> live site (Part H.6) → set the variable to `true` → rebuild → redeploy.
 
 If `NEXT_PUBLIC_SITE_URL` is unset, the workflow prints a warning and builds
 with the Netlify preview URL, which produces wrong canonical links, sitemap and
@@ -623,7 +638,7 @@ between Plesk versions) and add each line below, then save.
 | `EMAIL_FROM` | **Yes** | `LankaSave <hello@lankasave.lk>` |
 | `TRUSTED_PROXIES` | **Yes** | `127.0.0.1,::1` — see below. Not optional on this host. |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | `https://lankasave.lk` (already baked into the build; set it here too so both agree) |
-| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | Recommended | `true` (same reason) |
+| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | Recommended | `false` at first launch, `true` once the mailbox is proven (Part E) |
 | `GOOGLE_CLIENT_ID` | No | Only for "Continue with Google" — see Part L. Both Google variables or neither. |
 | `GOOGLE_CLIENT_SECRET` | No | The matching secret — see Part L. |
 | `SITE_NOINDEX` | No | Build-time only. Never set it here on the real site — see Part J. |
