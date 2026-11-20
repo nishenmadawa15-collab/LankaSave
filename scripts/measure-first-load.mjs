@@ -50,6 +50,29 @@ function chunkSize(url) {
   return size;
 }
 
+/**
+ * Page routes the build produced, from the app routes manifest, as public paths.
+ * Only prerendered routes leave an .html file to read chunks out of, so a
+ * dynamic route is invisible to this script — and silence is the dangerous kind
+ * of pass. They are listed instead, so the gate's blind spot is on screen.
+ */
+function declaredPageRoutes() {
+  try {
+    const manifest = JSON.parse(readFileSync(".next/app-path-routes-manifest.json", "utf8"));
+    return Object.entries(manifest)
+      .filter(([internal]) => internal.endsWith("/page") && !internal.startsWith("/_"))
+      .map(([, route]) => route);
+  } catch {
+    return [];
+  }
+}
+
+/** Does any prerendered route fill in this (possibly dynamic) route pattern? */
+function isCovered(pattern, routes) {
+  const regex = new RegExp(`^${pattern.replace(/\[\.\.\.[^\]]+\]/g, ".+").replace(/\[[^\]]+\]/g, "[^/]+")}$`);
+  return routes.some((route) => regex.test(route === "/index" ? "/" : route));
+}
+
 const pages = await prerenderedPages(SERVER_APP);
 const rows = pages
   .map(({ route, file }) => {
@@ -79,6 +102,16 @@ for (const row of rows) {
   const missed = [overGz(row) ? "gzip" : "", overRaw(row) ? "raw" : ""].filter(Boolean);
   const mark = missed.length > 0 ? `  OVER (${missed.join(" + ")})` : "";
   console.log(`  ${kb(row.gz).padEnd(9)} ${kb(row.raw).padEnd(9)} ${String(row.chunks).padEnd(6)}  ${row.route}${mark}`);
+}
+
+// Dynamic routes carry first-load JS too; this script just cannot see it.
+const measured = rows.map((row) => row.route);
+const unmeasured = declaredPageRoutes().filter((route) => !isCovered(route, measured));
+if (unmeasured.length > 0) {
+  console.log();
+  console.log(`Not measured (${unmeasured.length} dynamic route(s) — no prerendered HTML to read):`);
+  for (const route of unmeasured.sort()) console.log(`  ${route}`);
+  console.log("  These pay for their chunks like any other page. Check them in a browser's network panel.");
 }
 
 const budgets = [
