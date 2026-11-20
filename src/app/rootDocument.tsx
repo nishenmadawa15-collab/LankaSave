@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans, Yaldevi } from "next/font/google";
 import { themeInitScript } from "@/lib/themeScript";
 import { swRegisterScript } from "@/lib/swScript";
+import { UMAMI } from "@/lib/umami";
 import type { Locale } from "@/lib/i18n/locale";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -123,6 +124,10 @@ export default function RootDocument({ lang, children }: { lang: Locale; childre
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* Offline support: public/sw.js. Not in dev — see swScript.ts. */}
         {process.env.NODE_ENV === "production" && <script dangerouslySetInnerHTML={{ __html: swRegisterScript }} />}
+        {/* Self-hosted Umami, and only when both NEXT_PUBLIC_UMAMI_* variables
+            are set — see src/lib/umami.ts. Deferred, cookie-free, served from
+            our own subdomain, and zero bytes of first-load app JS. */}
+        {UMAMI && <script defer src={UMAMI.src} data-website-id={UMAMI.websiteId} />}
       </head>
       <body className="min-h-full flex flex-col bg-surface text-ink">
         {/* Each route supplies its own LocaleProvider, with the strings for the

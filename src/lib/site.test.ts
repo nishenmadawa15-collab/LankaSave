@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guides } from "./guides";
 import { aboutContent, contactContent, editorialContent, infoNav, methodologyContent } from "./infoContent";
-import { LEGAL_LAST_UPDATED, legalUi, privacyContent, splitPlaceholders, termsContent } from "./legalContent";
+import { LEGAL_LAST_UPDATED, legalUi, privacyContent, privacyDocument, splitPlaceholders, termsContent } from "./legalContent";
 import { LOCALES } from "./i18n/locale";
 import {
   buildRobots,
@@ -165,5 +165,19 @@ describe("legal and trust-page content", () => {
       { text: " now", placeholder: false },
     ]);
     expect(splitPlaceholders("plain")).toEqual([{ text: "plain", placeholder: false }]);
+  });
+});
+
+describe("the privacy policy matches the deployment", () => {
+  // NEXT_PUBLIC_UMAMI_* are unset here, as they are in CI and in every local
+  // run, so the published document must not describe visitor statistics.
+  it("leaves out the visitor-statistics section while the tracker is off", () => {
+    for (const locale of LOCALES) {
+      const published = privacyDocument(locale);
+      expect(published.sections.map((section) => section.id)).not.toContain("analytics");
+      expect(privacyContent[locale].sections.map((section) => section.id)).toContain("analytics");
+      // The rest of the document is unchanged, and still says nothing false.
+      expect(published.sections.length).toBe(privacyContent[locale].sections.length - 1);
+    }
   });
 });

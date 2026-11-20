@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import DocumentView from "@/components/document/DocumentView";
-import { draftNotices, LEGAL_LAST_UPDATED, legalUi, privacyContent } from "@/lib/legalContent";
+import { draftNotices, LEGAL_LAST_UPDATED, legalUi, privacyDocument } from "@/lib/legalContent";
 import { isLocale } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/routes";
 import { docPageNodes, JsonLd } from "@/lib/jsonLd";
@@ -11,7 +11,7 @@ import { docPageNodes, JsonLd } from "@/lib/jsonLd";
 export async function generateMetadata({ params }: PageProps<"/[locale]/privacy">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const doc = privacyContent[locale];
+  const doc = privacyDocument(locale);
   return {
     title: doc.title,
     description: doc.summary,
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/privacy"
 export default async function PrivacyPage({ params }: PageProps<"/[locale]/privacy">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const doc = privacyContent[locale];
+  const doc = privacyDocument(locale);
   return (
     <>
       {/* dateModified is the document's own version date, not build time. */}

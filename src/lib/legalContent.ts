@@ -13,9 +13,10 @@
 // three languages and LEGAL_LAST_UPDATED / lastUpdatedDate together.
 
 import type { Locale } from "./i18n/locale";
+import { UMAMI } from "./umami";
 
 /** ISO date of the current version (used in the sitemap). */
-export const LEGAL_LAST_UPDATED = "2026-10-08";
+export const LEGAL_LAST_UPDATED = "2026-11-20";
 
 /** A paragraph, or a bulleted list. */
 export type LegalBlock = string | { list: string[] };
@@ -85,7 +86,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     privacyLink: "Privacy policy",
     termsLink: "Terms of use",
     lastUpdatedLabel: "Last updated",
-    lastUpdatedDate: "8 October 2026",
+    lastUpdatedDate: "20 November 2026",
     inShort: "In short",
     onThisPage: "On this page",
     draftNotice: "Draft — to be reviewed by a qualified legal professional before launch.",
@@ -107,7 +108,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     privacyLink: "රහස්‍යතා ප්‍රතිපත්තිය",
     termsLink: "භාවිත නියම",
     lastUpdatedLabel: "අවසන් වරට යාවත්කාලීන කළේ",
-    lastUpdatedDate: "2026 ඔක්තෝබර් 8",
+    lastUpdatedDate: "2026 නොවැම්බර් 20",
     inShort: "කෙටියෙන්",
     onThisPage: "මෙම පිටුවේ",
     draftNotice: "කෙටුම්පතකි — දියත් කිරීමට පෙර සුදුසුකම් ලත් නීති වෘත්තිකයෙකු විසින් සමාලෝචනය කළ යුතුය.",
@@ -130,7 +131,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     privacyLink: "தனியுரிமைக் கொள்கை",
     termsLink: "பயன்பாட்டு விதிமுறைகள்",
     lastUpdatedLabel: "கடைசியாகப் புதுப்பிக்கப்பட்டது",
-    lastUpdatedDate: "8 அக்டோபர் 2026",
+    lastUpdatedDate: "20 நவம்பர் 2026",
     inShort: "சுருக்கமாக",
     onThisPage: "இந்தப் பக்கத்தில்",
     draftNotice: "வரைவு — வெளியீட்டுக்கு முன் தகுதிவாய்ந்த சட்ட நிபுணர் ஒருவரால் மதிப்பாய்வு செய்யப்பட வேண்டும்.",
@@ -176,6 +177,21 @@ const TA_CONTACT = "hello@lankasave.lk";
 const TA_OPERATOR = "[[இயக்குநரின் சட்டப்பூர்வ பெயர் — வெளியீட்டுக்கு முன் சேர்க்கப்படும்]]";
 const TA_ADDRESS = "[[பதிவு செய்யப்பட்ட முகவரி — வெளியீட்டுக்கு முன் சேர்க்கப்படும்]]";
 
+/**
+ * The privacy policy as it should read for THIS deployment.
+ *
+ * The "Visitor statistics" section describes Umami, which only runs when
+ * NEXT_PUBLIC_UMAMI_SRC and NEXT_PUBLIC_UMAMI_WEBSITE_ID are set (see
+ * src/lib/umami.ts). A policy that describes analytics the site is not running
+ * is as wrong as one that hides analytics it is — so the section is dropped
+ * when the tracker is off. Everything else in the document is true either way.
+ */
+export function privacyDocument(locale: Locale): LegalDocument {
+  const doc = privacyContent[locale];
+  if (UMAMI) return doc;
+  return { ...doc, sections: doc.sections.filter((section) => section.id !== "analytics") };
+}
+
 export const privacyContent: Record<Locale, LegalDocument> = {
   en: {
     title: "Privacy policy",
@@ -184,7 +200,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
     highlights: [
       "You can use the calculator and guides without an account. What you type stays in your browser unless you choose to save a plan to an account.",
       "If you create an account, we store your name, email address, a hashed (unreadable) password, your preferred language and the plans you save.",
-      "No advertising, no analytics or tracking scripts — and we never sell or rent your personal data.",
+      "No advertising and no third-party tracking scripts, and nothing we count about visits sets a cookie or leaves our own server — and we never sell or rent your personal data.",
       "You can download your data, and delete your plans or your whole account, from the account page at any time.",
     ],
     sections: [
@@ -235,7 +251,20 @@ export const privacyContent: Record<Locale, LegalDocument> = {
         heading: "Cookies",
         blocks: [
           "When you sign in, we set a session cookie so that you stay signed in. It is strictly necessary for accounts to work, is marked Secure and HttpOnly (page scripts cannot read it), and expires after at most 30 days or when you sign out.",
-          "We do not use advertising, analytics, social-media or other tracking cookies, and we do not load third-party tracking scripts.",
+          "We set no advertising, analytics, social-media or other tracking cookies, and we load no third-party tracking scripts. Anything we count about visits works without cookies.",
+        ],
+      },
+      // Describes the tracker wired up in src/lib/umami.ts, which loads only
+      // when NEXT_PUBLIC_UMAMI_SRC and NEXT_PUBLIC_UMAMI_WEBSITE_ID are both
+      // set at build time. If the decision goes the other way and Umami is
+      // never installed, delete this section in all three languages.
+      {
+        id: "analytics",
+        heading: "Visitor statistics",
+        blocks: [
+          "To know how many people use LankaSave and which pages and languages they actually need, we run our own copy of Umami — an open-source analytics tool — on our own server, on a subdomain of this site. There is no Google Analytics, no advertising network and no third-party analytics account: these counts stay with us and are never shared.",
+          "It sets no cookies and does not try to identify you. A page view records the address of the page, the page or search engine that linked you to it, your screen size, your browser and operating system, and the country your connection comes from. The country is worked out from your IP address as the visit happens; the IP address itself is not stored. To tell one visit from another without naming anyone, Umami keeps a one-way hash of your IP address and browser type mixed with a secret value it replaces regularly — not the address itself.",
+          "None of this is linked to your account, your saved plans or the figures you type into the calculator. We read it only as totals — visitors per day, which guides get read, which language is chosen, which browsers we still have to support — and there is no profile of you anywhere in it.",
         ],
       },
       {
@@ -353,7 +382,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
     highlights: [
       "ගිණුමක් නොමැතිව ගණකය සහ මාර්ගෝපදේශ භාවිත කළ හැකිය. ඔබ ගිණුමකට සැලැස්මක් සුරැකීමට තෝරා නොගන්නේ නම්, ඔබ ඇතුළත් කරන දේ ඔබේ බ්‍රව්සරය තුළම පවතී.",
       "ඔබ ගිණුමක් සාදන්නේ නම්, අපි ඔබේ නම, විද්‍යුත් තැපැල් ලිපිනය, හැෂ් කළ (කියවිය නොහැකි) මුරපදය, ඔබ කැමති භාෂාව සහ ඔබ සුරකින සැලසුම් ගබඩා කරමු.",
-      "දැන්වීම් නැත, විශ්ලේෂණ (analytics) හෝ ලුහුබැඳීමේ ස්ක්‍රිප්ට් නැත — තවද අපි කිසි විටෙකත් ඔබේ පුද්ගලික දත්ත විකුණන්නේ හෝ කුලියට දෙන්නේ නැත.",
+      "දැන්වීම් නැත, තෙවන පාර්ශ්ව ලුහුබැඳීමේ ස්ක්‍රිප්ට් නැත. පැමිණීම් ගැන අපි ගණන් කරන කිසිවක් කුකී සකසන්නේද නැත, අපගේම සේවාදායකයෙන් පිටතට යන්නේද නැත — තවද අපි කිසි විටෙකත් ඔබේ පුද්ගලික දත්ත විකුණන්නේ හෝ කුලියට දෙන්නේ නැත.",
       "ගිණුම් පිටුවෙන් ඕනෑම වේලාවක ඔබේ දත්ත බාගත කර, ඔබේ සැලසුම් හෝ සම්පූර්ණ ගිණුම මකා දැමිය හැකිය.",
     ],
     sections: [
@@ -404,7 +433,16 @@ export const privacyContent: Record<Locale, LegalDocument> = {
         heading: "කුකී",
         blocks: [
           "ඔබ පුරනය වූ විට, ඔබ දිගටම පුරනය වී සිටීම සඳහා අපි සැසි කුකියක් සකසමු. ගිණුම් ක්‍රියා කිරීමට එය අත්‍යවශ්‍ය වේ; එය Secure සහ HttpOnly ලෙස සලකුණු කර ඇත (පිටු ස්ක්‍රිප්ට්වලට එය කියවිය නොහැක) සහ උපරිම දින 30කින් හෝ ඔබ නික්මුණු (sign out) විට කල් ඉකුත් වේ.",
-          "අපි දැන්වීම්, විශ්ලේෂණ, සමාජ මාධ්‍ය හෝ වෙනත් ලුහුබැඳීමේ කුකී භාවිත නොකරන අතර, තෙවන පාර්ශ්ව ලුහුබැඳීමේ ස්ක්‍රිප්ට් පූරණය නොකරමු.",
+          "අපි දැන්වීම්, විශ්ලේෂණ, සමාජ මාධ්‍ය හෝ වෙනත් ලුහුබැඳීමේ කුකී සකසන්නේ නැත; තෙවන පාර්ශ්ව ලුහුබැඳීමේ ස්ක්‍රිප්ට් පූරණය කරන්නේද නැත. පැමිණීම් ගැන අපි ගණන් කරන කිසිවක් කුකී නොමැතිව ක්‍රියා කරයි.",
+        ],
+      },
+      {
+        id: "analytics",
+        heading: "අමුත්තන් පිළිබඳ සංඛ්‍යාලේඛන",
+        blocks: [
+          "LankaSave භාවිත කරන්නේ කී දෙනෙක්ද, ඔවුන්ට සැබවින්ම අවශ්‍ය පිටු සහ භාෂා මොනවාද යන්න දැන ගැනීම සඳහා, විවෘත කේත විශ්ලේෂණ මෙවලමක් වන Umami හි අපගේම පිටපතක් මෙම අඩවියේ උපවසමක (subdomain) — අපගේම සේවාදායකයේ — ධාවනය කරමු. Google Analytics නැත, දැන්වීම් ජාලයක් නැත, තෙවන පාර්ශ්ව විශ්ලේෂණ ගිණුමක් නැත: මෙම ගණන් අප සමඟම රැඳෙන අතර කිසි විටෙකත් බෙදා නොගනී.",
+          "එය කුකී කිසිවක් සකසන්නේ නැත; ඔබ කවුරුන්ද යන්න හඳුනා ගැනීමට උත්සාහ කරන්නේද නැත. එක් පිටු නැරඹුමකින් සටහන් වන්නේ පිටුවේ ලිපිනය, ඔබ මෙහි පැමිණි පිටුව හෝ සෙවුම් යන්ත්‍රය, ඔබේ තිරයේ විශාලත්වය, ඔබේ බ්‍රව්සරය සහ මෙහෙයුම් පද්ධතිය, සහ ඔබේ සම්බන්ධතාවය පැමිණෙන රට පමණි. රට ගණනය කරන්නේ පැමිණීම සිදු වන මොහොතේ ඔබේ IP ලිපිනයෙන් වන නමුත්, IP ලිපිනයම ගබඩා නොකරයි. කිසිවකු නම් නොකර එක් පැමිණීමක් අනෙකෙන් වෙන් කර ගැනීමට, Umami ඔබේ IP ලිපිනය සහ බ්‍රව්සර් වර්ගය, නිතර වෙනස් කරන රහස් අංකයක් සමඟ මිශ්‍ර කර ලබාගත් ආපසු හැරවිය නොහැකි (one-way) හැෂ් එකක් පමණක් තබා ගනී — ලිපිනයම නොවේ.",
+          "මෙයින් කිසිවක් ඔබේ ගිණුම, ඔබ සුරකින සැලසුම් හෝ ගණකයට ඇතුළත් කරන සංඛ්‍යා සමඟ සම්බන්ධ නොවේ. අපි එය කියවන්නේ එකතුවක් ලෙස පමණි — දිනකට පැමිණෙන අමුත්තන්, කියවන මාර්ගෝපදේශ, තෝරා ගන්නා භාෂාව, තවමත් සහාය දැක්විය යුතු බ්‍රව්සර් — එහි ඔබ ගැන පැතිකඩක් කොතැනකවත් නැත.",
         ],
       },
       {
@@ -522,7 +560,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
     highlights: [
       "கணக்கு இல்லாமலேயே கணிப்பானையும் வழிகாட்டிகளையும் பயன்படுத்தலாம். ஒரு திட்டத்தைக் கணக்கில் சேமிக்க நீங்கள் தேர்வு செய்யாவிட்டால், நீங்கள் உள்ளிடுவது உங்கள் உலாவியிலேயே இருக்கும்.",
       "நீங்கள் கணக்கை உருவாக்கினால், உங்கள் பெயர், மின்னஞ்சல் முகவரி, ஹாஷ் செய்யப்பட்ட (படிக்க முடியாத) கடவுச்சொல், நீங்கள் விரும்பும் மொழி மற்றும் நீங்கள் சேமிக்கும் திட்டங்களை நாங்கள் சேமிக்கிறோம்.",
-      "விளம்பரங்கள் இல்லை, பகுப்பாய்வு (analytics) அல்லது கண்காணிப்பு ஸ்கிரிப்ட்கள் இல்லை — உங்கள் தனிப்பட்ட தரவை நாங்கள் ஒருபோதும் விற்பதோ வாடகைக்கு விடுவதோ இல்லை.",
+      "விளம்பரங்கள் இல்லை, மூன்றாம் தரப்புக் கண்காணிப்பு ஸ்கிரிப்ட்கள் இல்லை. வருகைகள் பற்றி நாங்கள் எண்ணுவது எதுவும் குக்கீயை அமைப்பதில்லை, எங்கள் சொந்த சேவையகத்தை விட்டு வெளியே செல்வதும் இல்லை — உங்கள் தனிப்பட்ட தரவை நாங்கள் ஒருபோதும் விற்பதோ வாடகைக்கு விடுவதோ இல்லை.",
       "கணக்குப் பக்கத்திலிருந்து எந்த நேரத்திலும் உங்கள் தரவைப் பதிவிறக்கலாம், உங்கள் திட்டங்களை அல்லது முழுக் கணக்கையும் நீக்கலாம்.",
     ],
     sections: [
@@ -573,7 +611,16 @@ export const privacyContent: Record<Locale, LegalDocument> = {
         heading: "குக்கீகள்",
         blocks: [
           "நீங்கள் உள்நுழையும்போது, நீங்கள் உள்நுழைந்த நிலையில் இருக்க ஓர் அமர்வுக் குக்கீயை அமைக்கிறோம். கணக்குகள் இயங்க இது கண்டிப்பாக அவசியம்; இது Secure மற்றும் HttpOnly எனக் குறிக்கப்பட்டுள்ளது (பக்க ஸ்கிரிப்ட்களால் இதைப் படிக்க முடியாது); அதிகபட்சம் 30 நாட்களில் அல்லது நீங்கள் வெளியேறும்போது காலாவதியாகும்.",
-          "விளம்பர, பகுப்பாய்வு, சமூக ஊடக அல்லது பிற கண்காணிப்புக் குக்கீகளை நாங்கள் பயன்படுத்துவதில்லை; மூன்றாம் தரப்புக் கண்காணிப்பு ஸ்கிரிப்ட்களையும் ஏற்றுவதில்லை.",
+          "விளம்பர, பகுப்பாய்வு, சமூக ஊடக அல்லது பிற கண்காணிப்புக் குக்கீகளை நாங்கள் அமைப்பதில்லை; மூன்றாம் தரப்புக் கண்காணிப்பு ஸ்கிரிப்ட்களையும் ஏற்றுவதில்லை. வருகைகள் பற்றி நாங்கள் எண்ணுவது எதுவும் குக்கீகள் இல்லாமல் இயங்குகிறது.",
+        ],
+      },
+      {
+        id: "analytics",
+        heading: "பார்வையாளர் புள்ளிவிவரங்கள்",
+        blocks: [
+          "LankaSave-ஐ எத்தனை பேர் பயன்படுத்துகிறார்கள், அவர்களுக்கு உண்மையில் எந்தப் பக்கங்களும் மொழிகளும் தேவை என்பதை அறிய, திறந்த மூல பகுப்பாய்வுக் கருவியான Umami-யின் எங்கள் சொந்த நகலை இந்த இணையதளத்தின் ஒரு துணைப்பிரிவில் (subdomain) — எங்கள் சொந்த சேவையகத்தில் — இயக்குகிறோம். Google Analytics இல்லை, விளம்பர வலையமைப்பு இல்லை, மூன்றாம் தரப்புப் பகுப்பாய்வுக் கணக்கு இல்லை: இந்த எண்ணிக்கைகள் எங்களுடனேயே இருக்கும், ஒருபோதும் பிறருடன் பங்கிடப்படுவதில்லை.",
+          "அது எந்தக் குக்கீயையும் அமைப்பதில்லை, நீங்கள் யார் என்பதை அறிய முயல்வதும் இல்லை. ஒரு பக்கப் பார்வையில் பதிவாவது: பக்கத்தின் முகவரி, உங்களை இங்கு அழைத்து வந்த பக்கம் அல்லது தேடுபொறி, உங்கள் திரை அளவு, உங்கள் உலாவி மற்றும் இயக்க முறைமை, உங்கள் இணைப்பு வரும் நாடு — இவை மட்டுமே. நாடு, வருகை நிகழும் தருணத்தில் உங்கள் IP முகவரியிலிருந்து கணக்கிடப்படுகிறது; IP முகவரியே சேமிக்கப்படுவதில்லை. யாரையும் பெயரிடாமல் ஒரு வருகையை மற்றொன்றிலிருந்து வேறுபடுத்த, உங்கள் IP முகவரியையும் உலாவி வகையையும், அடிக்கடி மாற்றப்படும் ஒரு இரகசிய மதிப்புடன் கலந்து உருவாக்கிய திரும்பப்பெற முடியாத (one-way) ஹாஷ் மட்டுமே Umami வைத்திருக்கிறது — முகவரியை அல்ல.",
+          "இவற்றில் எதுவும் உங்கள் கணக்கு, நீங்கள் சேமித்த திட்டங்கள் அல்லது கணிப்பானில் நீங்கள் உள்ளிடும் எண்களுடன் இணைக்கப்படுவதில்லை. நாங்கள் இதை மொத்தங்களாக மட்டுமே பார்க்கிறோம் — ஒரு நாளுக்கான பார்வையாளர்கள், படிக்கப்படும் வழிகாட்டிகள், தேர்ந்தெடுக்கப்படும் மொழி, இன்னும் ஆதரிக்க வேண்டிய உலாவிகள் — அதில் உங்களைப் பற்றிய சுயவிவரம் எங்குமே இல்லை.",
         ],
       },
       {

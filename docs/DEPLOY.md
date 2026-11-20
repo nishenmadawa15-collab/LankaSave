@@ -38,6 +38,8 @@ Contents:
 [J. Netlify preview](#j-the-netlify-preview-after-launch) ·
 [K. Troubleshooting](#k-troubleshooting) ·
 [L. Google sign-in (optional)](#l-optional-google-sign-in) ·
+[M. Analytics (optional)](#m-optional-self-hosted-umami-analytics) ·
+[N. Error reporting (optional)](#n-optional-sentry-error-reporting) ·
 [Reference](#reference-for-developers)
 
 ---
@@ -1158,6 +1160,211 @@ detail; the page deliberately does not.
 
 ---
 
+## M. Optional: self-hosted Umami analytics
+
+Also optional, and nothing earlier depends on it. The site reads two **build-time**
+variables, `NEXT_PUBLIC_UMAMI_SRC` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, and ships
+the tracker only when **both** are set and non-blank. Until then there is no
+script tag in the HTML, no request to anywhere, and the Content-Security-Policy
+stays `'self'`-only — exactly as Parts A–L describe.
+
+Why self-hosted at all: no third-party account, no cookies, no consent banner,
+and the visitor data stays on this subscription. The one question it is being
+installed to answer is **which browsers Sri Lankan visitors actually use** —
+there is a ~110 KB polyfill bundle in the site that exists only for old Android
+WebViews, and nobody knows yet whether anyone needs it.
+
+### 0. Read this before you start
+
+**The domain decision comes first (Part A).** The tracker must be served from a
+hostname on this subscription, and the obvious home is a subdomain such as
+`stats.lankasave.lk` — **free**, and **Add Subdomain** is available without the
+Rs. 194/month "Plesk Extra Accounts" add-on (a second *domain* is not; Part A).
+There is no point doing any of this before the site's own domain exists.
+
+**The database is the real obstacle.** Umami **3.x runs on PostgreSQL only** —
+MySQL support was removed in 3.0. This subscription has MySQL and no PostgreSQL,
+so there are exactly two honest options:
+
+| Option | What you get | What it costs |
+|---|---|---|
+| Pin Umami **2.19.0** (the last MySQL release) | Works on this host today, answers the browser question | No new Umami features; a later move to 3.x means exporting and migrating to PostgreSQL, which this subscription cannot host |
+| Wait for PostgreSQL | Umami 3.x | PostgreSQL is not in this plan — a different host or a small VPS |
+
+Everything below assumes the pinned **2.19.0** route. Check Umami's own install
+page before you start in case this has changed.
+
+**What it costs on the quota** (disk **6,144 MB**, ~3.1 GB free; bandwidth
+**10,240 MB/month**):
+
+| | Estimate | Note |
+|---|---|---|
+| Umami app, installed and pruned | ~250–400 MB | `node_modules` **before** pruning dev dependencies is far larger (several hundred MB to ~1 GB). Measure with `du -sh` and prune — see step 3. |
+| Database growth | ~10–20 MB per 10,000 pageviews | One row per pageview plus one per session, with indexes. Same 6 GB quota as the website. |
+| Tracker traffic | ~2 KB once per visitor (cached), ~1 KB per pageview | 10,000 pageviews ≈ 20 MB/month, under 0.2% of the bandwidth quota. |
+| The dashboard itself | A few hundred KB per page view | The heavier user of the two. It is for you, not for visitors. |
+
+These are estimates, not measurements from this host. Check **Disk Usage** in
+Plesk after the install, and again a month later.
+
+### 1. The subdomain
+
+Plesk → **Websites & Domains** → **Add Subdomain**. Name it `stats`. Give it its
+own document root (Plesk suggests one). Then issue the free certificate for it in
+**SSL/TLS Certificates** — the tracker is loaded by an `https://` page, so an
+`http://` script URL will be blocked by the browser, not by us.
+
+### 2. Its own database and its own user
+
+Plesk → **Databases** → **Add Database**, name it `umami`, then **Add Database
+User** `lsumami` with access to **this database only**. Write down the full
+database name Plesk shows (it may prefix it).
+
+Part B's two-user split is deliberately **not** copied here, and this is the
+reason: Umami runs its own schema migrations every time it starts, so the
+running app genuinely needs `CREATE`/`ALTER`/`DROP` — withholding them would
+simply stop it booting after an upgrade. What is kept from Part B is the part
+that matters: the user is confined to **one database that is not LankaSave's**,
+so nothing in Umami can read a visitor's email address or touch the `plans`
+table. In the database's **Webadmin / phpMyAdmin**, on the **SQL** tab:
+
+```sql
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'lsumami'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
+  ON `umami`.* TO 'lsumami'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Nothing on `*.*`, nothing on the LankaSave database, host `'localhost'` and
+never `'%'` — same rules as Part B.
+
+### 3. The Node.js app
+
+Umami is a Next.js application, so it is deployed the way LankaSave is.
+
+1. Get the source for the pinned version — either Plesk's **Dev Tools → Git**
+   against `https://github.com/umami-software/umami` with the `v2.19.0` tag, or
+   download that tag's archive and upload it.
+2. Put it **outside the subdomain's document root**, the same rule as Part F.3:
+   e.g. `/var/www/vhosts/lankasave.lk/umami-app/`, with the subdomain's document
+   root left as the empty folder Plesk made. If the application tree sits inside
+   the document root, its `.env` is downloadable from the web.
+3. **Websites & Domains → the `stats` subdomain → Node.js**: Application Root
+   `umami-app`, Document Root the subdomain's own folder, **Node.js version 24**
+   (Umami 2.19 asks for Node ≥ 18.18; this host has 24.22.3 — if the build
+   fails on 24, drop to the highest version the panel offers that it accepts).
+   **Expect the startup file to be the fiddly step:** Passenger wants a single
+   JavaScript entry file and Umami ships none (its docs say `pnpm start`), so
+   you will likely need a two-line wrapper that starts Next's server — the same
+   trick `scripts/passenger-app.cjs` plays for LankaSave. None of this part has
+   been tested on this host yet; budget an evening for it.
+4. Environment variables, in the Node.js screen:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | `mysql://lsumami:PASSWORD@localhost:3306/umami` (URL-encode the password — Part B.4) |
+   | `DATABASE_TYPE` | `mysql` (only needed if Umami cannot infer it) |
+   | `APP_SECRET` | 32 random bytes: `openssl rand -hex 32`, or the Node one-liner in `.env.example` |
+
+5. Install and build with the panel's **NPM install** / **Run script** buttons
+   (Part C, option 2, is the same mechanism). Umami's own lockfile is a pnpm
+   one, so `npm install` resolves fresh versions rather than the locked set; if
+   the build misbehaves, install pnpm first and run `pnpm install --frozen-lockfile`
+   through the panel's script runner instead. Umami creates its own tables on
+   first build — that is what the DDL rights in step 2 are for.
+6. **Then prune**: run `npm prune --omit=dev` (or `pnpm prune --prod`) and check
+   `du -sh` on the app folder. This is the step that keeps the install inside the
+   disk quota; skip it and the build tooling stays on disk forever.
+7. **Restart App**, then open `https://stats.lankasave.lk`.
+
+### 4. Lock the dashboard before anything else
+
+Umami ships with `admin` / `umami` and it is now on the public internet.
+**Change the password on the first login**, and use a long one from your password
+manager. If the panel offers IP restrictions for the subdomain, add your own
+address — nobody but you ever needs this screen.
+
+### 5. Add the website, then rebuild LankaSave
+
+1. In Umami: **Settings → Websites → Add website**. Name `LankaSave`, domain
+   `lankasave.lk`. Save, then copy the **Website ID** (a UUID).
+2. GitHub → repository → **Settings → Secrets and variables → Actions →
+   Variables** (the same place as Part E) → add:
+   - `NEXT_PUBLIC_UMAMI_SRC` = `https://stats.lankasave.lk/script.js`
+   - `NEXT_PUBLIC_UMAMI_WEBSITE_ID` = the UUID
+3. Run **Build hosting bundle**, download it, verify it against `SHA256SUMS`,
+   and deploy it as in Part I. **A new build is required** — these are
+   `NEXT_PUBLIC_` variables, baked in at build time. Adding them in Plesk does
+   nothing at all, unlike the Google sign-in pair in Part L.
+
+### 6. Check it
+
+1. Open `https://lankasave.lk/` in a private window with the browser's developer
+   tools on the **Network** tab. Expect `script.js` from `stats.` with status
+   **200**, and one **POST** to `stats.lankasave.lk/api/send` with a 2xx answer.
+   A CSP error in the console instead means the script URL and the variable
+   disagree — the policy is derived from `NEXT_PUBLIC_UMAMI_SRC` itself, so this
+   only happens if the bundle was built with a different value than the one the
+   script is actually served from.
+2. The Umami dashboard should show that visit within a few seconds.
+3. Re-run Part H.5. `Content-Security-Policy` now reads
+   `script-src 'self' 'unsafe-inline' https://stats.lankasave.lk` and
+   `connect-src 'self' https://stats.lankasave.lk`. That one extra origin, in
+   those two directives, is the whole change; anything else in there is not ours.
+4. Exclude your own visits so your testing does not drown the real numbers —
+   Umami's docs have a setting for it.
+
+### 7. Reading the answer to the browser question
+
+Open the `LankaSave` website in Umami, set the date range to the last 30 days,
+**filter Country = Sri Lanka**, and read the **Browsers** breakdown (in 2.x it is
+a tab on the devices card next to OS, Devices and Screens; if your version
+differs, look for the browser list or a breakdown view grouped by browser).
+
+Two cautions, so this is not over-read:
+
+- Umami records the browser **name only** ("Chrome", "Safari", "Samsung
+  Internet", "Android Browser"), **not its version**. The **OS** list is the
+  other half of the answer, because that is where Android versions show up.
+- The polyfill decision needs a few weeks of real traffic. Keep it until the
+  numbers exist.
+
+### 8. What else changes, and what if you skip this
+
+The privacy policy already describes this analytics in all three languages
+("Visitor statistics" in `src/lib/legalContent.ts`). **If the decision goes the
+other way and Umami is never installed, delete that section in all three
+languages** and leave the two variables unset — the policy must describe what
+the site actually does, in either direction.
+
+---
+
+## N. Optional: Sentry error reporting
+
+Off until `SENTRY_DSN` is set, and server-side only — it adds **0 KB** to the
+first-load JS budget, because there is no browser SDK and nothing wraps
+`next.config.ts`. `src/lib/sentry.ts` posts one HTTP envelope and that is all.
+
+1. Create a free Sentry account, then a project of platform **Node.js** — *not*
+   "Next.js". That platform's wizard installs a browser SDK, and the first-load
+   budget (600 KB raw, with the prose pages at 599.0) cannot afford one.
+2. Copy the DSN from **Settings → Client Keys (DSN)**.
+3. Plesk → the domain → **Node.js** → environment variables: add `SENTRY_DSN`,
+   and optionally `SENTRY_ENVIRONMENT=production` and
+   `SENTRY_RELEASE=lankasave@<short git sha>`. **Restart App.**
+4. Verify: visit a URL that throws, then look at Sentry's **Issues**. An event
+   carries the route, the HTTP method and a stack trace — never request bodies,
+   cookies, headers, query strings, IP addresses or email addresses. The scrubbing
+   is in `src/lib/sentry.ts` and is covered by its tests.
+5. Budget: the free tier allows 5,000 events a month. The module sends an
+   identical error at most once every 5 minutes and caps itself at 30 sends per
+   rolling hour per Node worker, so an error loop cannot burn the quota or the
+   host's 10 GB/month.
+6. Stack frames point at the built files under `server/`, not at `src/`, so
+   reading one means matching the deployed commit. Source maps would need
+   `@sentry/nextjs` and a `next.config.ts` wrapper — the reasoning is in the
+   comment at the top of `src/lib/sentry.ts`.
+
 ## Reference (for developers)
 
 - Build locally: `npm run build && node scripts/package-standalone.mjs` →
@@ -1189,8 +1396,17 @@ detail; the page deliberately does not.
   reasoning is specific to cPanel and does not describe this host (see Part E).
 - `next.config.ts` sets `output: "standalone"` except on Netlify
   (`NETLIFY=true`), where Netlify's Next.js runtime chooses its own output mode.
-- `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_ACCOUNTS_ENABLED` and `SITE_NOINDEX` are
-  read at build time. Everything else is read at runtime from the panel.
+- `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_ACCOUNTS_ENABLED`, `SITE_NOINDEX` and the
+  two `NEXT_PUBLIC_UMAMI_*` variables are read at build time. Everything else is
+  read at runtime from the panel.
+- Analytics is one module, `src/lib/umami.ts`, imported by both
+  `src/app/rootDocument.tsx` (which renders a single deferred `<script>` in
+  `<head>` — no client component, no `next/script`, 0 bytes of first-load JS) and
+  `next.config.ts` (which appends `UMAMI.origin` to `script-src` and
+  `connect-src`). Unset variables mean no tag and the unchanged `'self'`-only
+  policy; the origin is derived from `NEXT_PUBLIC_UMAMI_SRC`, never hardcoded.
+  A non-http(s) or relative script URL switches the tracker off rather than
+  emitting a tag the CSP would block (`src/lib/umami.test.ts`).
 - The packaging script strips every `.env*` file from the standalone output, so
   local secrets never reach the bundle.
 - Server-side packages (better-auth, drizzle-orm, mysql2, nodemailer) are

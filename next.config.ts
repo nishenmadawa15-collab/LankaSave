@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
+import { UMAMI } from "./src/lib/umami";
 
 const isDev = process.env.NODE_ENV !== "production";
+
+// Self-hosted analytics, when it is configured at all: the tracker script is
+// fetched from our own Umami subdomain and posts its pageviews back to the same
+// host, so that ONE origin — derived from NEXT_PUBLIC_UMAMI_SRC, never
+// hardcoded — is added to script-src and connect-src. With the variables unset
+// this is "" and the policy below is byte for byte the one we shipped before.
+const umamiOrigin = UMAMI ? ` ${UMAMI.origin}` : "";
 
 // Content Security Policy. Everything the site needs is served from its own
 // origin (next/font self-hosts the Google fonts; images are local), so only
@@ -10,11 +18,11 @@ const isDev = process.env.NODE_ENV !== "production";
 // dynamically. Dev additionally needs eval (React refresh) and a websocket (HMR).
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${umamiOrigin}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self'${isDev ? " ws: wss:" : ""}${umamiOrigin}`,
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
