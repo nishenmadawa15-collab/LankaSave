@@ -373,6 +373,15 @@ export interface AccountDictionary {
       notPersonal: string;
       tip: string;
     };
+    /** "Continue with Google" — shown only when the provider is configured. */
+    google: {
+      continue: string;
+      connecting: string;
+      divider: string;
+      failed: string;
+      /** The address already has a LankaSave account that isn't linked to Google. */
+      notLinked: string;
+    };
   };
   comingSoon: {
     title: string;
@@ -528,6 +537,13 @@ export interface AccountDictionary {
     languageHelp: string;
     languageSaved: string;
     languageError: string;
+    /** Editing the display name. */
+    nameHelp: string;
+    nameSave: string;
+    nameSaving: string;
+    nameSaved: string;
+    /** Shown instead of the change-password form on a Google-only account. */
+    passwordGoogle: string;
   };
   /** Two-step verification (TOTP): enrolment, backup codes, turning it off. */
   twoFactor: {
@@ -560,6 +576,8 @@ export interface AccountDictionary {
     regenerating: string;
     regenerated: string;
     error: string;
+    /** No password on the account (Google sign-in), so 2FA cannot be enabled here. */
+    googleOnly: string;
   };
   /** The signed-in device list and its revoke actions. */
   sessions: {
@@ -600,6 +618,8 @@ export interface AccountDictionary {
     deleting: string;
     deleteWrongPassword: string;
     deleted: string;
+    /** Replaces the password prompt on a Google-only account. */
+    deleteNoPassword: string;
   };
   header: {
     signIn: string;

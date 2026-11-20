@@ -4,6 +4,10 @@
 // Method names verified against better-auth 1.7.5 (the client is a proxy over
 // the server's endpoint paths):
 //   signIn.email            POST /sign-in/email
+//   signIn.social           POST /sign-in/social  ({ provider: "google", callbackURL, errorCallbackURL })
+//                           — answers { url, redirect: true } and the client's
+//                             redirect plugin navigates there. 404s unless the
+//                             provider is configured (see googleSignIn.ts).
 //   signUp.email            POST /sign-up/email   (accepts `locale`)
 //   signOut                 POST /sign-out
 //   useSession              React hook over GET /get-session
@@ -13,8 +17,10 @@
 //   sendVerificationEmail   POST /send-verification-email
 //   verifyEmail             GET  /verify-email    ({ query: { token } })
 //   changePassword          POST /change-password
-//   deleteUser              POST /delete-user     ({ password } — required by our server)
+//   deleteUser              POST /delete-user     ({ password } — required by our server,
+//                             except for an account with no password at all)
 //   updateUser              POST /update-user     (e.g. { locale })
+//   listAccounts            GET  /list-accounts  (providerId per linked account)
 //   listSessions            GET  /list-sessions
 //   revokeSession           POST /revoke-session  ({ token } — server checks it is yours)
 //   revokeOtherSessions     POST /revoke-other-sessions

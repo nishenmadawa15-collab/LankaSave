@@ -12,7 +12,7 @@ import { clearHandOffs } from "./openPlan";
 import { fetchExport } from "./plansApi";
 import { dangerButton, Notice, PasswordField, secondaryButton, SectionCard, TextField } from "./ui";
 
-export default function AccountData() {
+export default function AccountData({ hasPassword = true }: { hasPassword?: boolean }) {
   const dict = useDictionary();
   const d = dict.account.data;
 
@@ -20,7 +20,7 @@ export default function AccountData() {
     <SectionCard title={d.heading} titleId="account-data-heading">
       <div className="grid gap-8">
         <ExportData />
-        <DeleteAccount />
+        <DeleteAccount hasPassword={hasPassword} />
       </div>
     </SectionCard>
   );
@@ -64,7 +64,12 @@ function ExportData() {
   );
 }
 
-function DeleteAccount() {
+/**
+ * `hasPassword` is false only for a Google-only account, which has no password
+ * to re-enter — the server-side guard in src/lib/auth.ts makes the same
+ * exception, and typing DELETE is then the whole confirmation.
+ */
+function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   const dict = useDictionary();
   const a = dict.account;
   const d = a.data;
@@ -76,13 +81,14 @@ function DeleteAccount() {
   const [deleted, setDeleted] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const wordRef = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (open) passwordRef.current?.focus();
+    if (open) (hasPassword ? passwordRef : wordRef).current?.focus();
     else if (wasOpen.current) openButtonRef.current?.focus();
     wasOpen.current = open;
-  }, [open]);
+  }, [open, hasPassword]);
 
   function cancel() {
     setPassword("");
@@ -95,7 +101,7 @@ function DeleteAccount() {
     event.preventDefault();
     if (submitting) return;
     setError(null);
-    if (!password) {
+    if (hasPassword && !password) {
       setError(d.deleteWrongPassword);
       return;
     }
@@ -106,7 +112,7 @@ function DeleteAccount() {
     setSubmitting(true);
     // Set before the call: the session ends as soon as the request succeeds.
     markAccountExit("deleted");
-    const outcome = await runAuth(() => authClient.deleteUser({ password }));
+    const outcome = await runAuth(() => authClient.deleteUser(hasPassword ? { password } : {}));
     if (outcome.ok) {
       clearHandOffs();
       setPassword("");
@@ -169,17 +175,22 @@ function DeleteAccount() {
           >
             <div className="mt-4 grid gap-4">
               {error && <Notice tone="error">{error}</Notice>}
-              <PasswordField
-                ref={passwordRef}
-                label={d.deletePassword}
-                name="current-password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={submitting}
-              />
+              {hasPassword ? (
+                <PasswordField
+                  ref={passwordRef}
+                  label={d.deletePassword}
+                  name="current-password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={submitting}
+                />
+              ) : (
+                <Notice>{d.deleteNoPassword}</Notice>
+              )}
               <TextField
+                ref={wordRef}
                 label={formatTemplate(d.deleteConfirmLabel, { word: DELETE_CONFIRM_WORD })}
                 name="confirm-delete"
                 autoComplete="off"
@@ -192,7 +203,7 @@ function DeleteAccount() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
-                  disabled={submitting || word.trim().toUpperCase() !== DELETE_CONFIRM_WORD || !password}
+                  disabled={submitting || word.trim().toUpperCase() !== DELETE_CONFIRM_WORD || (hasPassword && !password)}
                   className={dangerButton}
                 >
                   {submitting ? d.deleting : d.deleteButton}

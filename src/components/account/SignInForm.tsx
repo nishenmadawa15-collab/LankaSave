@@ -6,10 +6,24 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { runAuth, type AuthOutcome } from "./authErrors";
+import GoogleButton from "./GoogleButton";
 import { safeNextPath } from "./safeNext";
 import { AuthShell, LoadingState, Notice, PasswordField, primaryButton, secondaryButton, TextField, textLink } from "./ui";
 
-export default function SignInForm({ next: rawNext }: { next?: string }) {
+/**
+ * `google` is decided server-side (googleSignIn.ts): false means the button is
+ * never rendered. `oauthError` is the `error` query parameter Better Auth
+ * appends when a Google callback fails — see GoogleButton's errorCallbackURL.
+ */
+export default function SignInForm({
+  next: rawNext,
+  google = false,
+  oauthError,
+}: {
+  next?: string;
+  google?: boolean;
+  oauthError?: string;
+}) {
   const dict = useDictionary();
   const a = dict.account;
   const s = a.signIn;
@@ -105,6 +119,16 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
 
   const signUpHref = rawNext ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up";
 
+  // "account not linked" means the address already has a LankaSave account and
+  // one of the two sides' addresses is unverified, so nothing was merged (see
+  // accountLinking in src/lib/auth.ts). Everything else gets one message, so a
+  // failed callback never explains more than it should.
+  const oauthMessage = oauthError
+    ? oauthError === "account_not_linked"
+      ? a.common.google.notLinked
+      : a.common.google.failed
+    : null;
+
   return (
     <AuthShell
       title={s.title}
@@ -129,72 +153,84 @@ export default function SignInForm({ next: rawNext }: { next?: string }) {
           }}
         />
       ) : (
-        <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-5">
-          {error && (
-            <div ref={errorRef} tabIndex={-1} className="outline-none">
-              <Notice tone="error">{error}</Notice>
+        <>
+          {oauthMessage && (
+            <Notice tone="error" className="mb-5">
+              {oauthMessage}
+            </Notice>
+          )}
+          {google && (
+            <div className="mb-5">
+              <GoogleButton next={next} />
             </div>
           )}
+          <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-5">
+            {error && (
+              <div ref={errorRef} tabIndex={-1} className="outline-none">
+                <Notice tone="error">{error}</Notice>
+              </div>
+            )}
 
-          {unverifiedEmail && (
-            <div role="alert" className="rounded-2xl border border-warn/30 bg-warn-soft p-4 text-sm">
-              <p className="font-semibold text-warn">{s.notVerifiedTitle}</p>
-              <p className="mt-1 text-ink">{s.notVerifiedBody}</p>
-              {resendState === "sent" ? (
-                <p role="status" className="mt-3 font-medium text-primary">
-                  {s.resent}
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleResend}
-                  disabled={resendState === "sending"}
-                  className={`${secondaryButton} mt-3`}
-                >
-                  {resendState === "sending" ? s.resending : s.resend}
-                </button>
-              )}
-              {resendError && (
-                <p role="alert" className="mt-2 text-xs font-medium text-danger">
-                  {resendError}
-                </p>
-              )}
-            </div>
-          )}
+            {unverifiedEmail && (
+              <div role="alert" className="rounded-2xl border border-warn/30 bg-warn-soft p-4 text-sm">
+                <p className="font-semibold text-warn">{s.notVerifiedTitle}</p>
+                <p className="mt-1 text-ink">{s.notVerifiedBody}</p>
+                {resendState === "sent" ? (
+                  <p role="status" className="mt-3 font-medium text-primary">
+                    {s.resent}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendState === "sending"}
+                    className={`${secondaryButton} mt-3`}
+                  >
+                    {resendState === "sending" ? s.resending : s.resend}
+                  </button>
+                )}
+                {resendError && (
+                  <p role="alert" className="mt-2 text-xs font-medium text-danger">
+                    {resendError}
+                  </p>
+                )}
+              </div>
+            )}
 
-          <TextField
-            label={a.common.emailLabel}
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            maxLength={254}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={submitting}
-          />
-          <div className="grid gap-2">
-            <PasswordField
-              label={a.common.passwordLabel}
-              name="password"
-              autoComplete="current-password"
+            <TextField
+              label={a.common.emailLabel}
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               required
-              maxLength={128}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               disabled={submitting}
             />
-            <Link href="/forgot-password" className={`${textLink} inline-flex min-h-10 items-center justify-self-start text-sm`}>
-              {s.forgot}
-            </Link>
-          </div>
-          <button type="submit" disabled={submitting} className={primaryButton}>
-            {submitting ? s.submitting : s.submit}
-          </button>
-        </form>
+            <div className="grid gap-2">
+              <PasswordField
+                label={a.common.passwordLabel}
+                name="password"
+                autoComplete="current-password"
+                required
+                maxLength={128}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={submitting}
+              />
+              <Link href="/forgot-password" className={`${textLink} inline-flex min-h-10 items-center justify-self-start text-sm`}>
+                {s.forgot}
+              </Link>
+            </div>
+            <button type="submit" disabled={submitting} className={primaryButton}>
+              {submitting ? s.submitting : s.submit}
+            </button>
+          </form>
+        </>
       )}
     </AuthShell>
   );

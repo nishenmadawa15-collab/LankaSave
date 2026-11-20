@@ -17,6 +17,8 @@ export type AuthErrorKind =
   | "passwordTooLong"
   | "passwordCompromised"
   | "wrongPassword"
+  /** The account has no password at all (signed up through Google). */
+  | "noPassword"
   | "nameTooLong"
   | "invalidEmail"
   | "alreadyExists"
@@ -46,6 +48,8 @@ export function authErrorKind(error: AuthErrorLike | null | undefined): AuthErro
     case "INVALID_PASSWORD":
     case "PASSWORD_REQUIRED":
       return "wrongPassword";
+    case "CREDENTIAL_ACCOUNT_NOT_FOUND":
+      return "noPassword";
     case "NAME_TOO_LONG":
       return "nameTooLong";
     case "INVALID_EMAIL":

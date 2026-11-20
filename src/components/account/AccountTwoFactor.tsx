@@ -27,7 +27,13 @@ import { Notice, PasswordField, SectionCard, TextField, dangerButton, primaryBut
 const BACKUP_CODES_FILE = "lankasave-backup-codes.txt";
 const CODE_LENGTH = 6;
 
-export default function AccountTwoFactor({ user }: { user: AccountUser }) {
+export default function AccountTwoFactor({
+  user,
+  hasPassword = true,
+}: {
+  user: AccountUser;
+  hasPassword?: boolean;
+}) {
   const dict = useDictionary();
   const t = dict.account.twoFactor;
   const enabled = Boolean(user.twoFactorEnabled);
@@ -35,10 +41,36 @@ export default function AccountTwoFactor({ user }: { user: AccountUser }) {
   return (
     <SectionCard title={t.heading} titleId="account-2fa-heading">
       <p className="text-sm text-ink-muted">{t.lead}</p>
-      <Notice tone={enabled ? "success" : "info"} className="mt-4">
-        {enabled ? t.statusOn : t.statusOff}
-      </Notice>
-      <div className="mt-6">{enabled ? <ManageTwoFactor user={user} /> : <EnrolTwoFactor user={user} />}</div>
+      {/* statusOff says the password is all that protects the account, which is
+          not true of an account that has none — googleOnly replaces it below. */}
+      {hasPassword && (
+        <Notice tone={enabled ? "success" : "info"} className="mt-4">
+          {enabled ? t.statusOn : t.statusOff}
+        </Notice>
+      )}
+      {/*
+        Every one of the plugin's endpoints re-enters the password, and
+        Better Auth's /set-password is server-only, so a Google-only account
+        cannot enrol here at all: point at Google's own 2-Step Verification
+        rather than showing a password box nobody can fill.
+
+        ponytail: the plugin's `allowPasswordless` option would let such an
+        account enrol with no password at all. Not taken — enabling AND
+        disabling would then rest on the session cookie alone (freshAge is 0),
+        so a stolen session could enrol its own authenticator and lock the
+        owner out. Ceiling: Google users have no LankaSave-side second factor.
+        Upgrade path: a /set-password route of our own (step-up verified), after
+        which the existing panel works unchanged.
+      */}
+      <div className={hasPassword ? "mt-6" : "mt-4"}>
+        {!hasPassword ? (
+          <Notice tone="warn">{t.googleOnly}</Notice>
+        ) : enabled ? (
+          <ManageTwoFactor user={user} />
+        ) : (
+          <EnrolTwoFactor user={user} />
+        )}
+      </div>
     </SectionCard>
   );
 }

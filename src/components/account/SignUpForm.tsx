@@ -7,7 +7,9 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
 import { runAuth } from "./authErrors";
+import GoogleButton from "./GoogleButton";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./passwordRules";
+import { checkName, NAME_MAX } from "./profileName";
 import { safeNextPath } from "./safeNext";
 import { splitTemplate } from "./template";
 import {
@@ -23,12 +25,12 @@ import {
 } from "./ui";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
-const NAME_MAX = 100;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type FieldErrors = Partial<Record<"name" | "email" | "password" | "consent", string>>;
 
-export default function SignUpForm({ next: rawNext }: { next?: string }) {
+/** `google` is decided server-side (googleSignIn.ts); false hides the button. */
+export default function SignUpForm({ next: rawNext, google = false }: { next?: string; google?: boolean }) {
   const dict = useDictionary();
   const { locale } = useLocale();
   const path = useLocalePath();
@@ -53,9 +55,8 @@ export default function SignUpForm({ next: rawNext }: { next?: string }) {
 
   function validate(): FieldErrors {
     const errors: FieldErrors = {};
-    const trimmedName = name.trim();
-    if (!trimmedName) errors.name = s.nameRequired;
-    else if (trimmedName.length > NAME_MAX) errors.name = s.nameTooLong;
+    const checkedName = checkName(name);
+    if (!checkedName.ok) errors.name = checkedName.reason === "required" ? s.nameRequired : s.nameTooLong;
     const trimmedEmail = email.trim();
     if (!trimmedEmail) errors.email = s.emailRequired;
     else if (!EMAIL_PATTERN.test(trimmedEmail) || trimmedEmail.length > 254) errors.email = s.invalidEmail;
@@ -200,6 +201,11 @@ export default function SignUpForm({ next: rawNext }: { next?: string }) {
         </>
       }
     >
+      {google && (
+        <div className="mb-5">
+          <GoogleButton next={safeNextPath(rawNext)} />
+        </div>
+      )}
       <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-5">
         <div ref={summaryRef} tabIndex={-1} className="outline-none empty:hidden">
           {formError && <Notice tone="error">{formError}</Notice>}

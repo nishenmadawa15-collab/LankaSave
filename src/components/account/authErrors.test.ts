@@ -16,6 +16,7 @@ describe("authErrorKind", () => {
     expect(authErrorKind({ status: 400, code: "PASSWORD_TOO_LONG" })).toBe("passwordTooLong");
     expect(authErrorKind({ status: 400, code: "PASSWORD_COMPROMISED" })).toBe("passwordCompromised");
     expect(authErrorKind({ status: 400, code: "INVALID_PASSWORD" })).toBe("wrongPassword");
+    expect(authErrorKind({ status: 400, code: "CREDENTIAL_ACCOUNT_NOT_FOUND" })).toBe("noPassword");
     expect(authErrorKind({ status: 400, code: "NAME_TOO_LONG" })).toBe("nameTooLong");
     expect(authErrorKind({ status: 400, code: "INVALID_EMAIL" })).toBe("invalidEmail");
     expect(authErrorKind({ status: 422, code: "USER_ALREADY_EXISTS" })).toBe("alreadyExists");

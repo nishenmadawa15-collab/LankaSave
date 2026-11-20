@@ -30,6 +30,14 @@ const enAccount: AccountDictionary = {
       notPersonal: "Not your name or email (recommended)",
       tip: "A short phrase of three or four unrelated words is easy to remember and hard to guess.",
     },
+    google: {
+      continue: "Continue with Google",
+      connecting: "Opening Google…",
+      divider: "or",
+      failed: "We couldn't sign you in with Google. Please try again, or use your email address and password.",
+      notLinked:
+        "An account already uses this email address. Sign in with your email address and password instead.",
+    },
   },
   comingSoon: {
     title: "Accounts are coming soon",
@@ -186,6 +194,11 @@ const enAccount: AccountDictionary = {
     languageHelp: "Used on this site and for the emails we send you.",
     languageSaved: "Language preference saved.",
     languageError: "We couldn't save your language preference. Please try again.",
+    nameHelp: "This is the name we greet you with on the site and in our emails.",
+    nameSave: "Save name",
+    nameSaving: "Saving…",
+    nameSaved: "Your name has been updated.",
+    passwordGoogle: "You sign in with Google, so this account has no password to change.",
   },
   twoFactor: {
     heading: "Two-step verification",
@@ -218,6 +231,8 @@ const enAccount: AccountDictionary = {
     regenerateSubmit: "Create new codes",
     regenerating: "Creating…",
     regenerated: "These are your new backup codes. The old ones no longer work.",
+    googleOnly:
+      "Two-step verification here needs a password on your account. You sign in with Google, so turn on 2-Step Verification in your Google account instead — that protects your LankaSave sign-in too.",
     error: "We couldn't change your two-step verification settings. Please try again.",
   },
   sessions: {
@@ -259,6 +274,8 @@ const enAccount: AccountDictionary = {
     deleting: "Deleting…",
     deleteWrongPassword: "That password is incorrect.",
     deleted: "Your account has been deleted. Taking you to the home page…",
+    deleteNoPassword:
+      "You sign in with Google, so there is no password to re-enter — the confirmation below is all we ask.",
   },
   header: {
     signIn: "Sign in",

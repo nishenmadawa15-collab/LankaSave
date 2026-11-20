@@ -37,6 +37,7 @@ Contents:
 [I. Updates, backups, monitoring](#i-updates-rollback-backups-monitoring) ·
 [J. Netlify preview](#j-the-netlify-preview-after-launch) ·
 [K. Troubleshooting](#k-troubleshooting) ·
+[L. Google sign-in (optional)](#l-optional-google-sign-in) ·
 [Reference](#reference-for-developers)
 
 ---
@@ -621,6 +622,8 @@ between Plesk versions) and add each line below, then save.
 | `TRUSTED_PROXIES` | **Yes** | `127.0.0.1,::1` — see below. Not optional on this host. |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | `https://lankasave.lk` (already baked into the build; set it here too so both agree) |
 | `NEXT_PUBLIC_ACCOUNTS_ENABLED` | Recommended | `true` (same reason) |
+| `GOOGLE_CLIENT_ID` | No | Only for "Continue with Google" — see Part L. Both Google variables or neither. |
+| `GOOGLE_CLIENT_SECRET` | No | The matching secret — see Part L. |
 | `SITE_NOINDEX` | No | Build-time only. Never set it here on the real site — see Part J. |
 
 Make the secret once, on any computer with Node.js:
@@ -1048,6 +1051,110 @@ Same cause: `NEXT_PUBLIC_SITE_URL` at build time. Rebuild.
 The subscription is at its one-domain limit. The **"Plesk Extra Accounts"**
 add-on (Rs. 194/month, in the provider's client area under
 **Upgrade/Downgrade**) is what adds a second website. Part A.
+
+---
+
+## L. Optional: Google sign-in
+
+This part is optional and nothing earlier depends on it. Leave it out and the
+site works exactly as Parts A–K describe: email and password only, no Google
+button anywhere. The app reads two environment variables, `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET`, and switches the whole feature on only when **both** are
+set and non-blank. With either missing, no provider is registered, the button is
+never rendered, and `/api/auth/sign-in/social` answers 404.
+
+Do this **after Part G**, not before. Google requires the exact HTTPS address it
+is allowed to send people back to, so the domain and its certificate have to
+exist first.
+
+### 1. Create the OAuth client in Google Cloud
+
+1. Open <https://console.cloud.google.com/> and sign in with the Google account
+   that should own this — use the business account, not a personal one you might
+   lose access to.
+2. **Select a project** → **New project**. Name it `LankaSave`. Create.
+3. In the left menu: **APIs & Services** → **OAuth consent screen**.
+   - User type **External**, then **Create**.
+   - App name `LankaSave`, user support email = `hello@lankasave.lk`,
+     developer contact email = the same.
+   - **Scopes**: add only `openid`, `.../auth/userinfo.email` and
+     `.../auth/userinfo.profile`. Nothing else — the site never reads anything
+     from a Google account but the name, the email address and whether Google has
+     verified it. Extra scopes trigger a verification review you do not need.
+   - Save, then **Publish app**. While it is in "Testing" only the accounts you
+     list by hand can sign in, which looks exactly like a broken login to
+     everyone else.
+4. **APIs & Services** → **Credentials** → **Create credentials** →
+   **OAuth client ID**.
+   - Application type **Web application**, name `LankaSave web`.
+   - **Authorised redirect URIs** → **Add URI**:
+
+     ```
+     https://lankasave.lk/api/auth/callback/google
+     ```
+
+     Exactly that — `https://`, the real domain, no `www.` unless that is what
+     visitors actually land on, no trailing slash. Google matches this string
+     character for character; a mismatch shows the visitor
+     `Error 400: redirect_uri_mismatch` and never reaches the site.
+   - **Authorised JavaScript origins** can stay empty. The code exchange happens
+     on the server, not in the browser.
+5. Create, then copy the **Client ID** and **Client secret**. The secret is shown
+   once; put it in your password manager now.
+
+### 2. Add the two variables in Plesk
+
+Plesk → your domain → **Node.js** → **Custom environment variables**
+(the same place as Part F.5):
+
+| Name | Value |
+|---|---|
+| `GOOGLE_CLIENT_ID` | `...apps.googleusercontent.com` from step 1 |
+| `GOOGLE_CLIENT_SECRET` | the matching secret |
+
+Save, then **Restart App**. These two are read on the server at request time, so
+no new build is needed — unlike the `NEXT_PUBLIC_…` variables.
+
+### 3. Check it
+
+1. Open `https://lankasave.lk/sign-in` in a private window. A **Continue with
+   Google** button should sit above the email form, with an "or" divider under it.
+   No button means one of the two variables is missing or blank — check for a
+   stray space in the pasted value, and that you restarted the app.
+2. Click it, choose a Google account, and you should come back signed in, with
+   your Google name in the greeting on `/account`.
+3. Remove both variables and restart: the button must disappear completely.
+
+### What a Google account can and cannot do
+
+A person who signs up through Google has **no password on the site at all**.
+That is deliberate, and three places behave differently for them:
+
+| Panel on `/account` | With a password | Google only |
+|---|---|---|
+| Change password | The form | A line saying there is no password to change |
+| Two-step verification | Enrol / disable, password required | A line pointing at Google's own 2-Step Verification |
+| Delete account | Password **and** typing `DELETE` | Typing `DELETE` only |
+
+Two-step verification is Google's job for these accounts: every endpoint in our
+two-factor plugin re-enters the password, and there is no password. Deleting the
+account cannot ask for one either, so for that one account type the confirmation
+is the session plus the typed word — the alternative, an account nobody can
+delete, is worse.
+
+### When a Google sign-in is refused
+
+If the email address already has a LankaSave account, Google sign-in is attached
+to it **only** when both sides' addresses are verified: Google says the address
+is verified, and the existing account has already clicked the link in that
+mailbox. Otherwise the sign-in page shows "An account already uses this email
+address" and the person signs in with their password as before. Nothing is
+merged on a half-verified address, which is what stops someone registering
+another person's address at a provider and walking into their account.
+
+Other failures (a cancelled consent screen, an expired code, a clock far out of
+step) land back on `/sign-in` with one general message. The server log has the
+detail; the page deliberately does not.
 
 ---
 

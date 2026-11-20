@@ -9,11 +9,12 @@ import type { AccountUser } from "./AccountView";
 import { runAuth } from "./authErrors";
 import { saveAccountLocale } from "./localeSync";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./passwordRules";
-import { Notice, PasswordChecklist, PasswordField, primaryButton, secondaryButton, SectionCard } from "./ui";
+import { checkName, NAME_MAX } from "./profileName";
+import { Notice, PasswordChecklist, PasswordField, primaryButton, secondaryButton, SectionCard, TextField } from "./ui";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
-export default function AccountSecurity({ user }: { user: AccountUser }) {
+export default function AccountSecurity({ user, hasPassword = true }: { user: AccountUser; hasPassword?: boolean }) {
   const dict = useDictionary();
   const pr = dict.account.profile;
 
@@ -22,7 +23,17 @@ export default function AccountSecurity({ user }: { user: AccountUser }) {
       <div className="grid gap-8">
         <ProfileDetails user={user} />
         <LanguagePreference />
-        <ChangePasswordForm user={user} />
+        {hasPassword ? (
+          <ChangePasswordForm user={user} />
+        ) : (
+          // A Google-only account has no credential row, so /change-password
+          // would answer CREDENTIAL_ACCOUNT_NOT_FOUND. Say so instead of
+          // offering a form that cannot work.
+          <div className="border-t border-border-soft pt-6">
+            <h3 className="text-base font-bold text-ink">{pr.passwordHeading}</h3>
+            <Notice className="mt-3">{pr.passwordGoogle}</Notice>
+          </div>
+        )}
       </div>
     </SectionCard>
   );
@@ -56,11 +67,8 @@ function ProfileDetails({ user }: { user: AccountUser }) {
 
   return (
     <div>
-      <dl className="grid gap-4 sm:grid-cols-2">
-        <div className="min-w-0">
-          <dt className="text-xs font-medium text-ink-muted">{pr.nameLabel}</dt>
-          <dd className="mt-0.5 break-words text-base font-semibold text-ink">{user.name}</dd>
-        </div>
+      <NameForm user={user} />
+      <dl className="mt-6 grid gap-4">
         <div className="min-w-0">
           <dt className="text-xs font-medium text-ink-muted">{pr.emailLabel}</dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2">
@@ -88,6 +96,88 @@ function ProfileDetails({ user }: { user: AccountUser }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The display name, editable in place. Trimmed before it is sent, and capped at
+ * the same NAME_MAX the server enforces (USER_NAME_MAX, src/lib/auth.ts), so a
+ * name that is only spaces is refused here rather than saved as blank.
+ *
+ * Nothing has to be lifted up for the greeting to change: /update-user is one of
+ * the paths Better Auth's client treats as a session change, so useSession
+ * refetches and both the heading above and the header menu re-render with the
+ * new name without a reload.
+ */
+function NameForm({ user }: { user: AccountUser }) {
+  const dict = useDictionary();
+  const a = dict.account;
+  const pr = a.profile;
+  const [name, setName] = useState(user.name);
+  const [submitting, setSubmitting] = useState(false);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+
+  const checked = checkName(name);
+  const unchanged = checked.ok && checked.name === user.name;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    setFeedback(null);
+    setFieldError(null);
+    if (!checked.ok) {
+      setFieldError(checked.reason === "required" ? a.signUp.nameRequired : a.signUp.nameTooLong);
+      return;
+    }
+    if (unchanged) return;
+    setSubmitting(true);
+    const outcome = await runAuth(() => authClient.updateUser({ name: checked.name }));
+    setSubmitting(false);
+    if (outcome.ok) {
+      setName(checked.name);
+      setFeedback({ tone: "success", text: pr.nameSaved });
+      return;
+    }
+    if (outcome.kind === "nameTooLong") {
+      setFieldError(a.signUp.nameTooLong);
+      return;
+    }
+    setFeedback({
+      tone: "error",
+      text:
+        outcome.kind === "rateLimited"
+          ? a.common.errors.rateLimited
+          : outcome.kind === "network"
+            ? a.common.errors.network
+            : a.common.errors.generic,
+    });
+  }
+
+  return (
+    <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-4">
+      {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
+      <TextField
+        label={pr.nameLabel}
+        id="account-name"
+        name="name"
+        autoComplete="name"
+        required
+        // Room to paste and then trim; the server refuses anything over NAME_MAX.
+        maxLength={NAME_MAX + 20}
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value);
+          setFieldError(null);
+        }}
+        help={pr.nameHelp}
+        error={fieldError}
+        disabled={submitting}
+      />
+      <button type="submit" disabled={submitting || unchanged} className={`${primaryButton} justify-self-start`}>
+        {submitting ? pr.nameSaving : pr.nameSave}
+      </button>
+    </form>
   );
 }
 

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import MotionProvider from "@/components/motion/MotionProvider";
 import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
@@ -34,8 +34,13 @@ export interface AccountUser {
 /**
  * The account page. Private content renders only after the session check has
  * confirmed a signed-in user; signed-out visitors are sent to sign in.
+ *
+ * `google` says whether Google sign-in is configured (read server-side in
+ * account/page.tsx). It is the switch for the one extra request this page makes:
+ * with Google off, every account necessarily has a password, so /list-accounts
+ * is never called and the page behaves exactly as it did before.
  */
-export default function AccountView() {
+export default function AccountView({ google = false }: { google?: boolean }) {
   const dict = useDictionary();
   const p = dict.account.page;
   const router = useRouter();
@@ -43,6 +48,7 @@ export default function AccountView() {
   const user = data?.user as AccountUser | undefined;
 
   const exit = user ? null : accountExit();
+  const hasPassword = useHasPassword(google && Boolean(user));
 
   useEffect(() => {
     if (user) {
@@ -97,16 +103,46 @@ export default function AccountView() {
           <MotionProvider>
             <div className="rise-in grid gap-6">
               <AccountPlans />
-              <AccountSecurity user={user} />
-              <AccountTwoFactor user={user} />
+              <AccountSecurity user={user} hasPassword={hasPassword} />
+              <AccountTwoFactor user={user} hasPassword={hasPassword} />
               <AccountSessions />
-              <AccountData />
+              <AccountData hasPassword={hasPassword} />
             </div>
           </MotionProvider>
         )}
       </div>
     </div>
   );
+}
+
+/**
+ * Does this account have a password? Only a Google-only account does not, and
+ * the three panels that ask for one (change password, two-step verification,
+ * delete account) need to know before they render a field nobody can fill.
+ *
+ * Optimistically true: every existing account has a password, and a failed or
+ * in-flight lookup leaves the panels exactly as they are today — the server
+ * still has the last word on each of those calls.
+ */
+function useHasPassword(enabled: boolean): boolean {
+  const [hasPassword, setHasPassword] = useState(true);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let current = true;
+    authClient
+      .listAccounts()
+      .then((result) => {
+        if (!current || !result.data) return;
+        setHasPassword(result.data.some((account) => account.providerId === "credential"));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [enabled]);
+
+  return hasPassword;
 }
 
 function SkeletonBlocks() {

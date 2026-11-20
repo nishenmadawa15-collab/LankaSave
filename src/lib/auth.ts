@@ -1,10 +1,11 @@
 // Better Auth server instance (server-only). Mounted at /api/auth/[...all].
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "@/db";
 import { authSchema } from "@/db/schema";
+import { googleConfigured } from "@/components/account/googleSignIn";
 import { normalizeEmailLocale, passwordResetEmail, sendEmail, verificationEmail } from "@/lib/email";
 import { isPasswordPwned } from "@/lib/hibp";
 
@@ -74,6 +75,14 @@ const trustedProxies = (process.env.TRUSTED_PROXIES ?? "")
   .map((entry) => entry.trim())
   .filter(Boolean);
 
+/**
+ * Read once at module load, like every other setting here. Unset (the state
+ * today — there is no domain and no OAuth client yet) means no provider is
+ * registered at all, so /sign-in/social and /callback/google answer 404 and
+ * nothing in the UI offers Google.
+ */
+const GOOGLE_ENABLED = googleConfigured();
+
 export const auth = betterAuth({
   appName: "LankaSave",
   baseURL: process.env.BETTER_AUTH_URL,
@@ -94,6 +103,52 @@ export const auth = betterAuth({
       const locale = normalizeEmailLocale((user as { locale?: unknown }).locale);
       const url = pageLink("/reset-password", token);
       deliver(user.email, passwordResetEmail({ name: user.name, url, locale }), "password-reset");
+    },
+  },
+
+  // A whole object or an empty one, never `{ google: undefined }`: Better Auth
+  // walks the keys it is given, so a key that is present but undefined would
+  // register a provider with no credentials.
+  socialProviders: GOOGLE_ENABLED
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID!,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+          // Google's display names are not length-checked by anyone upstream and
+          // `user.name` is varchar(255); cap it where every other name is capped.
+          mapProfileToUser: (profile: { name?: string }) => ({
+            name: (profile.name ?? "").slice(0, USER_NAME_MAX),
+          }),
+        },
+      }
+    : {},
+
+  account: {
+    // ACCOUNT LINKING — the decision, deliberately Better Auth's own defaults,
+    // written out so a future change of upstream default cannot move it quietly.
+    //
+    // A Google sign-in is attached to an existing LankaSave user only when BOTH
+    // sides' addresses are verified: Google's id token must say
+    // `email_verified: true` (trustedProviders stays empty, so "it's Google"
+    // alone never counts) and our own `user.email_verified` must be true, which
+    // for this site means the person already clicked a link in that mailbox.
+    // Addresses must match exactly (allowDifferentEmails stays false).
+    //
+    // THE RISK: this trusts one claim in the id token. If Google ever returned
+    // `email_verified: true` for an address the account holder does not control
+    // — or if a future provider added here does — then whoever registered that
+    // address at the provider would be linked into the existing password
+    // account, i.e. account takeover without the password. The counterweight is
+    // that nothing links into an unverified local account, so a stranger cannot
+    // pre-register someone's address here and wait. If that trust ever looks
+    // misplaced, set `enabled: false`: Google sign-in then only ever creates its
+    // own user, and a clash answers "account not linked" (the sign-in page has
+    // a message for it) instead of merging.
+    accountLinking: {
+      enabled: true,
+      trustedProviders: [],
+      requireLocalEmailVerified: true,
+      allowDifferentEmails: false,
     },
   },
 
@@ -151,8 +206,10 @@ export const auth = betterAuth({
     // cookie already proves ownership of, and every destructive path is
     // guarded directly — revoke checks the session belongs to the caller, and
     // change-password, delete-user, 2FA enable/disable all re-enter the
-    // password. /unlink-account is the only other endpoint that asked for
-    // freshness, and this install has no linked social accounts.
+    // password. The one exception, once Google sign-in is switched on, is
+    // deleting a Google-only account: there is no password to re-enter, so that
+    // single path rests on the session cookie — see the /delete-user hook below.
+    // /unlink-account also asked for freshness; nothing in this UI calls it.
     freshAge: 0,
   },
 
@@ -200,7 +257,32 @@ export const auth = betterAuth({
       // otherwise accept a "fresh" session alone).
       if (ctx.path === "/delete-user") {
         if (typeof body.password !== "string" || body.password.length === 0) {
-          throw new APIError("BAD_REQUEST", { message: "Password is required", code: "PASSWORD_REQUIRED" });
+          // ...unless there is no password to re-enter. A Google-only account
+          // has no credential row, so demanding one would make the account
+          // impossible to delete, and Better Auth's own /set-password is
+          // server-only. Such a deletion rests on the session cookie plus
+          // typing DELETE in the form.
+          //
+          // ponytail: with GOOGLE_ENABLED off every account has a password, so
+          // the lookup is skipped entirely and this path behaves exactly as it
+          // did before. Ceiling: for a credential-less account a stolen session
+          // can delete the account (the export is the user's only copy).
+          // Upgrade path: Better Auth's deleteUser.sendDeleteAccountVerification
+          // — mail a one-time link and finish at /delete-user/callback — which
+          // needs an email template in all three locales.
+          let passwordRequired = true;
+          if (GOOGLE_ENABLED) {
+            // No session is not "no password": the endpoint is about to answer
+            // 401, so leave the requirement standing rather than skipping it.
+            const session = await getSessionFromCtx(ctx);
+            const credential = session
+              ? await ctx.context.internalAdapter.findCredentialAccount(session.user.id)
+              : null;
+            passwordRequired = !session || Boolean(credential?.password);
+          }
+          if (passwordRequired) {
+            throw new APIError("BAD_REQUEST", { message: "Password is required", code: "PASSWORD_REQUIRED" });
+          }
         }
         if (body.token !== undefined) {
           throw new APIError("BAD_REQUEST", { message: "Unsupported", code: "UNSUPPORTED" });
