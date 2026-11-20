@@ -170,6 +170,19 @@ export function newEventId(): string {
   return crypto.randomUUID().replace(/-/g, "");
 }
 
+/**
+ * The Node version, when there is one.
+ *
+ * Next compiles instrumentation.ts for the Edge runtime as well as for Node,
+ * and a bare `process.version` there is both a build warning and undefined at
+ * run time. Reaching it through globalThis keeps this module importable in
+ * either runtime — the field is simply left out where it does not exist.
+ */
+function nodeVersion(): string | undefined {
+  const proc = (globalThis as { process?: { version?: string } }).process;
+  return typeof proc?.version === "string" ? proc.version : undefined;
+}
+
 export function buildEvent(
   error: unknown,
   context: CaptureContext = {},
@@ -192,7 +205,7 @@ export function buildEvent(
     release: process.env.SENTRY_RELEASE || undefined,
     transaction: context.path ? scrubPath(context.path) : undefined,
     tags,
-    contexts: { runtime: { name: "node", version: process.version } },
+    contexts: { runtime: { name: "node", version: nodeVersion() } },
     exception: {
       values: [
         {
