@@ -10,5 +10,10 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // The default 5s is not enough for the first file of a cold run on Windows:
+    // the transform plus ICU load alone took that long, which flaked
+    // format.test.ts and exportPlan.test.ts on a fresh cache while they were
+    // asserting nothing slow at all.
+    testTimeout: 15000,
   },
 });

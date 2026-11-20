@@ -5,6 +5,11 @@ describe("account formatting", () => {
   it("formats dates and handles missing values", () => {
     expect(formatShortDate("2026-10-08T10:00:00.000Z", "en")).toMatch(/2026/);
     expect(formatShortDate(null, "en")).toBe("—");
+    // CLDR's Sinhala months are the poya ones (පොසොන් for June), which is not
+    // how a date is written on a Sinhala page — so si has its own table.
+    expect(formatShortDate("2026-06-09T10:00:00.000Z", "si")).toBe("2026 ජුනි 9");
+    expect(formatShortDate("2026-12-01T10:00:00.000Z", "si")).toBe("2026 දෙසැම්බර් 1");
+    expect(formatShortDate("2026-06-09T10:00:00.000Z", "si")).not.toContain("පොසොන්");
     expect(formatShortDate("not a date", "si")).toBe("—");
   });
 
