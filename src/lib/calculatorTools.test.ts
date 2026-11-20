@@ -4,6 +4,7 @@ import {
   emergencyFund,
   pawning,
   retirement,
+  retirementSeries,
   type RetirementInputs,
 } from "@/lib/calculatorTools";
 
@@ -216,6 +217,98 @@ describe("retirement", () => {
     expect(r.firstMonthlyWithdrawal).toBe(0);
     expect(r.gap).toBe(0);
     expect(r.requiredContribution).toBe(0);
+  });
+});
+
+describe("retirementSeries", () => {
+  const base: RetirementInputs = {
+    currentAge: 30,
+    retirementAge: 60,
+    currentSavings: 500_000,
+    monthlyContribution: 25_000,
+    annualReturnPct: 8,
+    desiredMonthlyIncome: 100_000,
+    annualInflationPct: 6,
+    retirementYears: 20,
+  };
+
+  it("runs from today to the final withdrawal", () => {
+    const s = retirementSeries(base);
+    expect(s.retirementMonth).toBe(360);
+    expect(s.points).toHaveLength(360 + 240 + 1);
+    expect(s.points[0]).toEqual({ month: 0, pot: 500_000, needed: retirement(base).requiredPot });
+    expect(s.points[s.points.length - 1].month).toBe(600);
+  });
+
+  it("agrees with retirement() at the retirement date", () => {
+    const r = retirement(base);
+    const s = retirementSeries(base);
+    expect(s.points[s.retirementMonth].pot).toBe(r.projectedPot);
+    expect(s.points[s.retirementMonth].needed).toBe(r.requiredPot);
+  });
+
+  it("takes the first withdrawal in the month after the retirement date", () => {
+    const r = retirement(base);
+    const s = retirementSeries(base);
+    const monthlyRate = Math.pow(1.08, 1 / 12) - 1;
+    expect(s.points[s.retirementMonth + 1].needed).toBeCloseTo(
+      r.requiredPot * (1 + monthlyRate) - r.firstMonthlyWithdrawal,
+      2
+    );
+  });
+
+  it("drains the pot it needs to zero on the final withdrawal, as the month-by-month reference does", () => {
+    const r = retirement(base);
+    const s = retirementSeries(base);
+    const last = s.points[s.points.length - 1];
+    expect(last.needed).toBeLessThan(1);
+    // The same answer the independent reference gives for the same drawdown.
+    expect(drain(r.requiredPot, r.firstMonthlyWithdrawal, 240, 8, 6)).toBeCloseTo(0, 0);
+    // And at a month part-way through, what is left still buys the payments left.
+    const halfway = s.points[s.retirementMonth + 120];
+    const nextPayment = r.firstMonthlyWithdrawal * Math.pow(1.06, 120 / 12);
+    expect(halfway.needed).toBeCloseTo(drawdownRequirement(nextPayment, 120, 8, 6), 0);
+  });
+
+  it("holds a short pot at zero and says which month it ran out", () => {
+    const s = retirementSeries(base);
+    expect(retirement(base).onTrack).toBe(false);
+    expect(s.exhaustedMonth).not.toBeNull();
+    expect(s.exhaustedMonth!).toBeGreaterThan(s.retirementMonth);
+    expect(s.exhaustedMonth!).toBeLessThan(600);
+    // Zero from the month it runs out onwards — never negative, never growing again.
+    for (const p of s.points.slice(s.exhaustedMonth!)) expect(p.pot).toBe(0);
+    expect(Math.min(...s.points.map((p) => p.pot))).toBe(0);
+  });
+
+  it("lasts the whole drawdown once the contribution is enough", () => {
+    const fixed = { ...base, monthlyContribution: retirement(base).requiredContribution };
+    const s = retirementSeries(fixed);
+    expect(retirement(fixed).onTrack).toBe(true);
+    expect(s.exhaustedMonth).toBeNull();
+    expect(s.points[s.points.length - 1].pot).toBeLessThan(retirement(fixed).firstMonthlyWithdrawal);
+  });
+
+  it("is a drawdown alone once the retirement age has passed", () => {
+    const s = retirementSeries({ ...base, currentAge: 65 });
+    expect(s.retirementMonth).toBe(0);
+    expect(s.points[0].pot).toBe(500_000);
+    expect(s.points).toHaveLength(241);
+  });
+
+  it("returns a single point for absurd input rather than NaN", () => {
+    const s = retirementSeries({
+      currentAge: -30,
+      retirementAge: -60,
+      currentSavings: Number.NaN,
+      monthlyContribution: -25_000,
+      annualReturnPct: Number.NaN,
+      desiredMonthlyIncome: -100_000,
+      annualInflationPct: Number.NaN,
+      retirementYears: -20,
+    });
+    expect(s.points).toEqual([{ month: 0, pot: 0, needed: 0 }]);
+    expect(s.exhaustedMonth).toBeNull();
   });
 });
 

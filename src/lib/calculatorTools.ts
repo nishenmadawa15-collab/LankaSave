@@ -176,6 +176,77 @@ export function retirement(inputs: RetirementInputs): RetirementResult {
   };
 }
 
+export interface RetirementSeriesPoint {
+  /** Months from today. */
+  month: number;
+  /** The projected pot at the end of this month, held at zero once it is spent. */
+  pot: number;
+  /** What the pot must hold at this month for the income to last: `requiredPot` until the retirement date, then the remainder of it. */
+  needed: number;
+}
+
+export interface RetirementSeries {
+  /** Month 0 (today) to the final withdrawal, inclusive. */
+  points: RetirementSeriesPoint[];
+  /** Index of the retirement date in `points` — the peak, where saving stops and drawing starts. */
+  retirementMonth: number;
+  /** Months from today when the projected pot is spent; null when it lasts the whole drawdown. */
+  exhaustedMonth: number | null;
+}
+
+/**
+ * The same plan as `retirement`, month by month, for charting: the pot built up
+ * to the retirement date and then drawn down.
+ *
+ * ponytail: the accumulation half reuses `futureValue` per month, so it lands on
+ * `projectedPot` exactly rather than drifting there. The drawdown half is the
+ * only new arithmetic — balance earns a month's return, the withdrawal comes
+ * out, the next withdrawal rises with inflation — and it runs on `requiredPot`
+ * alongside the projected pot, which is what makes the dashed line reach zero on
+ * the final withdrawal the way `drawdownRequirement` promises.
+ */
+export function retirementSeries(inputs: RetirementInputs): RetirementSeries {
+  const annualReturnPct = ratePct(inputs.annualReturnPct);
+  const savings = atLeastZero(inputs.currentSavings);
+  const contribution = atLeastZero(inputs.monthlyContribution);
+  // Rounded exactly as `retirement` rounds it, so the dashed line runs for the
+  // months `requiredPot` was priced over and lands on zero.
+  const drawdownMonths = Math.round(atLeastZero(inputs.retirementYears) * 12);
+  const { monthsToRetirement, projectedPot, requiredPot, firstMonthlyWithdrawal } = retirement(inputs);
+
+  const points: RetirementSeriesPoint[] = [];
+  for (let month = 0; month <= monthsToRetirement; month++) {
+    points.push({
+      month,
+      pot: futureValue(savings, contribution, annualReturnPct, month),
+      needed: requiredPot,
+    });
+  }
+
+  const r = monthlyRateFromAnnual(annualReturnPct);
+  const g = monthlyRateFromAnnual(ratePct(inputs.annualInflationPct));
+  let pot = projectedPot;
+  let needed = requiredPot;
+  let withdrawal = firstMonthlyWithdrawal;
+  let exhaustedMonth: number | null = null;
+  for (let i = 1; i <= drawdownMonths; i++) {
+    if (exhaustedMonth === null) {
+      pot = pot * (1 + r) - withdrawal;
+      // Once the pot is spent it stays spent: no return is earned on an empty
+      // pot, and the line must sit on zero rather than dive below it.
+      if (pot <= 0) {
+        pot = 0;
+        exhaustedMonth = monthsToRetirement + i;
+      }
+    }
+    needed = Math.max(0, needed * (1 + r) - withdrawal);
+    withdrawal *= 1 + g;
+    points.push({ month: monthsToRetirement + i, pot: roundToCents(pot), needed: roundToCents(needed) });
+  }
+
+  return { points, retirementMonth: monthsToRetirement, exhaustedMonth };
+}
+
 // ---------------------------------------------------------------------- pawning
 
 export interface PawningInputs {

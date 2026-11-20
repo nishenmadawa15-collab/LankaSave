@@ -159,7 +159,7 @@ export interface SentryEvent {
   release?: string;
   transaction?: string;
   tags: Record<string, string>;
-  contexts: { runtime: { name: string; version: string } };
+  contexts: { runtime: { name: string; version?: string } };
   exception: { values: [{ type: string; value: string; stacktrace?: { frames: SentryFrame[] } }] };
 }
 

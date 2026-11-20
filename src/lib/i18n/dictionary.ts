@@ -324,6 +324,21 @@ export interface ToolsDictionary {
     nominalNote: string;
     /** The retirement age is not in the future, so no months are left to contribute. */
     retiredNote: string;
+    /** The projection chart: an aid beside the figures, which stay in the result list. */
+    chart: {
+      title: string;
+      legendPot: string;
+      legendNeeded: string;
+      ageTick: string; // "Age {n}"
+      retireAt: string; // "Retire at {n}"
+      runsOut: string; // "Runs out at {n}"
+      /** The text alternative, first half: what the two lines are. "... {pot} ... {age} ... {needed}" */
+      summary: string;
+      /** Second half when the pot lasts the whole drawdown. "... {time} ..." */
+      summaryLasts: string;
+      /** Second half when it does not. "... {age} ... {time} ..." */
+      summaryRunsOut: string;
+    };
   };
   pawning: ToolPageCopy & {
     sovereignsLabel: string;

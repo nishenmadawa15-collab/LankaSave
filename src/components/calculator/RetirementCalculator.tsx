@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { formatLKR } from "@/lib/calculator";
 import { retirement } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+
+// The chart is an aid below the figures, so it loads as its own chunk after the
+// form is usable — the same arrangement that keeps the calculator itself out of
+// the route's first-load JS, which has only a few KB of headroom left.
+const RetirementProjectionChart = dynamic(() => import("./RetirementProjectionChart"), { ssr: false });
 
 export default function RetirementCalculator() {
   const dict = useDictionary();
@@ -33,7 +39,7 @@ export default function RetirementCalculator() {
 
   // Out-of-range or half-typed values are read as zero by the engine, so the
   // result stays a real number beside the error instead of disappearing.
-  const result = retirement({
+  const inputs = {
     currentAge: toNumber(currentAge),
     retirementAge: toNumber(retirementAge),
     currentSavings: toNumber(saved),
@@ -42,7 +48,8 @@ export default function RetirementCalculator() {
     desiredMonthlyIncome: toNumber(income),
     annualInflationPct: toNumber(inflationPct),
     retirementYears: toNumber(years),
-  });
+  };
+  const result = retirement(inputs);
 
   return (
     <form
@@ -104,6 +111,9 @@ export default function RetirementCalculator() {
           {result.requiredPot > 0 && <p className="mt-2 text-xs text-ink-muted">{t.nominalNote}</p>}
         </div>
       </div>
+
+      {/* Nothing to plot until there is an income to pay, and so a pot to need. */}
+      {result.requiredPot > 0 && <RetirementProjectionChart inputs={inputs} />}
     </form>
   );
 }

@@ -6,11 +6,12 @@
 // (mouse, tap, drag) and keyboard (arrow keys while focused), with the value shown in
 // a readout above the plot rather than a hover-only tooltip.
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { formatLKR, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
+import { formatTick, niceStep, useChartWidth } from "./chartAxis";
 
 interface ProjectionChartProps {
   targetAmount: number;
@@ -25,19 +26,6 @@ const PAD = { top: 30, right: 14, bottom: 30, left: 6 };
 // Fixed sample count so every path string has the same shape and framer-motion can
 // tween `d` smoothly when inputs change.
 const SAMPLES = 97;
-
-const lkr0 = new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 });
-function formatTick(n: number): string {
-  return lkr0.format(Math.round(n));
-}
-
-function niceStep(maxValue: number, maxTicks: number): number {
-  const raw = maxValue / Math.max(1, maxTicks);
-  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
-  const unit = raw / pow;
-  const nice = unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10;
-  return nice * pow;
-}
 
 /** Linear interpolation of the monthly series at a fractional month. */
 function sampleAt(series: ProjectionPoint[], m: number): { balance: number; contributed: number } {
@@ -68,19 +56,7 @@ export default function ProjectionChart({
   const hintId = `${ids}-hint`;
   const tableId = `${ids}-table`;
 
-  // Track the rendered width so the viewBox maps 1:1 to CSS pixels: text stays a
-  // readable size at phone widths instead of being scaled down with the drawing.
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const measure = () => setWidth(Math.max(260, Math.round(el.getBoundingClientRect().width)));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const { ref: wrapRef, width } = useChartWidth();
 
   const horizon = Math.max(1, Math.floor(months));
   const series = useMemo(

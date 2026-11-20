@@ -645,6 +645,18 @@ const en: Dictionary = {
       onTrackNote: "On these assumptions your contributions reach the pot you need.",
       nominalNote: "Both pots are stated in the rupees of your retirement year, not today’s — which is why they look large.",
       retiredNote: "Your retirement age is not in the future, so no months are left to contribute. Raise it to plan more saving.",
+      chart: {
+        title: "Your pot over time",
+        legendPot: "Projected pot",
+        legendNeeded: "Pot you need",
+        ageTick: "Age {n}",
+        retireAt: "Retire at {n}",
+        runsOut: "Runs out at {n}",
+        summary:
+          "The solid line is your pot: it builds to {pot} by age {age}, then falls as you draw an income from it; the dashed line is the {needed} it needs on that day and what has to be left as you spend it.",
+        summaryLasts: "On these assumptions it lasts the full {time} of retirement and ends at zero.",
+        summaryRunsOut: "On these assumptions it runs out at age {age}, {time} before the end.",
+      },
     },
     pawning: {
       title: "Pawning calculator (gold loan)",
