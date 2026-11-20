@@ -114,14 +114,28 @@ export function formatMonthsAsYears(months: number): string {
   return `${y}y ${m}m`;
 }
 
-export function formatLKR(amount: number): string {
+/**
+ * How each language writes the rupee. `LKR` is what Intl gives for en-LK and
+ * what this site's English has always shown; `රු.` and `ரூ.` are what Sri Lankan
+ * banks print on their own Sinhala and Tamil pages (People's Bank's Sinhala
+ * tariff sheets, for one), so a Sinhala reader was previously seeing `LKR` in
+ * the figures and `රු.` in the prose beside them.
+ */
+const RUPEE: Record<string, string> = { en: "LKR", si: "රු.", ta: "ரூ." };
+
+/**
+ * The digits are grouped the Sri Lankan way in every language: Intl's own
+ * `ta-LK` and `ta` formats group in lakhs (`12,34,567.89`), which is Indian
+ * convention and wrong on a rupee amount here. So the number is formatted once
+ * with en-LK and the language's own symbol is put in front of it.
+ */
+export function formatLKR(amount: number, locale: string = "en"): string {
   if (!Number.isFinite(amount)) return "—";
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
+  const digits = new Intl.NumberFormat("en-LK", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(roundToCents(amount));
+  return `${RUPEE[locale] ?? RUPEE.en} ${digits}`;
 }
 
 export interface ProjectionPoint {

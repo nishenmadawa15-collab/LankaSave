@@ -8,8 +8,9 @@
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { m, useReducedMotion } from "framer-motion";
-import { formatLKR, monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
+import { monthsToReachTarget, projectionSeries, type ProjectionPoint } from "@/lib/calculator";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { formatTick, niceStep, useChartWidth } from "./chartAxis";
 
@@ -48,6 +49,7 @@ export default function ProjectionChart({
   months,
 }: ProjectionChartProps) {
   const dict = useDictionary();
+  const money = useMoney();
   const c = dict.wizard.chart;
   const reduceMotion = useReducedMotion();
   const ids = useId();
@@ -178,17 +180,17 @@ export default function ProjectionChart({
   const summary =
     formatTemplate(c.summary, {
       time: formatDuration(dict.duration, horizon),
-      monthly: formatLKR(monthlyContribution),
-      balance: formatLKR(final.balance),
-      contributed: formatLKR(final.contributed),
-      growth: formatLKR(final.balance - final.contributed),
+      monthly: money(monthlyContribution),
+      balance: money(final.balance),
+      contributed: money(final.contributed),
+      growth: money(final.balance - final.contributed),
     }) +
     " " +
     (reachedMonth !== null
-      ? formatTemplate(c.summaryReached, { target: formatLKR(targetAmount), reached: formatDuration(dict.duration, reachedMonth) })
+      ? formatTemplate(c.summaryReached, { target: money(targetAmount), reached: formatDuration(dict.duration, reachedMonth) })
       : formatTemplate(c.summaryShort, {
-          target: formatLKR(targetAmount),
-          amount: formatLKR(Math.max(0, targetAmount - final.balance)),
+          target: money(targetAmount),
+          amount: money(Math.max(0, targetAmount - final.balance)),
         }));
 
   const tableRows = useMemo(() => {
@@ -244,17 +246,17 @@ export default function ProjectionChart({
         <div className="text-ink-muted">
           <span className="mr-1 inline-block h-2 w-2 rounded-full bg-[var(--chart-proj)] align-middle" aria-hidden="true" />
           {c.legendProjected}
-          <div className="font-semibold tabular-nums text-ink">{formatLKR(activePoint.balance)}</div>
+          <div className="font-semibold tabular-nums text-ink">{money(activePoint.balance)}</div>
         </div>
         <div className="text-ink-muted">
           <span className="mr-1 inline-block h-2 w-2 rounded-full bg-[var(--chart-contrib)] align-middle" aria-hidden="true" />
           {c.legendContributions}
-          <div className="font-semibold tabular-nums text-ink">{formatLKR(activePoint.contributed)}</div>
+          <div className="font-semibold tabular-nums text-ink">{money(activePoint.contributed)}</div>
         </div>
         <div className="text-ink-muted">
           {c.legendGrowth}
           <div className="font-semibold tabular-nums text-ink">
-            {formatLKR(activePoint.balance - activePoint.contributed)}
+            {money(activePoint.balance - activePoint.contributed)}
           </div>
         </div>
       </div>
@@ -448,9 +450,9 @@ export default function ProjectionChart({
                 <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-medium">
                   {p.month % 12 === 0 ? formatTemplate(c.yearTick, { n: p.month / 12 }) : formatDuration(dict.duration, p.month)}
                 </th>
-                <td className="whitespace-nowrap px-3 py-1.5 text-right">{formatLKR(p.contributed)}</td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-right">{formatLKR(p.balance - p.contributed)}</td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-right font-semibold">{formatLKR(p.balance)}</td>
+                <td className="whitespace-nowrap px-3 py-1.5 text-right">{money(p.contributed)}</td>
+                <td className="whitespace-nowrap px-3 py-1.5 text-right">{money(p.balance - p.contributed)}</td>
+                <td className="whitespace-nowrap px-3 py-1.5 text-right font-semibold">{money(p.balance)}</td>
               </tr>
             ))}
           </tbody>

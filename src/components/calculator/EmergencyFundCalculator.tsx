@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { formatLKR } from "@/lib/calculator";
 import { emergencyFund } from "@/lib/calculatorTools";
 import { formatDuration } from "@/lib/i18n/format";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
@@ -12,6 +12,7 @@ const MAX_COVER_MONTHS = 60;
 
 export default function EmergencyFundCalculator() {
   const dict = useDictionary();
+  const money = useMoney();
   const t = dict.tools.emergencyFund;
   const v = dict.wizard.validation;
 
@@ -61,11 +62,11 @@ export default function EmergencyFundCalculator() {
         {/* Only the figures are announced as they change — the heading above is static. */}
         <div aria-live="polite">
           <dl className="mt-3">
-            <ResultRow label={t.targetRow} value={formatLKR(result.targetFund)} strong />
+            <ResultRow label={t.targetRow} value={money(result.targetFund)} strong />
             <ResultRow label={t.coveredRow} value={formatDuration(dict.duration, result.monthsCovered)} />
             {!result.funded && (
               <>
-                <ResultRow label={t.shortfallRow} value={formatLKR(result.shortfall)} />
+                <ResultRow label={t.shortfallRow} value={money(result.shortfall)} />
                 <ResultRow
                   label={t.timeRow}
                   value={result.monthsToFund === null ? "—" : formatDuration(dict.duration, result.monthsToFund)}

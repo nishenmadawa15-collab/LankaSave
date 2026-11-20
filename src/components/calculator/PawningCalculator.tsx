@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { formatLKR } from "@/lib/calculator";
 import { pawning } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 /** Well past any real pawning quote, but low enough to catch a yearly rate typed in by mistake. */
@@ -15,12 +15,17 @@ function formatPct(value: number): string {
 
 export default function PawningCalculator() {
   const dict = useDictionary();
+  const money = useMoney();
   const t = dict.tools.pawning;
   const v = dict.wizard.validation;
 
   const [sovereigns, setSovereigns] = useState("2");
-  const [advance, setAdvance] = useState("200000");
-  const [ratePct, setRatePct] = useState("1.75");
+  // Mid-range of what Sri Lankan banks were advancing and charging on gold in
+  // 2026 (Union Bank 13-18% a year on Rs 285,000-325,000 a sovereign; RDB
+  // 12.9-14% on Rs 260,000-290,000). A pawn shop charges more, which is what
+  // the help text and the assumptions say.
+  const [advance, setAdvance] = useState("280000");
+  const [ratePct, setRatePct] = useState("1.3");
   const [months, setMonths] = useState("6");
 
   const errors = {
@@ -62,11 +67,11 @@ export default function PawningCalculator() {
         {/* Only the figures are announced as they change — the heading above is static. */}
         <div aria-live="polite">
           <dl className="mt-3">
-            <ResultRow label={t.advanceRow} value={formatLKR(result.advance)} strong />
-            <ResultRow label={t.monthlyInterestRow} value={formatLKR(result.monthlyInterest)} />
-            <ResultRow label={t.totalInterestRow} value={formatLKR(result.totalInterest)} />
-            <ResultRow label={t.totalRow} value={formatLKR(result.totalRepayment)} strong />
-            <ResultRow label={t.rolledUpRow} value={formatLKR(result.rolledUpRepayment)} />
+            <ResultRow label={t.advanceRow} value={money(result.advance)} strong />
+            <ResultRow label={t.monthlyInterestRow} value={money(result.monthlyInterest)} />
+            <ResultRow label={t.totalInterestRow} value={money(result.totalInterest)} />
+            <ResultRow label={t.totalRow} value={money(result.totalRepayment)} strong />
+            <ResultRow label={t.rolledUpRow} value={money(result.rolledUpRepayment)} />
             <ResultRow label={t.annualSimpleRow} value={formatPct(result.annualSimpleRatePct)} />
             <ResultRow label={t.effectiveAnnualRow} value={formatPct(result.effectiveAnnualRatePct)} />
           </dl>

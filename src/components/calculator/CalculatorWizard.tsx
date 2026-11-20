@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, animate, m, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import {
   calculate,
-  formatLKR,
   requiredMonthlyContribution,
   roundToCents,
   type CalculationResult,
@@ -14,6 +13,7 @@ import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from
 import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
 import { matchPlans, type PlanMatch } from "@/lib/plans";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useMoney } from "@/lib/i18n/useMoney";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { getPlanInfo } from "@/lib/i18n/planLabels";
@@ -120,6 +120,7 @@ function fieldError(
 
 export default function CalculatorWizard() {
   const dict = useDictionary();
+  const money = useMoney();
   const v = dict.wizard.validation;
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(initialState);
@@ -507,12 +508,12 @@ export default function CalculatorWizard() {
               ) : affordableContribution < 0 ? (
                 <p className="font-medium text-danger">
                   {formatTemplate(dict.wizard.step1.affordableNegative, {
-                    amount: formatLKR(Math.abs(affordableContribution)),
+                    amount: money(Math.abs(affordableContribution)),
                   })}
                 </p>
               ) : (
                 <p className="text-ink">
-                  {formatTemplate(dict.wizard.step1.affordablePositive, { amount: formatLKR(affordableContribution) })}
+                  {formatTemplate(dict.wizard.step1.affordablePositive, { amount: money(affordableContribution) })}
                 </p>
               )}
             </div>
@@ -693,6 +694,7 @@ function LivePreviewPanel({
   annualReturnPct: string;
 }) {
   const dict = useDictionary();
+  const money = useMoney();
   const lp = dict.wizard.livePreview;
 
   return (
@@ -758,31 +760,31 @@ function LivePreviewPanel({
                 ? preview.result.monthsToTarget !== null
                   ? formatTemplate(lp.onTrackReached, { time: formatDuration(dict.duration, preview.result.monthsToTarget) })
                   : lp.onTrackDeadline
-                : formatTemplate(lp.shortBy, { amount: formatLKR(preview.targetAmount - preview.result.projectedBalance) })}
+                : formatTemplate(lp.shortBy, { amount: money(preview.targetAmount - preview.result.projectedBalance) })}
             </p>
 
             <dl className="mt-4 space-y-2 border-t border-border-soft pt-4 text-xs">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.monthlyContribution}</dt>
-                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{formatLKR(preview.monthlyContribution)}</dd>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{money(preview.monthlyContribution)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.totalContributed}</dt>
-                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{formatLKR(preview.result.contributed)}</dd>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{money(preview.result.contributed)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-ink-muted">{lp.modeledGrowth}</dt>
                 <dd
                   className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-danger" : "text-ink"}`}
                 >
-                  {formatLKR(preview.result.modeledGrowth)}
+                  {money(preview.result.modeledGrowth)}
                 </dd>
               </div>
               {!preview.result.onTrack && (
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-ink-muted">{lp.needInstead}</dt>
                   <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">
-                    {formatLKR(preview.result.requiredContribution)}
+                    {money(preview.result.requiredContribution)}
                     {lp.perMonth}
                   </dd>
                 </div>
@@ -819,6 +821,7 @@ function ExportPlanSection({
   onLoadedPlanChange: (plan: LoadedPlanRef | null) => void;
 }) {
   const dict = useDictionary();
+  const money = useMoney();
   const ex = dict.wizard.exportSection;
   const namedPlans = plans.map((p) => ({ ...p, name: getPlanInfo(dict, p.id).name }));
   const eligiblePlans = namedPlans.filter((p) => p.eligible);
@@ -876,10 +879,10 @@ function ExportPlanSection({
         <h2 className="mt-6 text-lg font-semibold text-ink">{ex.printInputsHeading}</h2>
         <table className="mt-2 w-full border-collapse text-sm">
           <tbody>
-            <PrintRow label={dict.wizard.step0.targetLabel} value={formatLKR(preview.targetAmount)} />
-            <PrintRow label={dict.wizard.step0.startingLabel} value={formatLKR(startingBalance)} />
+            <PrintRow label={dict.wizard.step0.targetLabel} value={money(preview.targetAmount)} />
+            <PrintRow label={dict.wizard.step0.startingLabel} value={money(startingBalance)} />
             <PrintRow label={dict.wizard.step2.deadlineLabel} value={formatDuration(dict.duration, preview.months)} />
-            <PrintRow label={dict.wizard.step2.contributionLabel} value={formatLKR(preview.monthlyContribution)} />
+            <PrintRow label={dict.wizard.step2.contributionLabel} value={money(preview.monthlyContribution)} />
             <PrintRow label={dict.wizard.step2.returnLabel} value={`${annualReturnPct}%`} />
           </tbody>
         </table>
@@ -888,13 +891,13 @@ function ExportPlanSection({
         <table className="mt-2 w-full border-collapse text-sm">
           <tbody>
             <PrintRow label={dict.wizard.livePreview.onTrackDeadline} value={preview.result.onTrack ? "Yes" : "No"} />
-            <PrintRow label={dict.wizard.livePreview.projectedBalance} value={formatLKR(preview.result.projectedBalance)} />
-            <PrintRow label={dict.wizard.livePreview.totalContributed} value={formatLKR(preview.result.contributed)} />
-            <PrintRow label={dict.wizard.livePreview.modeledGrowth} value={formatLKR(preview.result.modeledGrowth)} />
+            <PrintRow label={dict.wizard.livePreview.projectedBalance} value={money(preview.result.projectedBalance)} />
+            <PrintRow label={dict.wizard.livePreview.totalContributed} value={money(preview.result.contributed)} />
+            <PrintRow label={dict.wizard.livePreview.modeledGrowth} value={money(preview.result.modeledGrowth)} />
             {!preview.result.onTrack && (
               <PrintRow
                 label={dict.wizard.livePreview.needInstead}
-                value={`${formatLKR(preview.result.requiredContribution)}${dict.wizard.livePreview.perMonth}`}
+                value={`${money(preview.result.requiredContribution)}${dict.wizard.livePreview.perMonth}`}
               />
             )}
           </tbody>
@@ -1116,11 +1119,12 @@ function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
 
 /** LKR amount that counts smoothly to each new value instead of jumping. */
 function AnimatedLKR({ value }: { value: number }) {
+  const money = useMoney();
   const reduceMotion = useReducedMotion();
   const motionValue = useMotionValue(value);
-  const [text, setText] = useState(() => formatLKR(value));
+  const [text, setText] = useState(() => money(value));
 
-  useMotionValueEvent(motionValue, "change", (latest) => setText(formatLKR(latest)));
+  useMotionValueEvent(motionValue, "change", (latest) => setText(money(latest)));
 
   useEffect(() => {
     if (!Number.isFinite(value) || reduceMotion) {
@@ -1131,7 +1135,7 @@ function AnimatedLKR({ value }: { value: number }) {
     return () => controls.stop();
   }, [motionValue, value, reduceMotion]);
 
-  return <span>{Number.isFinite(value) ? text : formatLKR(value)}</span>;
+  return <span>{Number.isFinite(value) ? text : money(value)}</span>;
 }
 
 function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {

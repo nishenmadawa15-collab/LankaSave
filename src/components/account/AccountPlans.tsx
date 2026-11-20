@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { formatLKR } from "@/lib/calculator";
 import { PLAN_NAME_MAX, PLANS_PER_USER_MAX, parsePlanName, type PlanSummary } from "@/lib/planSchema";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { formatShortDate } from "./format";
@@ -169,6 +169,7 @@ function PlanCard({
 }) {
   const dict = useDictionary();
   const { locale } = useLocale();
+  const money = useMoney();
   const t = dict.account.plans;
   const [mode, setMode] = useState<"view" | "rename" | "confirmDelete">("view");
   const [busy, setBusy] = useState<"open" | "rename" | "delete" | null>(null);
@@ -298,9 +299,9 @@ function PlanCard({
           </div>
 
           <dl className="mt-3 grid gap-2 border-t border-border-soft pt-3 sm:grid-cols-3 sm:gap-4">
-            {stat(t.target, plan.targetAmount === null ? "—" : formatLKR(plan.targetAmount))}
+            {stat(t.target, plan.targetAmount === null ? "—" : money(plan.targetAmount))}
             {stat(t.deadline, plan.months === null || plan.months <= 0 ? "—" : formatDuration(dict.duration, plan.months))}
-            {stat(t.monthly, plan.monthlyContribution === null ? "—" : formatLKR(plan.monthlyContribution))}
+            {stat(t.monthly, plan.monthlyContribution === null ? "—" : money(plan.monthlyContribution))}
           </dl>
 
           {mode === "confirmDelete" ? (

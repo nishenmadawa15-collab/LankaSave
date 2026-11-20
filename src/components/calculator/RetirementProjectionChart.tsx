@@ -13,9 +13,9 @@
 // which the route's first-load budget needs. Nothing here animates, so
 // prefers-reduced-motion has nothing to collapse.
 
-import { formatLKR } from "@/lib/calculator";
 import { retirementSeries, type RetirementInputs } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
 import { formatTick, niceStep, useChartWidth } from "./chartAxis";
 
@@ -26,6 +26,7 @@ const MAX_SAMPLES = 180;
 
 export default function RetirementProjectionChart({ inputs }: { inputs: RetirementInputs }) {
   const dict = useDictionary();
+  const money = useMoney();
   const c = dict.tools.retirement.chart;
   const { ref: wrapRef, width } = useChartWidth();
 
@@ -75,9 +76,9 @@ export default function RetirementProjectionChart({ inputs }: { inputs: Retireme
 
   // ---- text ---------------------------------------------------------------
   const summary = `${formatTemplate(c.summary, {
-    pot: formatLKR(points[retirementMonth].pot),
+    pot: money(points[retirementMonth].pot),
     age: retireAge,
-    needed: formatLKR(points[retirementMonth].needed),
+    needed: money(points[retirementMonth].needed),
   })} ${
     exhaustedMonth === null
       ? formatTemplate(c.summaryLasts, { time: formatDuration(dict.duration, horizon - retirementMonth) })

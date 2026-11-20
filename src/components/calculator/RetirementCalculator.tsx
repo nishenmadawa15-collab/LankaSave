@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { formatLKR } from "@/lib/calculator";
 import { retirement } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import { useMoney } from "@/lib/i18n/useMoney";
 import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 // The chart is an aid below the figures, so it loads as its own chunk after the
@@ -14,6 +14,7 @@ const RetirementProjectionChart = dynamic(() => import("./RetirementProjectionCh
 
 export default function RetirementCalculator() {
   const dict = useDictionary();
+  const money = useMoney();
   const t = dict.tools.retirement;
   const v = dict.wizard.validation;
 
@@ -93,13 +94,13 @@ export default function RetirementCalculator() {
         {/* Only the figures are announced as they change — the heading above is static. */}
         <div aria-live="polite">
           <dl className="mt-3">
-            <ResultRow label={t.requiredRow} value={formatLKR(result.requiredPot)} strong />
-            <ResultRow label={t.projectedRow} value={formatLKR(result.projectedPot)} strong />
-            <ResultRow label={t.firstWithdrawalRow} value={formatLKR(result.firstMonthlyWithdrawal)} />
+            <ResultRow label={t.requiredRow} value={money(result.requiredPot)} strong />
+            <ResultRow label={t.projectedRow} value={money(result.projectedPot)} strong />
+            <ResultRow label={t.firstWithdrawalRow} value={money(result.firstMonthlyWithdrawal)} />
             {!result.onTrack && (
               <>
-                <ResultRow label={t.gapRow} value={formatLKR(result.gap)} />
-                <ResultRow label={t.neededMonthlyRow} value={formatLKR(result.requiredContribution)} />
+                <ResultRow label={t.gapRow} value={money(result.gap)} />
+                <ResultRow label={t.neededMonthlyRow} value={money(result.requiredContribution)} />
               </>
             )}
           </dl>
