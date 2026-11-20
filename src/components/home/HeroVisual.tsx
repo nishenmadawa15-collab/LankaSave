@@ -3,9 +3,7 @@
    instead of shipping 42.6 KB of client runtime to do it. See the note on the
    component. */
 
-"use client";
-
-import { useRef, type PointerEvent } from "react";
+import HeroTilt from "@/components/home/HeroTilt";
 
 /** Widths the Next image optimizer is configured to serve (its default deviceSizes). */
 const PHOTO = "/images/family-planning-together.jpg";
@@ -20,6 +18,10 @@ const optimized = (width: number) => `/_next/image?url=${encodeURIComponent(PHOT
  * that route's first-load JS. prefers-reduced-motion is honoured by the global
  * reduce rule in globals.css, as <MotionConfig reducedMotion="user"> used to do.
  *
+ * The markup is all server-rendered for the same reason: the only thing here
+ * that needs the browser is the pointer tilt, which is HeroTilt — the outermost
+ * element below, and the one client component on this whole visual.
+ *
  * The photo is a plain <img> pointed at the image optimizer rather than
  * next/image, for the same reason BrandLogo is: next/image's client runtime costs
  * 42.6 KB of first-load JS to produce the srcset below, which is static.
@@ -27,40 +29,15 @@ const optimized = (width: number) => `/_next/image?url=${encodeURIComponent(PHOT
  * pre-generated WebP files here instead.
  */
 export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: string; badgeLine2: string }) {
-  // The pointer tilt is two angles that ease towards wherever the mouse is, which
-  // a CSS transition does as well as a spring. Same ranges as before: ±5deg on X
-  // (inverted), ±6deg on Y.
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  function setTilt(x: number, y: number) {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.setProperty("--tilt-x", `${y * -10}deg`);
-    card.style.setProperty("--tilt-y", `${x * 12}deg`);
-  }
-
-  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setTilt((e.clientX - rect.left) / rect.width - 0.5, (e.clientY - rect.top) / rect.height - 0.5);
-  }
-
-  function resetTilt() {
-    setTilt(0, 0);
-  }
-
   return (
-    <div className="relative [perspective:1200px]" onPointerMove={handlePointerMove} onPointerLeave={resetTilt}>
+    <HeroTilt>
       {/* Soft colour wash behind the photo */}
       <div aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10">
         <div className="hero-blob-a absolute right-0 top-0 h-48 w-48 rounded-full bg-gold/25 blur-3xl" />
         <div className="hero-blob-b absolute bottom-0 left-4 h-40 w-40 rounded-full bg-teal-300/20 blur-3xl" />
       </div>
 
-      <div
-        ref={cardRef}
-        className="hero-tilt relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15"
-      >
+      <div className="hero-tilt relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15">
         {/* Two nested elements because each animates `transform`: the outer one
             drifts with the scroll, the inner one settles out of its zoom. */}
         <div className="hero-parallax absolute inset-[-8%]">
@@ -111,6 +88,6 @@ export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: str
           </div>
         </div>
       </div>
-    </div>
+    </HeroTilt>
   );
 }

@@ -1,25 +1,21 @@
-"use client";
-
-import { useState } from "react";
-import { isNegativeRate, products, type ProductKind } from "@/lib/products";
-import { useDictionary } from "@/lib/i18n/useDictionary";
+import RateFilter, { type Filter } from "@/components/home/RateFilter";
+import { isNegativeRate, products } from "@/lib/products";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/locale";
 import Provenance from "../Provenance";
-
-type Filter = "all" | ProductKind;
 
 /**
  * Verified rates as a filterable list: a bank-style rate table on larger screens,
  * stacked cards on phones (no sideways scrolling to read a rate).
  *
  * Animated in CSS (.rate-row, globals.css) rather than framer-motion: this list
- * is server-rendered indexable content on the homepage, so anything it imports
- * lands in that route's first-load JS. The filter name is part of each row's key,
- * so changing the filter remounts the rows and they fade in again.
+ * is indexable content on the homepage, so anything it imports lands in that
+ * route's first-load JS. For the same reason every row is rendered here, on the
+ * server, and handed to RateFilter — the one client component — as props. Only
+ * the filter buttons and which rows they show cost first-load JS.
  */
-export default function ProductExplorer() {
-  const dict = useDictionary();
-  const p = dict.products;
-  const [filter, setFilter] = useState<Filter>("all");
+export default function ProductExplorer({ locale }: { locale: Locale }) {
+  const p = dictionaries[locale].products;
 
   const filters: { value: Filter; label: string }[] = [
     { value: "all", label: p.filterAll },
@@ -28,103 +24,72 @@ export default function ProductExplorer() {
     { value: "growth-fund", label: p.filterGrowth },
   ];
 
-  const shown = filter === "all" ? products : products.filter((x) => x.kind === filter);
-
-  return (
-    <div>
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group">
-        {filters.map((f) => {
-          const active = filter === f.value;
-          return (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setFilter(f.value)}
-              aria-pressed={active}
-              className={`relative min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border-soft text-ink-muted hover:text-ink"
-              }`}
-            >
-              {f.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Desktop / tablet: rate table */}
-      <div className="mt-6 hidden overflow-hidden rounded-2xl border border-border-soft bg-surface-card shadow-sm md:block">
-        <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">{p.heading}</caption>
-          <thead>
-            <tr className="bg-primary text-left text-primary-foreground">
-              <th scope="col" className="px-5 py-3.5 font-semibold">
-                {p.colProvider}
-              </th>
-              <th scope="col" className="px-5 py-3.5 font-semibold">
-                {p.colBasis}
-              </th>
-              <th scope="col" className="px-5 py-3.5 font-semibold">
-                {p.colDate}
-              </th>
-              <th scope="col" className="px-5 py-3.5 text-right font-semibold">
-                {p.colRate}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((product) => (
-              <tr
-                key={`${filter}-${product.provider}-${product.category}`}
-                className="rate-row border-t border-border-soft align-top transition-colors even:bg-surface-sunken/60 hover:bg-accent-soft/60"
-              >
-                <td className="px-5 py-4">
-                  <p className="font-semibold text-ink">{product.provider}</p>
-                  <p className="text-xs text-ink-muted">{product.category}</p>
-                </td>
-                <td className="px-5 py-4 text-ink-muted">
-                  {product.basis}
-                  <p className="mt-1 text-xs">{product.note}</p>
-                </td>
-                <td className="px-5 py-4 text-xs font-medium text-ink-muted">
-                  <span className="whitespace-nowrap">{product.date}</span>
-                  <Provenance product={product} strings={p} />
-                </td>
-                <td className="px-5 py-4 text-right">
-                  <RateBadge rate={product.rate} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Phones: cards */}
-      <ul className="mt-5 grid gap-3 md:hidden">
-        {shown.map((product) => (
-          <li
-            key={`${filter}-${product.provider}-${product.category}`}
-            className="rate-row rounded-2xl border border-border-soft bg-surface-card p-4 shadow-sm"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-semibold text-ink">{product.provider}</h3>
-                <p className="text-xs text-ink-muted">{product.category}</p>
-              </div>
-              <RateBadge rate={product.rate} />
-            </div>
-            <p className="mt-3 text-sm text-ink-muted">{product.basis}</p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-3 text-xs text-ink-muted">
-              <span className="font-medium">{product.date}</span>
-              <span>{product.note}</span>
-            </div>
-            <Provenance product={product} strings={p} />
-          </li>
-        ))}
-      </ul>
-    </div>
+  const head = (
+    <thead>
+      <tr className="bg-primary text-left text-primary-foreground">
+        <th scope="col" className="px-5 py-3.5 font-semibold">
+          {p.colProvider}
+        </th>
+        <th scope="col" className="px-5 py-3.5 font-semibold">
+          {p.colBasis}
+        </th>
+        <th scope="col" className="px-5 py-3.5 font-semibold">
+          {p.colDate}
+        </th>
+        <th scope="col" className="px-5 py-3.5 text-right font-semibold">
+          {p.colRate}
+        </th>
+      </tr>
+    </thead>
   );
+
+  const rows = products.map((product) => ({
+    kind: product.kind,
+    row: (
+      <tr
+        key={`${product.provider}-${product.category}`}
+        className="rate-row border-t border-border-soft align-top transition-colors even:bg-surface-sunken/60 hover:bg-accent-soft/60"
+      >
+        <td className="px-5 py-4">
+          <p className="font-semibold text-ink">{product.provider}</p>
+          <p className="text-xs text-ink-muted">{product.category}</p>
+        </td>
+        <td className="px-5 py-4 text-ink-muted">
+          {product.basis}
+          <p className="mt-1 text-xs">{product.note}</p>
+        </td>
+        <td className="px-5 py-4 text-xs font-medium text-ink-muted">
+          <span className="whitespace-nowrap">{product.date}</span>
+          <Provenance product={product} strings={p} />
+        </td>
+        <td className="px-5 py-4 text-right">
+          <RateBadge rate={product.rate} />
+        </td>
+      </tr>
+    ),
+    card: (
+      <li
+        key={`${product.provider}-${product.category}`}
+        className="rate-row rounded-2xl border border-border-soft bg-surface-card p-4 shadow-sm"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-semibold text-ink">{product.provider}</h3>
+            <p className="text-xs text-ink-muted">{product.category}</p>
+          </div>
+          <RateBadge rate={product.rate} />
+        </div>
+        <p className="mt-3 text-sm text-ink-muted">{product.basis}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-3 text-xs text-ink-muted">
+          <span className="font-medium">{product.date}</span>
+          <span>{product.note}</span>
+        </div>
+        <Provenance product={product} strings={p} />
+      </li>
+    ),
+  }));
+
+  return <RateFilter filters={filters} caption={p.heading} head={head} rows={rows} />;
 }
 
 function RateBadge({ rate }: { rate: string }) {

@@ -24,10 +24,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 export default async function LocaleHomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  // Only this language's guide titles cross into the client component.
+  // Guide titles in this URL's language only.
   const guideCards = guides.map((guide) => {
     const { slug, title, readMinutes } = localizeGuide(guide, locale);
     return { slug, title, readMinutes };
   });
-  return <HomePage guideCards={guideCards} />;
+  return <HomePage locale={locale} guideCards={guideCards} />;
 }

@@ -1,45 +1,15 @@
-"use client";
-
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import HeroVisual from "@/components/home/HeroVisual";
 import ProductExplorer from "@/components/home/ProductExplorer";
+import { BusinessCollage, FloatingActions, WizardIsland } from "@/components/home/HomeIslands";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
-import { useDictionary } from "@/lib/i18n/useDictionary";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { formatTemplate } from "@/lib/i18n/format";
-import { useLocalePath } from "@/lib/i18n/useLocalePath";
-
-// The wizard is the heaviest thing on the page (its own form state, chart and
-// CSV export) and every word in it belongs to a control, not to the page's
-// indexable copy — the headings, worked example and guide links below all render
-// on the server either way. So it loads as its own chunk after the page is
-// interactive, with a placeholder holding its space in the meantime.
-const WizardIsland = dynamic(() => import("@/components/home/WizardIsland"), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="min-h-[32rem] animate-pulse rounded-3xl border border-border-soft bg-surface-card shadow-lg shadow-primary/5"
-    />
-  ),
-});
-
-// The sticky bottom bar and back-to-top button render nothing at all until the
-// hero has scrolled away, so there is no server HTML to lose and nothing to hold
-// space for — loading them separately keeps their scroll tracking out of the
-// homepage's first-load JS.
-const FloatingActions = dynamic(() => import("@/components/home/FloatingActions"), { ssr: false });
-
-// Decorative photos well below the fold. Loading them separately keeps both
-// framer-motion's scroll tracking and next/image's runtime out of the first-load
-// JS; the placeholder holds the same space, so nothing shifts when they arrive.
-const BusinessCollage = dynamic(() => import("@/components/home/BusinessCollage"), {
-  ssr: false,
-  loading: () => <div aria-hidden="true" className="relative pb-[22%] pr-[14%]"><div className="aspect-[16/10] w-full rounded-2xl bg-accent-soft" /></div>,
-});
+import type { Locale } from "@/lib/i18n/locale";
+import { localePath } from "@/lib/i18n/routes";
 
 const cardHover =
   "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40";
@@ -59,12 +29,20 @@ export interface GuideCard {
 }
 
 /**
- * `guideCards` arrives from the server component, which reads only this URL's
- * language — so the other two translations never reach the browser.
+ * The whole page, on the server. Only the parts that need the browser are client
+ * components: the header and footer, the hero's pointer tilt, the rate
+ * explorer's filter, the reveal-on-scroll wrappers, and the three islands in
+ * HomeIslands that load after hydration. Every heading, paragraph, the worked
+ * example table and the guide links below are server markup, so none of that
+ * copy costs first-load JS — and all of it is in the prerendered HTML.
+ *
+ * `locale` picks the one language this URL is for; `guideCards` arrives already
+ * localized from the route, so the other two translations never reach the
+ * browser.
  */
-export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
-  const dict = useDictionary();
-  const path = useLocalePath();
+export default function Home({ locale, guideCards }: { locale: Locale; guideCards: GuideCard[] }) {
+  const dict = dictionaries[locale];
+  const path = (to?: string) => localePath(locale, to);
 
   return (
     // No MotionProvider here any more: the hero and the rate explorer animate in
@@ -223,7 +201,7 @@ export default function Home({ guideCards }: { guideCards: GuideCard[] }) {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.products.heading} lead={dict.products.paragraph} />
             <Reveal className="mt-8">
-              <ProductExplorer />
+              <ProductExplorer locale={locale} />
             </Reveal>
           </div>
         </section>
