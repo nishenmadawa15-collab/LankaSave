@@ -6,7 +6,7 @@
 // strings: a find-and-replace silently missed one copy of கடவுச்சொல், and
 // grep, de-duplication and Intl.Collator all behave the same way. Text pasted
 // from a browser or a PDF is where it comes from, so it will come back.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const FILES = [
@@ -18,7 +18,10 @@ const FILES = [
   "src/lib/infoContent.ts",
   "src/lib/guidesI18n.ts",
   "src/lib/products.ts",
-  "src/lib/guides.ts",
+  // One file per guide, so a new guide is covered without touching this list.
+  ...readdirSync("src/lib/guides")
+    .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
+    .map((f) => `src/lib/guides/${f}`),
 ];
 
 /** The character, its position, and enough text around it to find it by eye. */

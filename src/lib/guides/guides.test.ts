@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guides } from "./guides";
+import { guides } from "./index";
 
 // Shape, not truth: this cannot tell whether a guide really was written on the
 // day it claims. It exists because the date is published as the Article's

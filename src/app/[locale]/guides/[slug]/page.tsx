@@ -32,7 +32,8 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
   const guide = getLocalizedGuide(slug, locale);
   if (!guide) notFound();
 
-  const { backToGuides, reviewNotice, disclaimer, moreGuides, learningGuides } = guideUi[locale];
+  const { backToGuides, reviewNotice, disclaimer, moreGuides, learningGuides, sourcesHeading, checkedOn } =
+    guideUi[locale];
   const translated = isGuideTranslated(guide.slug, locale);
   // What the reader actually gets: an untranslated guide falls back to English,
   // so the structured data must not claim Sinhala or Tamil for English prose.
@@ -53,7 +54,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
           locale={locale}
           guide={guide}
           minRead={formatMinRead(locale, guide.readMinutes)}
-          ui={{ backToGuides, reviewNotice, disclaimer, moreGuides }}
+          ui={{ backToGuides, reviewNotice, disclaimer, moreGuides, sourcesHeading, checkedOn }}
           translated={translated}
           otherGuides={otherGuides}
         />

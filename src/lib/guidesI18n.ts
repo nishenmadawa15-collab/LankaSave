@@ -52,6 +52,10 @@ export interface GuideUiStrings {
   moreGuides: string;
   disclaimer: string;
   reviewNotice: string;
+  /** Heading above a sourced guide's reference list. */
+  sourcesHeading: string;
+  /** "{date}" replaced with the day the source was last read. */
+  checkedOn: string;
 }
 
 export const guideUi: Record<Locale, GuideUiStrings> = {
@@ -66,6 +70,8 @@ export const guideUi: Record<Locale, GuideUiStrings> = {
       "Original, Sri Lanka-specific explanation — not personalized financial advice, and not a substitute for checking current rates, tax rules and product terms with your provider.",
     reviewNotice:
       "Machine-assisted translation — awaiting review by a native speaker. The English version is authoritative.",
+    sourcesHeading: "Sources",
+    checkedOn: "read {date}",
   },
   si: {
     learningGuides: "ඉගෙනුම් මාර්ගෝපදේශ",
@@ -78,6 +84,8 @@ export const guideUi: Record<Locale, GuideUiStrings> = {
       "ශ්‍රී ලංකාවට විශේෂිත, මුල් පැහැදිලි කිරීමකි — පුද්ගලීකරණය කළ මූල්‍ය උපදෙස් නොවන අතර, වත්මන් අනුපාත, බදු නීති සහ නිෂ්පාදන කොන්දේසි ඔබේ සැපයුම්කරු සමඟ පරීක්ෂා කිරීමට ආදේශකයක්ද නොවේ.",
     reviewNotice:
       "යන්ත්‍ර ආධාරයෙන් කළ පරිවර්තනයකි — සිංහල මව් භාෂාව කතා කරන්නෙකුගේ සමාලෝචනය සඳහා බලාපොරොත්තුවෙන් සිටී. ඉංග්‍රීසි සංස්කරණය බලයලත් සංස්කරණයයි.",
+    sourcesHeading: "මූලාශ්‍ර",
+    checkedOn: "{date} දින කියවන ලදි",
   },
   ta: {
     learningGuides: "கற்றல் வழிகாட்டிகள்",
@@ -90,6 +98,8 @@ export const guideUi: Record<Locale, GuideUiStrings> = {
       "இலங்கைக்கே உரிய, சுயமாக எழுதப்பட்ட விளக்கம் — இது தனிப்பட்ட நிதி ஆலோசனை அல்ல; தற்போதைய விகிதங்கள், வரி விதிகள், தயாரிப்பு நிபந்தனைகளை உங்கள் வழங்குநருடன் சரிபார்ப்பதற்கு மாற்றீடும் அல்ல.",
     reviewNotice:
       "இயந்திர உதவியுடன் செய்யப்பட்ட மொழிபெயர்ப்பு — தமிழ் தாய்மொழியாளர் ஒருவரின் மீளாய்வுக்காகக் காத்திருக்கிறது. ஆங்கிலப் பதிப்பே அதிகாரபூர்வமானது.",
+    sourcesHeading: "மூலாதாரங்கள்",
+    checkedOn: "{date} அன்று வாசிக்கப்பட்டது",
   },
 };
 

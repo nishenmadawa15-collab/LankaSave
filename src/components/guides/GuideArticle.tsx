@@ -22,7 +22,14 @@ export default function GuideArticle({
   locale: Locale;
   guide: Guide;
   minRead: string;
-  ui: { backToGuides: string; reviewNotice: string; disclaimer: string; moreGuides: string };
+  ui: {
+    backToGuides: string;
+    reviewNotice: string;
+    disclaimer: string;
+    moreGuides: string;
+    sourcesHeading: string;
+    checkedOn: string;
+  };
   /** Whether a full translation of this guide exists in this locale. */
   translated: boolean;
   otherGuides: { slug: string; title: string }[];
@@ -74,6 +81,32 @@ export default function GuideArticle({
             </section>
           ))}
         </Reveal>
+
+        {guide.sources && guide.sources.length > 0 && (
+          <section className="mt-12">
+            <h2 className="border-l-4 border-gold pl-4 text-xl font-bold text-ink sm:text-2xl">{ui.sourcesHeading}</h2>
+            {/* Publisher and read-date stay in the reader's language; the source's own
+                title does not, because it is what they will see when they follow it. */}
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
+              {guide.sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    rel="noopener noreferrer nofollow"
+                    target="_blank"
+                    className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+                  >
+                    {source.title}
+                  </a>
+                  <span lang={locale === "en" ? undefined : locale}>
+                    {" — "}
+                    {source.publisher}, {ui.checkedOn.replace("{date}", source.checkedOn)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <div className="mt-12 rounded-2xl border border-border-soft bg-accent-soft/60 p-5 text-sm leading-relaxed text-ink-muted">
           {ui.disclaimer}
