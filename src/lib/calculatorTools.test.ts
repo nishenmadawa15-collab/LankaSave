@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   drawdownRequirement,
   emergencyFund,
+  fixedDeposit,
+  housingLoan,
   pawning,
   retirement,
   retirementSeries,
@@ -372,5 +374,95 @@ describe("pawning", () => {
     expect(r.totalRepayment).toBe(0);
     expect(r.rolledUpRepayment).toBe(0);
     expect(r.annualSimpleRatePct).toBe(0);
+  });
+});
+
+describe("fixedDeposit", () => {
+  const base = { deposit: 1_000_000, annualRatePct: 12, months: 12, payout: "monthly" as const, withholdingTaxPct: 10 };
+
+  it("pays a monthly-payout deposit one twelfth of the annual rate, less tax", () => {
+    const r = fixedDeposit(base);
+    // 1,000,000 × 12% ÷ 12 = 10,000 a month gross; 10% withheld leaves 9,000.
+    expect(r.monthlyNetPayout).toBe(9_000);
+    expect(r.grossInterest).toBe(120_000);
+    expect(r.tax).toBe(12_000);
+    expect(r.netInterest).toBe(108_000);
+    // The principal is untouched: nothing compounds, so the net yield is the flat 10.8%.
+    expect(r.totalAtMaturity).toBe(1_000_000);
+    expect(r.netEffectiveAnnualPct).toBe(10.8);
+  });
+
+  it("compounds the NET interest on a maturity deposit, not the gross", () => {
+    const r = fixedDeposit({ ...base, payout: "maturity" });
+    // Tax comes out as each month's interest is credited, so 9,000 — not 10,000 —
+    // is what earns interest next month. Gross-then-tax would read 126,825 of
+    // interest; the bank's own basis gives less.
+    expect(r.netInterest).toBeCloseTo(113_509.67, 2);
+    expect(r.netInterest).toBeLessThan(126_825.03 * 0.9);
+    expect(r.totalAtMaturity).toBe(roundTrip(1_000_000 + r.netInterest));
+    expect(r.monthlyNetPayout).toBe(0);
+    // Monthly capitalisation is the whole reason the AER beats the quoted rate.
+    expect(r.netEffectiveAnnualPct).toBeGreaterThan(10.8);
+  });
+
+  it("charges no tax at a zero rate and still compounds", () => {
+    const r = fixedDeposit({ ...base, payout: "maturity", withholdingTaxPct: 0 });
+    expect(r.tax).toBe(0);
+    expect(r.netInterest).toBe(r.grossInterest);
+    expect(r.netInterest).toBeCloseTo(126_825.03, 2);
+  });
+
+  it("returns zeros for a term of no months rather than dividing by it", () => {
+    const r = fixedDeposit({ ...base, months: 0 });
+    expect(r.grossInterest).toBe(0);
+    expect(r.monthlyNetPayout).toBe(0);
+    expect(r.netEffectiveAnnualPct).toBe(0);
+    expect(r.totalAtMaturity).toBe(1_000_000);
+  });
+
+  it("treats negative input as zero instead of paying the bank", () => {
+    const r = fixedDeposit({ deposit: -5, annualRatePct: 12, months: -3, payout: "maturity", withholdingTaxPct: -10 });
+    expect(r.grossInterest).toBe(0);
+    expect(r.tax).toBe(0);
+    expect(r.totalAtMaturity).toBe(0);
+  });
+});
+
+/** The rounding the result objects apply, so a derived expectation matches theirs. */
+function roundTrip(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+describe("housingLoan", () => {
+  const base = { amount: 10_000_000, annualRatePct: 12, months: 240 };
+
+  it("works out the standard EMI", () => {
+    const r = housingLoan(base);
+    // 10m at 12% over 20 years: the textbook annuity payment.
+    expect(r.monthlyInstalment).toBeCloseTo(110_108.6, 1);
+    // Both totals come off the unrounded instalment, so they sit a rupee either
+    // side of 240 × the displayed figure rather than exactly on it.
+    expect(r.totalRepayment).toBeCloseTo(r.monthlyInstalment * 240, -1);
+    expect(r.totalInterest).toBe(roundTrip(r.totalRepayment - 10_000_000));
+  });
+
+  it("splits the first instalment mostly into interest", () => {
+    const r = housingLoan(base);
+    // 10m × 1% = 100,000 of the first 110,108 goes to the bank, not the balance.
+    expect(r.firstPaymentInterest).toBe(100_000);
+    expect(r.firstPaymentPrincipal).toBeCloseTo(10_108.6, 1);
+    expect(roundTrip(r.firstPaymentInterest + r.firstPaymentPrincipal)).toBe(r.monthlyInstalment);
+  });
+
+  it("splits the principal evenly at a zero rate", () => {
+    const r = housingLoan({ ...base, annualRatePct: 0 });
+    expect(r.monthlyInstalment).toBeCloseTo(41_666.67, 2);
+    expect(r.totalInterest).toBe(0);
+    expect(r.firstPaymentInterest).toBe(0);
+  });
+
+  it("returns zeros for no loan and for no term", () => {
+    expect(housingLoan({ ...base, amount: 0 }).monthlyInstalment).toBe(0);
+    expect(housingLoan({ ...base, months: 0 }).totalRepayment).toBe(0);
   });
 });

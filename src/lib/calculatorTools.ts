@@ -296,3 +296,143 @@ export function pawning(inputs: PawningInputs): PawningResult {
     effectiveAnnualRatePct: roundToCents((Math.pow(1 + m, 12) - 1) * 100),
   };
 }
+
+// -------------------------------------------------------------- fixed deposit
+
+/**
+ * The monthly rate a Sri Lankan bank actually applies to a deposit or a loan:
+ * the quoted annual rate divided by twelve.
+ *
+ * Deliberately NOT `monthlyRateFromAnnual` from ./calculator, which is the
+ * geometric conversion ((1+a)^(1/12)-1) used where the quoted figure is already
+ * an AER. Banks here quote a nominal annual rate and divide it by twelve, which
+ * is exactly why their published AER column is higher than the headline rate.
+ */
+function nominalMonthlyRate(annualRatePct: number): number {
+  return ratePct(annualRatePct) / 100 / 12;
+}
+
+export interface FixedDepositInputs {
+  deposit: number;
+  /** The bank's quoted annual rate, not its AER. */
+  annualRatePct: number;
+  months: number;
+  /**
+   * `maturity` capitalises each month's interest and pays the lot at the end;
+   * `monthly` pays each month's interest out and leaves the principal alone.
+   */
+  payout: "maturity" | "monthly";
+  /** Withholding tax deducted at source each time interest is credited. */
+  withholdingTaxPct: number;
+}
+
+export interface FixedDepositResult {
+  /** Interest before tax, over the whole term. */
+  grossInterest: number;
+  tax: number;
+  netInterest: number;
+  /** Principal plus whatever interest stayed in the deposit. */
+  totalAtMaturity: number;
+  /** Net interest paid out each month; zero on a maturity deposit. */
+  monthlyNetPayout: number;
+  /**
+   * The net return as an annual percentage, so the two payout structures can be
+   * compared: compounded (AER after tax) for a maturity deposit, and the simple
+   * yield on the cash received for a monthly-payout one, because that interest
+   * leaves the deposit and earns nothing further here.
+   */
+  netEffectiveAnnualPct: number;
+}
+
+/**
+ * Walks the term month by month rather than using a closed form, because tax is
+ * deducted when interest is credited — so on a maturity deposit it is the NET
+ * interest that compounds, and a gross-then-tax formula overstates the result.
+ */
+export function fixedDeposit(inputs: FixedDepositInputs): FixedDepositResult {
+  const deposit = atLeastZero(inputs.deposit);
+  const months = Math.floor(atLeastZero(inputs.months));
+  const r = nominalMonthlyRate(inputs.annualRatePct);
+  const taxRate = Math.max(0, Math.min(100, Number.isFinite(inputs.withholdingTaxPct) ? inputs.withholdingTaxPct : 0)) / 100;
+
+  let balance = deposit;
+  let gross = 0;
+  let tax = 0;
+
+  for (let month = 0; month < months; month++) {
+    // A monthly-payout deposit never grows, so its interest is always on the principal.
+    const interest = (inputs.payout === "maturity" ? balance : deposit) * r;
+    const monthTax = interest * taxRate;
+    gross += interest;
+    tax += monthTax;
+    if (inputs.payout === "maturity") balance += interest - monthTax;
+  }
+
+  const netInterest = gross - tax;
+  const monthlyNetPayout = inputs.payout === "monthly" && months > 0 ? netInterest / months : 0;
+
+  let netEffectiveAnnualPct = 0;
+  if (deposit > 0 && months > 0) {
+    netEffectiveAnnualPct =
+      inputs.payout === "maturity"
+        ? (Math.pow(balance / deposit, 12 / months) - 1) * 100
+        : ((monthlyNetPayout * 12) / deposit) * 100;
+  }
+
+  return {
+    grossInterest: roundToCents(gross),
+    tax: roundToCents(tax),
+    netInterest: roundToCents(netInterest),
+    totalAtMaturity: roundToCents(inputs.payout === "maturity" ? balance : deposit),
+    monthlyNetPayout: roundToCents(monthlyNetPayout),
+    netEffectiveAnnualPct: roundToCents(netEffectiveAnnualPct),
+  };
+}
+
+// --------------------------------------------------------------- housing loan
+
+export interface HousingLoanInputs {
+  /** The amount borrowed, after any down payment. */
+  amount: number;
+  annualRatePct: number;
+  months: number;
+}
+
+export interface HousingLoanResult {
+  /** The equal monthly instalment (EMI) that clears the loan in `months`. */
+  monthlyInstalment: number;
+  totalInterest: number;
+  totalRepayment: number;
+  /** How the very first instalment splits — the part that shows why early years move the balance so little. */
+  firstPaymentInterest: number;
+  firstPaymentPrincipal: number;
+}
+
+export function housingLoan(inputs: HousingLoanInputs): HousingLoanResult {
+  const amount = atLeastZero(inputs.amount);
+  const months = Math.floor(atLeastZero(inputs.months));
+  const r = nominalMonthlyRate(inputs.annualRatePct);
+
+  if (amount === 0 || months === 0) {
+    return {
+      monthlyInstalment: 0,
+      totalInterest: 0,
+      totalRepayment: 0,
+      firstPaymentInterest: 0,
+      firstPaymentPrincipal: 0,
+    };
+  }
+
+  // r === 0 is an interest-free loan: the instalment is just the principal split evenly.
+  const instalment = r === 0 ? amount / months : (amount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+  const totalRepayment = instalment * months;
+  const firstInterest = amount * r;
+
+  return {
+    monthlyInstalment: roundToCents(instalment),
+    totalInterest: roundToCents(totalRepayment - amount),
+    totalRepayment: roundToCents(totalRepayment),
+    firstPaymentInterest: roundToCents(firstInterest),
+    firstPaymentPrincipal: roundToCents(instalment - firstInterest),
+  };
+}

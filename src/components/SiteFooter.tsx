@@ -80,6 +80,16 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
                   {dict.tools.pawning.title}
                 </Link>
               </li>
+              <li>
+                <Link href={path("/calculators/fixed-deposit")} className={linkClass}>
+                  {dict.tools.fixedDeposit.title}
+                </Link>
+              </li>
+              <li>
+                <Link href={path("/calculators/housing-loan")} className={linkClass}>
+                  {dict.tools.housingLoan.title}
+                </Link>
+              </li>
             </ul>
           </div>
 

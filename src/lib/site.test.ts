@@ -61,8 +61,8 @@ describe("buildSitemap", () => {
         expect(urls).toContain(`${site}/${locale}/${path}`);
       }
     }
-    // home + guides index + guides + four trust pages + privacy + terms
-    expect(urls).toHaveLength((guides.length + 11) * LOCALES.length);
+    // home + guides index + guides + four trust pages + privacy + terms + five calculators
+    expect(urls).toHaveLength((guides.length + 13) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
   });
 

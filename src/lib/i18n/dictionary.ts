@@ -358,6 +358,43 @@ export interface ToolsDictionary {
     effectiveAnnualRow: string;
     rolledUpNote: string;
   };
+  fixedDeposit: ToolPageCopy & {
+    depositLabel: string;
+    depositHelp: string;
+    rateLabel: string;
+    rateHelp: string;
+    monthsLabel: string;
+    monthsHelp: string;
+    /** The payout structure: interest left in to compound, or paid out monthly. */
+    payoutLabel: string;
+    payoutHelp: string;
+    payoutMaturity: string;
+    payoutMonthly: string;
+    taxLabel: string;
+    taxHelp: string;
+    grossInterestRow: string;
+    taxRow: string;
+    netInterestRow: string;
+    monthlyPayoutRow: string;
+    totalRow: string;
+    netAerRow: string;
+    taxNote: string;
+  };
+  housingLoan: ToolPageCopy & {
+    amountLabel: string;
+    amountHelp: string;
+    rateLabel: string;
+    rateHelp: string;
+    yearsLabel: string;
+    yearsHelp: string;
+    instalmentRow: string;
+    totalInterestRow: string;
+    totalRepaymentRow: string;
+    firstInterestRow: string;
+    firstPrincipalRow: string;
+    /** Sri Lankan housing loans are mostly variable-rate: the instalment is not a fixed promise. */
+    variableRateNote: string;
+  };
 }
 
 /** Strings for accounts: sign-in/up, email links, the account page, the header menu and saving plans. */

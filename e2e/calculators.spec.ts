@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// The three standalone calculators. Each is checked against arithmetic worked out
+// The five standalone calculators. Each is checked against arithmetic worked out
 // by hand here, not against whatever the page happens to print: a calculator that
 // renders but miscomputes, or stops recomputing, would pass a "page loads" test.
 
@@ -47,6 +47,68 @@ test("the retirement calculator recomputes when a year is added", async ({ page 
   // every figure in the panel moves.
   await page.getByLabel("Age you retire").fill("65");
   await expect(results).not.toHaveText(before ?? "");
+});
+
+/**
+ * Types into a money field the way a person does. `fill()` sets the value in one
+ * shot, which on 2026-11-21 raced CurrencyInput’s focus re-render and caret
+ * restoration under a busy dev server: the typed digits merged with the default
+ * and a Rs 10,000,000 loan became Rs 1,000,000,010,000. Select-all then type is
+ * what the caret logic is written for, and it does not race.
+ */
+async function enterMoney(field: Locator, value: string) {
+  await field.click();
+  await field.press("ControlOrMeta+a");
+  await field.pressSequentially(value);
+}
+
+/** The payout choice is a label-wrapped radio card; the label is what takes the click. */
+function payoutCard(page: Page, name: string) {
+  return page.locator("label").filter({ has: page.getByRole("radio", { name }) });
+}
+
+test("the fixed deposit calculator separates the interest, the tax and the net", async ({ page }) => {
+  await page.goto("/en/calculators/fixed-deposit");
+  await expect(page.getByRole("heading", { level: 1, name: /Fixed deposit calculator/ })).toBeVisible();
+
+  await enterMoney(page.getByLabel("Amount you deposit"), "1000000");
+  await page.getByLabel("Quoted annual rate").fill("12");
+  await page.getByLabel("Term").fill("12");
+  await page.getByLabel("Withholding tax").fill("10");
+  // The radio itself is sr-only and its label swallows the pointer, which is
+  // exactly how a sighted user drives it — so click the card, then assert the
+  // radio really took the state rather than trusting the click.
+  await payoutCard(page, "Monthly").click();
+  await expect(page.getByRole("radio", { name: "Monthly" })).toBeChecked();
+
+  // 1,000,000 at 12% is 10,000 of interest a month, so 120,000 over the year;
+  // 10% withheld is 12,000, leaving 108,000 and a 9,000 monthly payout.
+  const results = page.locator("dl");
+  await expect(results).toContainText("120,000.00");
+  await expect(results).toContainText("12,000.00");
+  await expect(results).toContainText("108,000.00");
+  await expect(results).toContainText("9,000.00");
+
+  // Leaving the interest in compounds it, so the net interest has to beat the
+  // paid-out case rather than merely differ from it.
+  await payoutCard(page, "At maturity").click();
+  await expect(page.getByRole("radio", { name: "At maturity" })).toBeChecked();
+  await expect(results).toContainText("113,509.67");
+});
+
+test("the housing loan calculator works out the instalment and its first split", async ({ page }) => {
+  await page.goto("/en/calculators/housing-loan");
+  await expect(page.getByRole("heading", { level: 1, name: /Housing loan calculator/ })).toBeVisible();
+
+  await enterMoney(page.getByLabel("Amount you borrow"), "10000000");
+  await page.getByLabel("Annual interest rate").fill("12");
+  await page.getByLabel("Term").fill("20");
+
+  // 10m at 12% over 240 months: the textbook annuity payment, of which the first
+  // month's interest is 1% of the whole balance.
+  const results = page.locator("dl");
+  await expect(results).toContainText("110,108.61");
+  await expect(results).toContainText("100,000.00");
 });
 
 test("a calculator page carries its language and its prose in the served HTML", async ({ request }) => {

@@ -17,6 +17,8 @@ const TOOLS: Record<string, ToolName> = {
   "emergency-fund": "emergencyFund",
   retirement: "retirement",
   pawning: "pawning",
+  "fixed-deposit": "fixedDeposit",
+  "housing-loan": "housingLoan",
 };
 
 export function generateStaticParams() {
