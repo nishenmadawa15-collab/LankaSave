@@ -12,6 +12,16 @@ test("sign-up rejects a bad email without calling the server", async ({ page }) 
   await page.goto("/sign-up");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
+  // Wait for React to attach before typing. Dev mode streams the page and
+  // hydrates late, and on 2026-11-21 a cold server hydrated midway through the
+  // fills below: the name and email were wiped and only the password survived,
+  // so the suite failed here while this spec passed on its own. The show/hide
+  // toggle is pure client state, so a toggle that works is proof that typed
+  // values will now stay typed.
+  const reveal = page.getByRole("button", { name: "Show password" });
+  await reveal.click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+
   // Everything else valid, so the email is the only thing left to complain about.
   await page.getByLabel("Your name").fill("Smoke Test");
   await page.getByLabel("Email address").fill("not-an-email");
