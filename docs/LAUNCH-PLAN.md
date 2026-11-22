@@ -126,6 +126,20 @@ Account page stores the plan inputs in `sessionStorage["lankasave.openPlan.v1"]`
 and navigates to `/#calculator`; the calculator reads it once on mount (validated
 with `parsePlanInputs`), shows a "Loaded your saved plan" notice, then clears it.
 
+### First-load JS budget (everyone)
+`npm run measure` reads the built HTML and sums the `/_next/static/*.js` each
+prerendered route pulls in: **600 KB raw / 190 KB gzip**, exit 1 over either.
+Raw counts as much as gzip, because parsing is the slower half on a cheap
+Android. Every content page sits at 185.9 KB gzip / 599.6 KB raw, under the line
+with almost nothing spare — and what moves that number is a new client
+component or a new dependency, never more prose or another language: guide text
+travels in the RSC payload inside the HTML, not in a JS chunk.
+
+The auth and account pages are allowed 15 KB gzip / 50 KB raw more, because
+every page that talks to `/api/auth` carries the Better Auth client and there is
+no honest way to drop it. They are noindex and only exist when accounts are on.
+`scripts/measure-first-load.mjs` sets that allowance out where it defines it.
+
 ## Launch checklist (Phase 4)
 - [ ] Domain bought, DNS pointed, HTTPS certificate active, HTTP → HTTPS redirect
 - [ ] Production env vars set in the hosting panel; secrets not in git

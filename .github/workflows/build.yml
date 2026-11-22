@@ -116,6 +116,14 @@ jobs:
           fi
           npm run build
 
+      # The script exits 1 when a route is over, which is the only way the
+      # budget holds: a client component or a new dependency is what moves
+      # first-load JS, and both arrive in ordinary-looking pull requests. Reads
+      # the build above, so it has to come after it. docs/LAUNCH-PLAN.md,
+      # "First-load JS budget", says what the numbers are and why.
+      - name: First-load JS budget
+        run: npm run measure
+
       - name: Package hosting bundle
         if: github.ref == 'refs/heads/main'
         env:
