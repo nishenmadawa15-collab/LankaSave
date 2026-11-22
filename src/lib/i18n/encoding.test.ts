@@ -18,8 +18,12 @@ const FILES = [
   "src/lib/infoContent.ts",
   "src/lib/guidesI18n.ts",
   "src/lib/products.ts",
-  // One file per guide, so a new guide is covered without touching this list.
-  ...readdirSync("src/lib/guides")
+  // One file per guide and one per translated locale, so a new guide or a new
+  // language is covered without touching this list. Recursive because the
+  // translations live in a subdirectory, and that is exactly where the pasted
+  // Sinhala and Tamil this test exists to catch arrives.
+  ...readdirSync("src/lib/guides", { recursive: true })
+    .map((f) => String(f).replaceAll("\\", "/"))
     .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
     .map((f) => `src/lib/guides/${f}`),
 ];
