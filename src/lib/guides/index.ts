@@ -19,6 +19,10 @@ import { guide as withholdingTaxOnDepositInterest } from "./withholding-tax-on-f
 import { guide as depositInsurance } from "./deposit-insurance-in-sri-lanka";
 import { guide as checkEpfBalance } from "./how-to-check-your-epf-balance";
 import { guide as epfVsEtf } from "./epf-vs-etf";
+import { guide as moneyMarketFundVsFixedDeposit } from "./money-market-fund-vs-fixed-deposit";
+import { guide as nrfcAndPfcaAccounts } from "./nrfc-and-pfca-accounts";
+import { guide as salaryTaxDeduction } from "./how-salary-tax-is-deducted-in-sri-lanka";
+import { guide as seniorCitizenDeposits } from "./fixed-deposits-for-senior-citizens";
 
 import type { Guide } from "./types";
 
@@ -37,6 +41,10 @@ export const guides: Guide[] = [
   depositInsurance,
   checkEpfBalance,
   epfVsEtf,
+  moneyMarketFundVsFixedDeposit,
+  nrfcAndPfcaAccounts,
+  salaryTaxDeduction,
+  seniorCitizenDeposits,
 ];
 
 export function getGuide(slug: string): Guide | undefined {
