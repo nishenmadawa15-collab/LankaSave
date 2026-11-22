@@ -288,6 +288,29 @@ export const auth = betterAuth({
           throw new APIError("BAD_REQUEST", { message: "Unsupported", code: "UNSUPPORTED" });
         }
       }
+      // freshAge is 0 below, which makes Better Auth's sensitiveSessionMiddleware
+      // a no-op, and these two endpoints carry no password of their own. So
+      // without this they rest on the session cookie alone — and signing every
+      // other device out is exactly what someone holding a stolen cookie does
+      // to keep the account and lock the owner out of it. Same shape as
+      // /delete-user above, including the credential-less exception.
+      if (ctx.path === "/revoke-other-sessions" || ctx.path === "/revoke-sessions") {
+        const session = await getSessionFromCtx(ctx);
+        // No session is not "no password": the endpoint is about to answer 401.
+        if (session) {
+          const credential = await ctx.context.internalAdapter.findCredentialAccount(session.user.id);
+          if (credential?.password) {
+            const password = typeof body.password === "string" ? body.password : "";
+            if (!password) {
+              throw new APIError("BAD_REQUEST", { message: "Password is required", code: "PASSWORD_REQUIRED" });
+            }
+            const ok = await ctx.context.password.verify({ hash: credential.password, password });
+            if (!ok) {
+              throw new APIError("BAD_REQUEST", { message: "Invalid password", code: "INVALID_PASSWORD" });
+            }
+          }
+        }
+      }
       if (typeof body.email === "string" && body.email.length > 254) {
         throw new APIError("BAD_REQUEST", { message: "Email is too long", code: "INVALID_EMAIL" });
       }
@@ -325,6 +348,29 @@ export const auth = betterAuth({
           code: "PASSWORD_COMPROMISED",
         });
       }
+    }),
+    // Turning the second factor on or off must not leave sessions standing that
+    // predate the change: Better Auth rotates only the caller's own, so every
+    // other device would keep a session minted before the factor existed and
+    // would never be asked for a code. Turning on two-step verification because
+    // someone may be in the account is precisely when that matters. This mirrors
+    // revokeSessionsOnPasswordReset above, which Better Auth does do.
+    //
+    // Server-side rather than a client call to /revoke-other-sessions, because
+    // that endpoint now requires the password (see the before hook) which this
+    // flow does not have in hand, and because it should hold for any client.
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/two-factor/verify-totp" && ctx.path !== "/two-factor/disable") return;
+      // verify-totp mints a fresh session for this device before this runs, so
+      // newSession is the one to keep; disable rotates it the same way.
+      const current = ctx.context.newSession ?? (await getSessionFromCtx(ctx));
+      if (!current) return;
+      const keep = current.session.token;
+      const others = (await ctx.context.internalAdapter.listSessions(current.user.id))
+        .map((session) => session.token)
+        .filter((token) => token !== keep);
+      // deleteSessions takes ONE argument, the tokens to remove.
+      if (others.length > 0) await ctx.context.internalAdapter.deleteSessions(others);
     }),
   },
 });

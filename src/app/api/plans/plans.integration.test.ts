@@ -355,6 +355,76 @@ describe.skipIf(!hasDb)("auth + saved plans API (MySQL)", { timeout: 60_000 }, (
     expect((await h.handleListPlans(apiRequest("/api/plans", { cookie: cookie1 }))).status).toBe(401);
   });
 
+  it("signs other devices out only with the password", async () => {
+    // freshAge is 0, so Better Auth's sensitiveSessionMiddleware is a no-op and
+    // this endpoint would otherwise rest on the session cookie alone — which is
+    // the move someone holding a stolen cookie makes to lock the real owner out
+    // of every other device. The gate is a hooks.before in src/lib/auth.ts, and
+    // this test is also what settles that ctx.body is populated for an endpoint
+    // that declares no body schema.
+    const first = cookieFrom(await signIn(user2));
+    const second = cookieFrom(await signIn(user2));
+    expect(first).not.toBe(second);
+    const live = async (cookie: string) =>
+      Boolean(await auth.api.getSession({ headers: new Headers({ cookie }) }));
+    expect(await live(first)).toBe(true);
+    expect(await live(second)).toBe(true);
+
+    const noPassword = await authRequest("/revoke-other-sessions", { body: {}, cookie: second });
+    expect(noPassword.status).toBe(400);
+    const wrongPassword = await authRequest("/revoke-other-sessions", {
+      body: { password: "not the password" },
+      cookie: second,
+    });
+    expect(wrongPassword.status).toBe(400);
+    // Neither refusal touched the other device.
+    expect(await live(first)).toBe(true);
+
+    const ok = await authRequest("/revoke-other-sessions", { body: { password: user2.password }, cookie: second });
+    expect(ok.status).toBe(200);
+    expect(await live(first)).toBe(false);
+    expect(await live(second)).toBe(true);
+  });
+
+  it("signs other devices out when the second factor is turned on", async () => {
+    // Better Auth rotates only the caller's own session on enrolment, so without
+    // the hooks.after in src/lib/auth.ts a device that was signed in before 2FA
+    // existed would keep working and would never be asked for a code — which
+    // defeats the one thing someone does when they think another person is in
+    // their account. This also pins down the deleteSessions signature: it takes
+    // one argument, the tokens to remove, not (userId, keep).
+    const { createOTP } = await import("@better-auth/utils/otp");
+    const { base32 } = await import("@better-auth/utils/base32");
+    const stale = cookieFrom(await signIn(user2));
+    const active = cookieFrom(await signIn(user2));
+    const live = async (cookie: string) =>
+      Boolean(await auth.api.getSession({ headers: new Headers({ cookie }) }));
+    expect(await live(stale)).toBe(true);
+
+    const enable = await authRequest("/two-factor/enable", { body: { password: user2.password }, cookie: active });
+    if (enable.status !== 200) throw new Error(`enable ${enable.status}: ${await enable.text()}`);
+    const { totpURI } = (await enable.json()) as { totpURI: string };
+    // The URI carries the secret base32-encoded; createOTP wants it raw, which
+    // is what the server decrypts and verifies against.
+    const encoded = new URL(totpURI.replace("otpauth://", "https://")).searchParams.get("secret")!;
+    const secret = new TextDecoder().decode(base32.decode(encoded));
+
+    // Until the first correct code the factor is unverified, so nothing is
+    // revoked yet and the stale device still works.
+    expect(await live(stale)).toBe(true);
+
+    // enable may rotate this device's session cookie; use the newest one.
+    const enrolling = cookieFrom(enable) || active;
+    const code = await createOTP(secret, { digits: 6, period: 30 }).totp();
+    const verify = await authRequest("/two-factor/verify-totp", { body: { code }, cookie: enrolling });
+    if (verify.status !== 200) throw new Error(`verify ${verify.status}: ${await verify.text()}`);
+    // The confirming device gets a fresh session in the response; the old one
+    // on this device is rotated by the plugin either way.
+    const confirmed = cookieFrom(verify) || enrolling;
+    expect(await live(confirmed)).toBe(true);
+    expect(await live(stale)).toBe(false);
+  });
+
   it("rate-limits repeated bad sign-ins from one address", async () => {
     const attacker = ip();
     const statuses: number[] = [];

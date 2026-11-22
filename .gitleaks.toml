@@ -1,0 +1,38 @@
+# Secret scanning config, so the scan is a gate rather than noise.
+#
+# Written 2026-11-22, when a full-history scan (66 commits, all refs) found no
+# real credential anywhere — the one and only finding was the false positive
+# allowlisted below. Keeping it listed, with the reason, is what lets a future
+# "0 leaks" result actually mean something: a scan nobody trusts gets muted, and
+# a muted scan catches nothing.
+#
+# This matters because the repository may be made public to get free GitHub
+# Actions minutes, and on a public repo GitHub's own secret scanning and push
+# protection become free as well. Turn both on there; this file is for the
+# pre-commit and local runs.
+
+[extend]
+useDefault = true
+
+[allowlist]
+  description = "Paths and values that are documented placeholders or throwaway test values"
+  paths = [
+    # Every value in here is blank or a placeholder (APPPASSWORD, DDLPASSWORD,
+    # PUBLICKEY@o0000000). It is committed on purpose; .gitignore ignores .env*
+    # with an explicit exception for it.
+    '''^\.env\.example$''',
+    # Passphrases for accounts created against the CI service container, which
+    # is reachable only on the runner's loopback and destroyed with the job.
+    '''plans\.integration\.test\.ts$''',
+  ]
+  regexes = [
+    # The CI MySQL service container's root password, in the workflow and in the
+    # DATABASE_URL built from it. Not a secret: the container lives and dies
+    # inside one job.
+    '''mysql://root:ci@127\.0\.0\.1:3306/lankasave_test''',
+    # Browser storage key names. They are namespaced dotted strings with a
+    # version suffix, which reads as high entropy to the generic-api-key rule
+    # and is the only thing the 2026-11-22 history scan flagged. Matched by
+    # value, so a real secret assigned to one of these names would still fire.
+    '''lankasave\.(calculator|openPlan|returnForm)\.[a-zA-Z0-9.]*v\d+''',
+  ]

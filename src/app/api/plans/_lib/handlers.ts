@@ -18,7 +18,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function handleListPlans(request: Request): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
     if (!withinRateLimit(userId)) return errorResponse("rate_limited", 429);
@@ -27,7 +27,7 @@ export function handleListPlans(request: Request): Promise<Response> {
 }
 
 export function handleCreatePlan(request: Request): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     if (!isSameOrigin(request)) return errorResponse("forbidden_origin", 403);
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
@@ -48,7 +48,7 @@ export function handleCreatePlan(request: Request): Promise<Response> {
 }
 
 export function handleGetPlan(request: Request, id: string): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
     if (!withinRateLimit(userId)) return errorResponse("rate_limited", 429);
@@ -58,7 +58,7 @@ export function handleGetPlan(request: Request, id: string): Promise<Response> {
 }
 
 export function handleUpdatePlan(request: Request, id: string): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     if (!isSameOrigin(request)) return errorResponse("forbidden_origin", 403);
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
@@ -84,7 +84,7 @@ export function handleUpdatePlan(request: Request, id: string): Promise<Response
 }
 
 export function handleDeletePlan(request: Request, id: string): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     if (!isSameOrigin(request)) return errorResponse("forbidden_origin", 403);
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
@@ -94,7 +94,7 @@ export function handleDeletePlan(request: Request, id: string): Promise<Response
 }
 
 export function handleExport(request: Request): Promise<Response> {
-  return guard(async () => {
+  return guard(request, async () => {
     const userId = await getUserId(request);
     if (!userId) return errorResponse("unauthorized", 401);
     // Its own, much tighter budget: an export reads every plan in full, so it

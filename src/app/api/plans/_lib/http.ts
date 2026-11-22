@@ -42,6 +42,24 @@ export async function getUserId(request: Request): Promise<string | null> {
 const RATE_WINDOW_MS = 60_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
+/**
+ * The client address for an IP-keyed budget.
+ *
+ * The LAST entry of X-Forwarded-For, not the first: Plesk's nginx appends the
+ * real client to whatever header the visitor sent, so a caller who spoofs
+ * `X-Forwarded-For: 1.2.3.4` arrives as `1.2.3.4, <their real address>` and the
+ * last entry is still theirs. That makes this spoof-proof on this host without
+ * needing a trusted-proxy list of its own. If a CDN is ever put in front, the
+ * last entry becomes the CDN node rather than the visitor, which degrades the
+ * bucket to per-node instead of breaking it — and TRUSTED_PROXIES, which the
+ * app now refuses to start without, is what keeps better-auth's own limiter
+ * (the one that matters for sign-in) correct in that case.
+ */
+export function clientIp(request: Request): string {
+  const last = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  return last || "unknown";
+}
+
 export function withinRateLimit(key: string, budget = 60): boolean {
   const now = Date.now();
   const entry = hits.get(key);
@@ -120,8 +138,18 @@ export async function readJsonBody(request: Request): Promise<BodyResult> {
  * here, so this one check closes all six at once. 404 rather than 403: a route
  * that is switched off should look absent, not guarded.
  */
-export async function guard(handler: () => Promise<Response>): Promise<Response> {
+export async function guard(request: Request, handler: () => Promise<Response>): Promise<Response> {
   if (!ACCOUNTS_ENABLED) return errorResponse("not_found", 404);
+  // Before the session lookup, because the per-user budget below it can only
+  // start counting once a session exists. A forged cookie costs only an HMAC
+  // verify (better-auth returns null before touching the database), but anyone
+  // holding one previously-valid signed cookie — an expired or revoked session
+  // of their own — would otherwise get an unmetered findSession query per
+  // request against a pool of five connections, on routes marked
+  // force-dynamic so no cache absorbs them. Generous, because Sri Lankan
+  // mobile users share carrier-NAT addresses and the "unknown" bucket is
+  // shared by everyone whose address could not be read at all.
+  if (!withinRateLimit(`ip:${clientIp(request)}`, 120)) return errorResponse("rate_limited", 429);
   try {
     return await handler();
   } catch (error) {
