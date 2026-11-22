@@ -192,6 +192,29 @@ panel re-granted them — run the `REVOKE`/`GRANT` pair again and re-check.
 Part H, test 9 proves from outside that the app user really cannot change the
 schema. Run it — do not assume.
 
+**The privilege list above is itself verified** — 2026-11-22, against MySQL 8.4,
+with the two users created by exactly the SQL in B.2. Sufficient: `db:migrate`
+applies both migrations and creates all eight tables with nothing but the
+`lsddl` grant, and the whole 14-test integration suite (sign-up, email
+verification, sign-in, TOTP enrolment and verification, signing other devices
+out, saved plans, rate limiting) passes connected as `lsapp` — so nothing the
+running site does needs DDL:
+
+```
+export DATABASE_URL="mysql://lsapp:PASSWORD@HOST:3306/lankasave"
+npx vitest run src/app/api/plans/plans.integration.test.ts
+```
+
+Restrictive: as `lsapp`, `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`,
+`TRUNCATE TABLE`, `CREATE USER` and `SELECT … FROM mysql.user` are each refused,
+and `node migrate.mjs --status` fails with `CREATE command denied` — it creates
+`__drizzle_migrations` when the table is missing, which is what makes the
+`db:status` check below genuinely prove that `MIGRATE_DATABASE_URL` reaches a
+user with DDL rights.
+
+So if the split misbehaves on the host, the grant list is not the suspect — the
+panel's own grants are, and that is exactly what test 9 catches.
+
 ### 4. Build the two connection strings
 
 ```
@@ -219,7 +242,8 @@ It stops the realistic bug: an SQL-injection hole in a request runs on the
 environment from being run with the website's own credentials.
 
 It does **not** make the data untouchable. `lsapp` can still `DELETE FROM` any
-table — the protection is against losing the schema, not against row-level
+table (`TRUNCATE` it cannot — MySQL counts that as `DROP` — so clearing a table
+by hand as the app user means `DELETE FROM`) — the protection is against losing the schema, not against row-level
 damage, and backups (Part I) remain the answer for that.
 
 One residual exposure worth knowing about: `MIGRATE_DATABASE_URL` goes into the
