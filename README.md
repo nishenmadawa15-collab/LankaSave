@@ -17,6 +17,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Every version in `package.json` is exact — no `^`, no `~`. CI and the hosting
+bundle always built from `package-lock.json`, so they were reproducible either
+way; what a caret allowed was a plain `npm install` quietly taking a new minor
+on one machine and not another. Upgrade on purpose: `npm outdated` to see what
+has moved, then `npm install <name>@<version>`.
+
 ## Structure
 
 - `src/app/[locale]/` — the public, indexable pages, one URL per language

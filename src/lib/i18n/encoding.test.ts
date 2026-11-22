@@ -9,24 +9,32 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const FILES = [
-  "src/lib/i18n/dictionary.en.ts",
-  "src/lib/i18n/dictionary.si.ts",
-  "src/lib/i18n/dictionary.ta.ts",
-  "src/lib/i18n/dictionary.ts",
-  "src/lib/legalContent.ts",
-  "src/lib/infoContent.ts",
-  "src/lib/guidesI18n.ts",
-  "src/lib/products.ts",
-  // One file per guide and one per translated locale, so a new guide or a new
-  // language is covered without touching this list. Recursive because the
-  // translations live in a subdirectory, and that is exactly where the pasted
-  // Sinhala and Tamil this test exists to catch arrives.
-  ...readdirSync("src/lib/guides", { recursive: true })
-    .map((f) => String(f).replaceAll("\\", "/"))
-    .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
-    .map((f) => `src/lib/guides/${f}`),
-];
+const INDIC = /[\u0B80-\u0BFF\u0D80-\u0DFF]/;
+
+// Every file under src/ that actually holds Sinhala or Tamil, found by looking
+// rather than by keeping a list. The list this replaces was wrong twice: it
+// globbed src/lib/guides one level deep, so the per-locale translation files
+// were invisible to it, and it never named src/lib/email.ts at all — 1,200
+// characters of Sinhala and Tamil that go to real inboxes. A list of filenames
+// goes stale every time the site grows a page; a file that gains its first
+// Sinhala word is covered here the moment it does.
+//
+// Tests are left out on purpose: a fixture is compared against the source it
+// came from, so a bad paste there fails its own test, and this file's own
+// header quotes a decomposed pair deliberately.
+const FILES = readdirSync("src", { recursive: true })
+  .map((f) => `src/${String(f).replaceAll("\\", "/")}`)
+  .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+  .filter((f) => INDIC.test(readFileSync(f, "utf8")));
+
+it("finds the files to check", () => {
+  // Guards the discovery above: a moved directory or a changed extension would
+  // otherwise empty the list, and describe.each of nothing passes silently.
+  expect(FILES).toContain("src/lib/i18n/dictionary.ta.ts");
+  expect(FILES).toContain("src/lib/guides/translations/si.ts");
+  expect(FILES).toContain("src/lib/email.ts");
+  expect(FILES.length).toBeGreaterThan(10);
+});
 
 /** The character, its position, and enough text around it to find it by eye. */
 function context(text: string, index: number): string {
@@ -46,6 +54,32 @@ describe.each(FILES)("%s", (file) => {
       );
     }
     expect(normalized).toBe(text);
+  });
+
+  it("keeps Tamil and Sinhala out of each other's words", () => {
+    // Found the hard way a second time, on 2026-11-22. Four words were half in
+    // the wrong script: the glossary's Tamil for trustee, அறங்காவலர், ended in
+    // a Sinhala al-lakuna (U+0DCA) where the Tamil virama (U+0BCD) belongs, and
+    // so did தமிழ் in the Sinhala About page — shipped text. Every character is
+    // individually valid, the rendering is pixel-identical, and the two checks
+    // in this file pass, so nothing caught it. The cost is the same as a
+    // decomposed vowel sign: a correctly typed search never finds the word, so
+    // a reviewer's find-and-replace silently skips it.
+    //
+    // A run is characters of either block, plus ZWJ, with nothing between them.
+    // Latin letters, digits, punctuation and spaces all end one, so "සිංහල,
+    // English සහ தமிழ்" is two runs rather than one mixed word.
+    const RUN = /[\u0B80-\u0BFF\u0D80-\u0DFF\u200D]+/g;
+    const tamil = /[\u0B80-\u0BFF]/;
+    const sinhala = /[\u0D80-\u0DFF]/;
+    for (const match of text.matchAll(RUN)) {
+      const word = match[0];
+      const both = tamil.test(word) && sinhala.test(word);
+      expect(
+        both,
+        `Tamil and Sinhala in one word at ${match.index}: ${context(text, match.index)}`
+      ).toBe(false);
+    }
   });
 
   it("uses the zero-width joiner only in Sinhala, where conjuncts need it", () => {

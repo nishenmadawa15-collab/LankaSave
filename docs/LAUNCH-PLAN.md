@@ -134,6 +134,6 @@ with `parsePlanInputs`), shows a "Loaded your saved plan" notice, then clears it
 - [ ] Sign-up → verify → sign-in → save → reopen → rename → delete plan → export → delete account, on a phone and a desktop
 - [ ] Security headers present; no console errors; no mixed content
 - [ ] Privacy policy and terms reviewed by a person qualified in Sri Lankan law (PDPA No. 9 of 2022)
-- [ ] Sinhala and Tamil text reviewed by native speakers
+- [ ] Sinhala and Tamil text reviewed by native speakers — the brief to hand them, with the term list and the one decision to settle first, is `docs/TRANSLATION-REVIEW.md`
 - [ ] Netlify preview either redirected to the domain or clearly labelled as preview
 - [ ] Uptime check on `/api/health`

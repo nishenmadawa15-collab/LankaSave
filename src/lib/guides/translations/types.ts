@@ -196,7 +196,7 @@
 //     ta: முகாமைத்துவ நிறுவனம்
 //   trustee
 //     si: භාරකරු
-//     ta: அறங்காவலர් (reviewer may change this)
+//     ta: அறங்காவலர் (reviewer may change this)
 //   deposited property
 //     si: තැන්පත් කළ දේපල
 //     ta: வைப்பிலிடப்பட்ட சொத்து
@@ -205,7 +205,7 @@
 //     ta: நிகர சொத்துப் பெறுமதி
 //   yield (NOT a quoted rate)
 //     si: ඵලදාව — kept apart from ප්‍රතිලාභය for return
-//     ta: ஈட்டுவீதம் — deliberately not விகிதம්
+//     ta: ஈட்டுவீதம் — deliberately not விகிதம்
 //   dealing day
 //     si: ගනුදෙනු දිනය
 //     ta: பரிவர்த்தனை நாள்
@@ -227,7 +227,7 @@
 //     ta: உள்நாட்டில் வதியாதவர் அந்நியச் செலாவணிக் கணக்கு
 //   re-designation
 //     si: නැවත නම් කිරීම
-//     ta: மீள-நிර්ணயம்
+//     ta: மீள-நிர்ணயம்
 //   Foreign Exchange Act / Department
 //     si: විදේශ විනිමය පනත / විදේශ විනිමය දෙපාර්තමේන්තුව
 //     ta: அந்நியச் செலாவணிச் சட்டம் / திணைக்களம்

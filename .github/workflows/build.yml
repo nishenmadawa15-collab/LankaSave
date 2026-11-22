@@ -26,8 +26,17 @@ name: Build hosting bundle
 # Every branch, so a feature branch is checked before it reaches main. Only a
 # main build packages and uploads the hosting bundle. No pull_request trigger:
 # it would just run the same commit a second time.
+#
+# A commit that only touches Markdown skips the run: no test, script or build
+# step reads a .md file, and scripts/package-standalone.mjs deletes README.md
+# and docs/ out of the bundle, so Markdown cannot reach production or change a
+# single byte of it. Prose days used to cost a full job each, MySQL service and
+# all. Anything else - a lockfile bump, a workflow edit, a .toml - still builds.
+# Run it by hand from the Actions tab if a doc change ever needs a green tick.
 on:
   push:
+    paths-ignore:
+      - "**/*.md"
   workflow_dispatch:
 
 permissions:
