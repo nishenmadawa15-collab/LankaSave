@@ -51,6 +51,24 @@ function checkEnvironment() {
     problems.push(`BETTER_AUTH_URL must be the site's https origin (got ${process.env.BETTER_AUTH_URL || "unset"}).`);
   }
 
+  // The one that fails most silently of all. nginx APPENDS the real client to
+  // whatever X-Forwarded-For the visitor sent, so with no trusted-proxy list
+  // better-auth sees two entries, cannot tell which is real, and returns no
+  // address at all (@better-auth/core getIPFromHeader: `if
+  // (forwardedIps.length !== 1) return null`). Every /api/auth/* request then
+  // shares ONE bucket, so about ten spoofed sign-in attempts lock out the whole
+  // site for five minutes. And if a future proxy passes the header through
+  // unmodified instead of appending, the single value is trusted as-is and an
+  // attacker rotates it to get a fresh bucket per request, which bypasses every
+  // auth rate limit rather than collapsing it. Both ends of that are bad and
+  // neither logs an error, so refuse to start. DEPLOY.md Part F.5 has the value
+  // for this host and Part H test 3 verifies it.
+  if (!process.env.TRUSTED_PROXIES) {
+    problems.push(
+      "TRUSTED_PROXIES is not set — auth rate limiting cannot resolve a client IP, so sign-in, password-reset and verification limits are either shared site-wide (one spoofed header locks out every visitor) or bypassable. On this host the value is 127.0.0.1,::1 — see DEPLOY.md Part F.5."
+    );
+  }
+
   if (problems.length > 0) {
     console.error(`FATAL: refusing to start.\n  - ${problems.join("\n  - ")}`);
     process.exit(1);

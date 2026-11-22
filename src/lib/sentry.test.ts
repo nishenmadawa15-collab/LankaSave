@@ -82,6 +82,21 @@ describe("scrub", () => {
     expect(scrub("https://lankasave.lk/verify#token=SECRET123")).toBe("https://lankasave.lk/verify?[redacted]");
   });
 
+  it("removes the credentials from a connection string in any scheme", () => {
+    // The URL rule is anchored to http(s), so before this a DATABASE_URL or an
+    // SMTP URL quoted into an error message would have gone to Sentry whole.
+    expect(scrub("connect ECONNREFUSED mysql://lsapp:s3cr3t@localhost:3306/lankasave")).toBe(
+      "connect ECONNREFUSED mysql://[redacted]:[redacted]@localhost:3306/lankasave",
+    );
+    expect(scrub("smtp://hello%40lankasave.lk:pw@mail.lankasave.lk:465 timed out")).toBe(
+      "smtp://[redacted]:[redacted]@mail.lankasave.lk:465 timed out",
+    );
+    // A URL with no credentials in it keeps its host.
+    expect(scrub("GET https://api.pwnedpasswords.com/range/ABCDE failed")).toBe(
+      "GET https://api.pwnedpasswords.com/range/ABCDE failed",
+    );
+  });
+
   it("leaves ordinary text alone", () => {
     expect(scrub("Connection lost at step 3 of 4")).toBe("Connection lost at step 3 of 4");
   });

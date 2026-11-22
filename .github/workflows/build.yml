@@ -60,8 +60,15 @@ jobs:
           --health-timeout=5s
           --health-retries=20
     steps:
+      # persist-credentials: false — by default checkout writes the job's
+      # GITHUB_TOKEN into .git/config, where every later step can read it:
+      # `npm ci` alone runs install scripts from hundreds of third-party
+      # packages, any one of which could use that token to push to this
+      # repository. This job only reads the checkout, so it keeps no credential.
       - name: Check out
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0

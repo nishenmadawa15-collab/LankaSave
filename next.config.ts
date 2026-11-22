@@ -25,7 +25,9 @@ const contentSecurityPolicy = [
   `connect-src 'self'${isDev ? " ws: wss:" : ""}${umamiOrigin}`,
   "media-src 'self'",
   "object-src 'none'",
-  "base-uri 'self'",
+  // 'none' rather than 'self': nothing here sets a <base> tag, so allowing one
+  // only leaves an injected <base href> able to re-point every relative URL.
+  "base-uri 'none'",
   "form-action 'self'",
   "frame-ancestors 'self'",
   "manifest-src 'self'",

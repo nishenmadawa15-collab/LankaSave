@@ -172,6 +172,14 @@ function EnrolTwoFactor({ user }: { user: AccountUser }) {
       setError(messageFor(outcome.kind));
       return;
     }
+    // Better Auth rotates only the caller's own session when the factor is
+    // confirmed, so every other device stays signed in on a session minted
+    // before the second factor existed and would never be asked for a code.
+    // Turning on two-step verification because someone else may be in the
+    // account has to evict them. Best-effort: enrolment has already succeeded,
+    // so a failure here is nothing the reader can act on, and the device list
+    // offers the same action.
+    await runAuth(() => authClient.revokeOtherSessions());
     // useSession picks up twoFactorEnabled and this panel is replaced by the
     // "on" one, which is the confirmation.
     reset();
@@ -296,6 +304,10 @@ function ManageTwoFactor({ user }: { user: AccountUser }) {
         setError(messageFor(outcome.kind));
         return;
       }
+      // Same reasoning as enrolment: disable rotates only this device's session,
+      // so without this a session that was created while the factor was on
+      // survives it being turned off.
+      await runAuth(() => authClient.revokeOtherSessions());
       // The panel is replaced by the "off" one; nothing left to show.
       close();
       return;

@@ -86,10 +86,20 @@ export function sentryEnabled(): boolean {
 /** Everything from the first `?` or `#` of an http(s) URL. */
 const URL_PARAMS = /\b(https?:\/\/[^\s"'`<>]*?)[?#][^\s"'`<>]*/g;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+/**
+ * `scheme://user:password@host` in any scheme. The URL rule above is anchored
+ * to http(s), so a connection string quoted into an error message - mysql://,
+ * smtp:// - would otherwise have left the box intact, and this is the one
+ * component that ships error text off it.
+ */
+const URL_CREDENTIALS = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s:\/?#@"'`<>]+:[^\s:\/?#@"'`<>]+@/gi;
 
 /** Free text with query strings, fragments and email addresses removed. */
 export function scrub(text: string): string {
-  const clean = text.replace(URL_PARAMS, "$1?[redacted]").replace(EMAIL, "[redacted-email]");
+  const clean = text
+    .replace(URL_CREDENTIALS, "$1[redacted]:[redacted]@")
+    .replace(URL_PARAMS, "$1?[redacted]")
+    .replace(EMAIL, "[redacted-email]");
   return clean.length > MAX_MESSAGE ? `${clean.slice(0, MAX_MESSAGE - 1)}…` : clean;
 }
 

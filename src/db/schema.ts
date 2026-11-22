@@ -1,6 +1,6 @@
 // Database schema (MySQL 8 / MariaDB 10.6+, utf8mb4).
 //
-// The first six tables are the ones Better Auth 1.7.5's Drizzle adapter needs
+// The first six tables are the ones Better Auth 1.7.25's Drizzle adapter needs
 // (`two_factor` belongs to its two-factor plugin).
 // The adapter looks tables up by model name (the keys of `authSchema`) and
 // columns by their camelCase JS property names; the SQL column names are

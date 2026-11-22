@@ -11,6 +11,10 @@ if (!process.env.DATABASE_URL) {
   }
 }
 process.env.EMAIL_TRANSPORT = "console";
+// The API is gated on the accounts switch (http.ts guard, and the auth
+// catch-all), so this suite has to turn it on: without it every handler here
+// answers 404, which is exactly what it does on the live site today.
+process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED = "true";
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 

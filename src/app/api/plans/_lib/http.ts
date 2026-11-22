@@ -1,5 +1,7 @@
 // Request/response helpers shared by the plans and account API routes (server-only).
 import { auth, appOrigin } from "@/lib/auth";
+import { ACCOUNTS_ENABLED } from "@/components/account/config";
+import { captureServerError } from "@/lib/sentry";
 
 export const BODY_LIMIT_BYTES = 16 * 1024;
 
@@ -108,11 +110,26 @@ export async function readJsonBody(request: Request): Promise<BodyResult> {
   }
 }
 
-/** Run a handler, turning unexpected exceptions into a generic 500. */
+/**
+ * Run a handler, turning unexpected exceptions into a generic 500.
+ *
+ * It also carries the server-side half of the accounts switch. ACCOUNTS_ENABLED
+ * was only ever read by pages, so with accounts "coming soon" the UI hid the
+ * buttons while every plans and export endpoint stayed fully functional for
+ * anyone who called it directly. Every handler in ./handlers.ts goes through
+ * here, so this one check closes all six at once. 404 rather than 403: a route
+ * that is switched off should look absent, not guarded.
+ */
 export async function guard(handler: () => Promise<Response>): Promise<Response> {
+  if (!ACCOUNTS_ENABLED) return errorResponse("not_found", 404);
   try {
     return await handler();
   } catch (error) {
+    // Next's onRequestError never sees this — the exception stops here — so
+    // without this call the only server errors Sentry would ever report are
+    // render-time ones, and a database outage would show up in the host's log
+    // alone. Safe to call unconditionally: it returns early with no DSN set.
+    captureServerError(error, { where: "api/plans", routeType: "route" });
     console.error("[api] unexpected error:", error instanceof Error ? error.message : error);
     return errorResponse("server_error", 500);
   }

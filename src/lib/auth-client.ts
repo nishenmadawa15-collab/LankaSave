@@ -1,7 +1,7 @@
 // Browser-side Better Auth client. All calls go to /api/auth/* on the same
 // origin, so no baseURL is needed (and none is baked into the bundle).
 //
-// Method names verified against better-auth 1.7.5 (the client is a proxy over
+// Method names verified against better-auth 1.7.25 (the client is a proxy over
 // the server's endpoint paths):
 //   signIn.email            POST /sign-in/email
 //   signIn.social           POST /sign-in/social  ({ provider: "google", callbackURL, errorCallbackURL })
