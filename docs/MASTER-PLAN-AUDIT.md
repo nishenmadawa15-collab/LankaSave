@@ -99,13 +99,36 @@ The plan's Phase 5 account list against what is built:
 | Email verification | built |
 | User profile | built — `/account`, name editing |
 | Secure session management | built — 7-day sessions, HttpOnly cookies |
-| Account export / deletion process | **export built** (`/api/account/export`); deletion not built |
+| Account export / deletion process | both built — export at `/api/account/export`, deletion through Better Auth's `deleteUser` with a password re-check and a typed `DELETE` confirmation (`src/lib/auth.ts`, `src/components/account/AccountData.tsx`) |
 | Two-factor auth | built (TOTP) — beyond the plan |
 | Google sign-in | built, gated on credentials being present — beyond the plan |
 | Breached-password check | built (`src/lib/hibp.ts`) — beyond the plan |
 
 Data-isolation tests exist and pass: the MySQL integration suite proves user A
 cannot read, update or delete user B's saved plans.
+
+### A correction, and how the first version got it wrong
+
+The first version of this file said account deletion was not built, and that
+`/account` was "profile only". Both were wrong. Deletion is built end to end,
+and `/account` also carries saved plans, two-factor setup, a signed-in device
+list and the data export.
+
+The cause is worth recording, because it is a method error rather than a typo.
+The absence was inferred from scanning `src/app/api/` for a deletion route and
+not finding one — but deletion does not need its own route: it goes through
+Better Auth's catch-all at `/api/auth/[...all]`, configured by
+`deleteUser: { enabled: true }` in `src/lib/auth.ts`. Scanning routes cannot see
+a feature a library mounts.
+
+This repository has already paid for the same mistake once: a guide published
+here asserted that the ETF Board does not publish a contribution percentage,
+because the pages that were read did not mention one. It does. **"Not where I
+looked" is not "not there"** — and an audit is exactly the document where that
+confusion does the most damage, because the next reader builds on it. Every
+remaining "not built" above was re-checked against at least two independent
+signals (the database schema, the dictionary's section list, and the routes)
+before being left standing.
 
 ## 5. Dashboard — the largest gap
 
@@ -120,7 +143,7 @@ The plan's Phase 5 dashboard is mostly unbuilt.
 | Monthly summaries from saved records | **not built** |
 | Manual portfolio: holdings and transactions | **not built** |
 | Date filters and pagination | **not built** |
-| Dashboard overview page | **not built** — `/account` is profile only |
+| Dashboard overview page | **not built** for income, expenses and portfolio — but `/account` is not bare: it carries saved plans, profile, 2FA, the signed-in device list, data export and account deletion |
 
 ## 6. Admin — entirely unbuilt, and deliberately so
 
@@ -210,12 +233,19 @@ planning documents do not contain:
 1. **Domain.** It unblocks more than anything else on this list.
 2. ~~Run Playwright in CI.~~ Done — the six specs now run against the
    production build on every push, before packaging.
-3. **Standalone compound-interest and inflation calculators.** Logic and tests
-   exist; this is UI and copy in three languages.
-4. **Account deletion.** The plan requires it, the export half is built, and
-   PDPA expects it.
+3. ~~Standalone compound-interest and inflation calculators.~~ Done, as one
+   page rather than two: `/calculators/compound-interest` reports the nominal
+   balance and what it is worth in today's money side by side. Splitting them
+   would have let a reader take the flattering figure and leave the honest one
+   on another page.
+4. ~~Account deletion.~~ Already built when this file was written; see the
+   correction above.
 5. **A standalone disclaimer route** for footer linking, keeping the inline
-   copies where they are.
+   copies where they are. Worth pairing with the plain promise the security
+   review rated highest-leverage of anything on its list: one sentence, in all
+   three languages, saying LankaSave never asks for money, never asks for an
+   NIC or bank details, and never makes contact first. It costs nothing and it
+   makes every scam clone that does ask self-evidently fake.
 6. **Dashboard (income/expense, portfolio).** The largest genuinely unbuilt
    block. Worth scoping as its own phase after launch, not before: it adds
    tables, authorization surface and PDPA-relevant personal data, none of which
