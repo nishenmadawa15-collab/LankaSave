@@ -58,7 +58,7 @@ describe("buildSitemap", () => {
       expect(urls).toContain(`${site}/${locale}`);
       expect(urls).toContain(`${site}/${locale}/guides`);
       for (const g of guides) expect(urls).toContain(`${site}/${locale}/guides/${g.slug}`);
-      for (const path of ["about", "methodology", "editorial", "contact", "privacy", "terms"]) {
+      for (const path of ["about", "methodology", "editorial", "contact", "disclaimer", "privacy", "terms"]) {
         expect(urls).toContain(`${site}/${locale}/${path}`);
       }
     }
@@ -67,7 +67,9 @@ describe("buildSitemap", () => {
     // out, because a hard-coded 13 is what broke the moment a sixth calculator
     // was added - and the useful failure is "a page is missing", never "the
     // number changed".
-    const fixedPages = 8;
+    // home + guides index + about + methodology + editorial + contact +
+    // disclaimer + privacy + terms.
+    const fixedPages = 9;
     expect(urls).toHaveLength((guides.length + fixedPages + CALCULATOR_SLUGS.length) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
   });

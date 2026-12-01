@@ -38,6 +38,7 @@ export interface LegalDocument {
 export interface LegalUi {
   legalHeading: string;
   privacyLink: string;
+  disclaimerLink: string;
   termsLink: string;
   lastUpdatedLabel: string;
   lastUpdatedDate: string;
@@ -84,6 +85,7 @@ export const legalUi: Record<Locale, LegalUi> = {
   en: {
     legalHeading: "Legal",
     privacyLink: "Privacy policy",
+    disclaimerLink: "Financial disclaimer",
     termsLink: "Terms of use",
     lastUpdatedLabel: "Last updated",
     lastUpdatedDate: "20 November 2026",
@@ -106,6 +108,7 @@ export const legalUi: Record<Locale, LegalUi> = {
   si: {
     legalHeading: "නීතිමය",
     privacyLink: "රහස්‍යතා ප්‍රතිපත්තිය",
+    disclaimerLink: "මූල්‍ය වගකීම් ප්‍රතික්ෂේපය",
     termsLink: "භාවිත නියම",
     lastUpdatedLabel: "අවසන් වරට යාවත්කාලීන කළේ",
     lastUpdatedDate: "2026 නොවැම්බර් 20",
@@ -129,6 +132,7 @@ export const legalUi: Record<Locale, LegalUi> = {
   ta: {
     legalHeading: "சட்டத் தகவல்",
     privacyLink: "தனியுரிமைக் கொள்கை",
+    disclaimerLink: "நிதி மறுப்பு அறிக்கை",
     termsLink: "பயன்பாட்டு விதிமுறைகள்",
     lastUpdatedLabel: "கடைசியாகப் புதுப்பிக்கப்பட்டது",
     lastUpdatedDate: "20 நவம்பர் 2026",
@@ -1114,6 +1118,243 @@ export const termsContent: Record<Locale, LegalDocument> = {
         id: "contact",
         heading: "தொடர்பு",
         blocks: [`இந்த விதிமுறைகள் பற்றிய கேள்விகள்: ${TA_CONTACT}.`],
+      },
+    ],
+  },
+};
+
+/**
+ * The financial disclaimer.
+ *
+ * The plan this site was specified from lists it as a page, and it is one — but
+ * the short version also renders inline beneath every calculator result and
+ * every guide (`dict.hero.disclaimer`, `guidesI18n`), because a disclaimer a
+ * reader has to navigate to is one they will not read. This page is the long
+ * form, for the footer link and for anyone who wants the whole position.
+ *
+ * The `promise` section is not boilerplate and is not here for legal cover. A
+ * security review of this project ranked a scam clone — someone copying these
+ * guides and this rate table onto a lookalike domain and adding a page that
+ * asks for a "processing fee" — as the single most likely way LankaSave causes
+ * real harm to a real person. Nothing in the code can prevent or detect that.
+ * One plainly stated promise can: a clone that asks for money is then
+ * self-evidently not us, and the reader has something concrete to check
+ * against.
+ */
+export const disclaimerContent: Record<Locale, LegalDocument> = {
+  en: {
+    title: "Financial disclaimer",
+    summary:
+      "What LankaSave is, what it is not, and the one promise that lets you tell a fake LankaSave from this one.",
+    highlights: [
+      "Educational information and calculators. Not financial advice, and not a recommendation to buy anything.",
+      "LankaSave never asks you for money, for your NIC or bank details, or for a password — and never contacts you first.",
+      "Every rate shown carries the provider's own source link and the date it was last read. Confirm it with the provider before you act.",
+      "The decision, and its consequences, are yours. For advice about your own situation, see a licensed professional.",
+    ],
+    sections: [
+      {
+        id: "what-this-is",
+        heading: "What LankaSave is",
+        blocks: [
+          "LankaSave is a free, independent website that explains how saving and investing work in Sri Lanka. It has three parts: written guides, calculators you drive with your own numbers, and a small dated snapshot of rates that providers have published themselves.",
+          "Everything here is general information. It is written for anyone, which is exactly why it cannot be right for everyone: it knows nothing about your income, your debts, your dependants, your tax position or how soon you might need the money.",
+        ],
+      },
+      {
+        id: "what-this-is-not",
+        heading: "What LankaSave is not",
+        blocks: [
+          "LankaSave is not a bank, a finance company, a broker, a fund manager, a custodian, or a licensed investment adviser, and it is not licensed or supervised as any of those by the Central Bank of Sri Lanka or the Securities and Exchange Commission of Sri Lanka.",
+          {
+            list: [
+              "It does not give financial, investment, tax or legal advice.",
+              "It does not recommend a provider, a product or a purchase.",
+              "It does not accept, hold, invest or transfer anyone's money.",
+              "It does not open accounts, buy or sell anything, or act on your behalf.",
+              "It does not guarantee a return, and no figure on this site is a promise about the future.",
+            ],
+          },
+          "If a page here ever reads like a recommendation, treat that as a drafting fault on our side rather than advice — and tell us, using the contact page.",
+        ],
+      },
+      {
+        id: "promise",
+        heading: "What we will never ask you for",
+        blocks: [
+          "This matters more than anything else on this page, so it is stated plainly:",
+          {
+            list: [
+              "LankaSave will never ask you to pay a fee, a deposit, a commission or a charge of any kind.",
+              "LankaSave will never ask for your NIC number, bank account number, card number, PIN, OTP or online banking password.",
+              "LankaSave will never telephone, message or email you first to offer you a loan, an investment, a refund or a prize.",
+              "LankaSave has no agents, no representatives and no partners authorised to ask you for any of the above on its behalf.",
+            ],
+          },
+          "So if anything claiming to be LankaSave asks you for money or for those details, it is not us — whatever the website, the logo or the name looks like. Our guides and our rate table are public, which means anyone can copy them onto a site of their own; a copied page can look exactly right and still be a trap. The asking is the tell.",
+          "Check the address in your browser before you trust a page, and if you find a site using this name to ask people for money, please report it through our contact page so we can warn others.",
+        ],
+      },
+      {
+        id: "about-the-numbers",
+        heading: "About the numbers",
+        blocks: [
+          "Calculator results are illustrations built entirely from the figures and assumptions you enter. Change an assumption and the answer changes — which is the point of them. They are not forecasts, and none of them is an official projection.",
+          "Rates are shown as snapshots, each with a link to the provider's own page and the date somebody last read it there. A rate can change the day after it is read, and a checked date is a record of when it was true, not a promise that it still is.",
+          "Unless a page says otherwise, figures are before tax and before fees. Withholding tax on deposit interest, a fund's management fee, early-withdrawal penalties and bank charges all reduce what you actually keep.",
+        ],
+      },
+      {
+        id: "your-decision",
+        heading: "The decision is yours",
+        blocks: [
+          "Nothing here removes your own judgement from the decision, and nothing here transfers its consequences to us. Before you commit money, confirm the current terms with the provider in writing, and consider advice from a licensed professional who can look at your whole position.",
+          "We try hard to be accurate and to show our sources, but we cannot promise that every figure on every page is current or free of error, and we are not liable for a decision made on the strength of one. Where a figure here and the provider's own disclosure disagree, the provider's is the one that counts.",
+        ],
+      },
+    ],
+  },
+  si: {
+    title: "මූල්‍ය වගකීම් ප්‍රතික්ෂේපය",
+    summary:
+      "LankaSave කුමක්ද, කුමක් නොවේද, සහ ව්‍යාජ LankaSave එකක් මෙයින් වෙන් කර හඳුනාගත හැකි එකම පොරොන්දුව.",
+    highlights: [
+      "අධ්‍යාපනික තොරතුරු සහ ගණක යන්ත්‍ර. මූල්‍ය උපදෙස් නොවේ, කිසිවක් මිලදී ගැනීමට නිර්දේශයක්ද නොවේ.",
+      "LankaSave කිසිදා ඔබගෙන් මුදල්, ඔබේ ජා.හැ. අංකය හෝ බැංකු විස්තර, හෝ මුරපදයක් නොඉල්ලයි — සහ කිසිදා ඔබ හා පළමුව සම්බන්ධ නොවේ.",
+      "පෙන්වන සෑම අනුපාතයක් සමඟම සැපයුම්කරුගේම මූලාශ්‍ර සබැඳිය සහ එය අවසන් වරට කියවූ දිනය ඇත. ක්‍රියා කිරීමට පෙර සැපයුම්කරු සමඟ තහවුරු කරගන්න.",
+      "තීරණය සහ එහි ප්‍රතිවිපාක ඔබේය. ඔබේම තත්වය ගැන උපදෙස් සඳහා බලපත්‍රලාභී වෘත්තිකයෙකු හමුවන්න.",
+    ],
+    sections: [
+      {
+        id: "what-this-is",
+        heading: "LankaSave කුමක්ද",
+        blocks: [
+          "LankaSave යනු ශ්‍රී ලංකාවේ ඉතිරි කිරීම සහ ආයෝජනය කෙසේ ක්‍රියා කරන්නේද යන්න පැහැදිලි කරන නොමිලේ, ස්වාධීන වෙබ් අඩවියකි. එහි කොටස් තුනක් ඇත: ලිඛිත මාර්ගෝපදේශ, ඔබේම සංඛ්‍යා යොදා ඔබම ක්‍රියාත්මක කරන ගණක යන්ත්‍ර, සහ සැපයුම්කරුවන් විසින්ම ප්‍රකාශ කර ඇති අනුපාතවල කුඩා, දින සහිත සටහනක්.",
+          "මෙහි ඇති සියල්ල සාමාන්‍ය තොරතුරුය. එය කවුරුත් සඳහා ලියා ඇති අතර, හරියටම ඒ නිසාම එය සැමට නිවැරදි විය නොහැක: එය ඔබේ ආදායම, ඔබේ ණය, ඔබ මත යැපෙන්නන්, ඔබේ බදු තත්වය, හෝ ඔබට මුදල් කොපමණ ඉක්මනින් අවශ්‍ය විය හැකිද යන්න ගැන කිසිවක් නොදනී.",
+        ],
+      },
+      {
+        id: "what-this-is-not",
+        heading: "LankaSave කුමක් නොවේද",
+        blocks: [
+          "LankaSave බැංකුවක්, මූල්‍ය සමාගමක්, තැරැව්කරුවෙක්, අරමුදල් කළමනාකරුවෙක්, භාරකරුවෙක්, හෝ බලපත්‍රලාභී ආයෝජන උපදේශකයෙක් නොවේ; ශ්‍රී ලංකා මහ බැංකුව හෝ ශ්‍රී ලංකා සුරැකුම්පත් හා විනිමය කොමිෂන් සභාව විසින් ඒ කිසිවක් ලෙස බලපත්‍ර ලබා දී හෝ අධීක්ෂණය කර ද නැත.",
+          {
+            list: [
+              "එය මූල්‍ය, ආයෝජන, බදු හෝ නීතිමය උපදෙස් ලබා නොදේ.",
+              "එය සැපයුම්කරුවෙක්, නිෂ්පාදනයක් හෝ මිලදී ගැනීමක් නිර්දේශ නොකරයි.",
+              "එය කිසිවකුගේ මුදල් භාර නොගනී, රඳවා නොගනී, ආයෝජන නොකරයි, හෝ මාරු නොකරයි.",
+              "එය ගිණුම් නොඅරියි, කිසිවක් මිලදී නොගනී හෝ නොවිකුණයි, හෝ ඔබ වෙනුවෙන් ක්‍රියා නොකරයි.",
+              "එය ප්‍රතිලාභයක් සහතික නොකරයි, සහ මෙම අඩවියේ කිසිදු සංඛ්‍යාවක් අනාගතය ගැන පොරොන්දුවක් නොවේ.",
+            ],
+          },
+          "මෙහි පිටුවක් කවදා හෝ නිර්දේශයක් සේ කියවේ නම්, එය උපදෙසක් ලෙස නොව අපේ පැත්තෙන් වූ ලිවීමේ දෝෂයක් ලෙස සලකන්න — සහ සම්බන්ධ වීමේ පිටුව හරහා අපට දන්වන්න.",
+        ],
+      },
+      {
+        id: "promise",
+        heading: "අපි කිසිදා ඔබගෙන් නොඉල්ලන දේ",
+        blocks: [
+          "මෙම පිටුවේ අන් සියල්ලටම වඩා මෙය වැදගත් වන නිසා, එය සරලව කියනු ලැබේ:",
+          {
+            list: [
+              "LankaSave කිසිදා ඔබගෙන් ගාස්තුවක්, තැන්පතුවක්, කොමිස් මුදලක් හෝ කිසිදු ආකාරයක අයකිරීමක් ගෙවන්නට නොකියයි.",
+              "LankaSave කිසිදා ඔබේ ජාතික හැඳුනුම්පත් අංකය, බැංකු ගිණුම් අංකය, කාඩ්පත් අංකය, PIN, OTP හෝ අන්තර්ජාල බැංකුකරණ මුරපදය නොඉල්ලයි.",
+              "LankaSave කිසිදා ණයක්, ආයෝජනයක්, මුදල් ආපසු ගෙවීමක් හෝ ත්‍යාගයක් ඉදිරිපත් කරන්නට ඔබට පළමුව දුරකථනයෙන්, පණිවිඩයකින් හෝ විද්‍යුත් තැපෑලෙන් සම්බන්ධ නොවේ.",
+              "ඉහත කිසිවක් එහි නමින් ඔබගෙන් ඉල්ලීමට බලය ලත් නියෝජිතයන්, නියෝජිත ආයතන හෝ හවුල්කරුවන් LankaSaveට නැත.",
+            ],
+          },
+          "එබැවින් LankaSave යැයි කියාගන්නා කිසිවක් ඔබගෙන් මුදල් හෝ එම විස්තර ඉල්ලන්නේ නම්, එය අපි නොවේ — වෙබ් අඩවිය, ලාංඡනය හෝ නම කෙසේ පෙනුණත්. අපේ මාර්ගෝපදේශ සහ අපේ අනුපාත වගුව ප්‍රසිද්ධියේ ඇත; ඒ කියන්නේ කවුරුත් ඒවා තමන්ගේ අඩවියකට පිටපත් කරගත හැකි බවය. පිටපත් කළ පිටුවක් හරියටම නිවැරදි සේ පෙනී සිටිය හැකි අතර තවමත් උගුලක් විය හැක. ඉල්ලීමම තමයි ලකුණ.",
+          "පිටුවක් විශ්වාස කිරීමට පෙර ඔබේ බ්‍රව්සරයේ ලිපිනය පරීක්ෂා කරන්න; මෙම නම භාවිත කර මිනිසුන්ගෙන් මුදල් ඉල්ලන අඩවියක් හමු වුවහොත්, අනෙක් අයට අපට අවවාද කළ හැකි වනු පිණිස එය සම්බන්ධ වීමේ පිටුව හරහා වාර්තා කරන්න.",
+        ],
+      },
+      {
+        id: "about-the-numbers",
+        heading: "සංඛ්‍යා ගැන",
+        blocks: [
+          "ගණක යන්ත්‍රවල ප්‍රතිඵල සම්පූර්ණයෙන්ම ඔබ ඇතුළත් කරන සංඛ්‍යා සහ උපකල්පන මත ගොඩනඟන නිදර්ශනයන්ය. උපකල්පනයක් වෙනස් කළ විට පිළිතුර වෙනස් වේ — ඒවායේ අරමුණ ඒයයි. ඒවා අනාවැකි නොවේ, ඒ කිසිවක් නිල පුරෝකථනයක්ද නොවේ.",
+          "අනුපාත පෙන්වන්නේ සටහන් ලෙසය; සෑම එකක් සමඟම සැපයුම්කරුගේම පිටුවට සබැඳියක් සහ යමෙකු අවසන් වරට එය එහි කියවූ දිනය ඇත. අනුපාතයක් කියවූ ඊළඟ දිනයේම වෙනස් විය හැක; පරීක්ෂා කළ දිනය යනු එය සත්‍ය වූ කවදාද යන වාර්තාවකි, එය තවමත් සත්‍ය බවට පොරොන්දුවක් නොවේ.",
+          "පිටුවක වෙනත් ලෙස සඳහන් නොකරන්නේ නම්, සංඛ්‍යා බදුවලට පෙර සහ ගාස්තුවලට පෙර ඒවාය. තැන්පතු පොලිය මත රඳවා ගැනීමේ බද්ද, අරමුදලක කළමනාකරණ ගාස්තුව, කලින් මුදල් ගැනීමේ දඩ සහ බැංකු අයකිරීම් යන සියල්ල ඔබට ඇත්තටම ඉතිරි වන ප්‍රමාණය අඩු කරයි.",
+        ],
+      },
+      {
+        id: "your-decision",
+        heading: "තීරණය ඔබේය",
+        blocks: [
+          "මෙහි කිසිවක් තීරණයෙන් ඔබේම විනිශ්චය ඉවත් නොකරයි, සහ මෙහි කිසිවක් එහි ප්‍රතිවිපාක අපට පැවරීමක්ද නොවේ. මුදල් යෙදීමට පෙර, වත්මන් කොන්දේසි සැපයුම්කරුගෙන් ලිඛිතව තහවුරු කරගන්න, සහ ඔබේ මුළු තත්වය දෙස බැලිය හැකි බලපත්‍රලාභී වෘත්තිකයෙකුගේ උපදෙස් ගැනද සලකා බලන්න.",
+          "නිවැරදි වීමටත් අපේ මූලාශ්‍ර පෙන්වීමටත් අපි මහත් උත්සාහයක් දරමු; එනමුත් සෑම පිටුවක සෑම සංඛ්‍යාවක්ම වත්මන් හෝ දෝෂ රහිත බවට පොරොන්දු විය නොහැකි අතර, එකක් මත පදනම්ව ගත් තීරණයකට අපි වගකිව යුතු ද නොවේ. මෙහි ඇති සංඛ්‍යාවක් සහ සැපයුම්කරුගේම හෙළිදරව්ව නොගැළපේ නම්, වලංගු වන්නේ සැපයුම්කරුගේ එකය.",
+        ],
+      },
+    ],
+  },
+  ta: {
+    title: "நிதி மறுப்பு அறிக்கை",
+    summary:
+      "LankaSave என்ன, என்ன அல்ல, போலியான LankaSave ஒன்றை இதிலிருந்து பிரித்தறியத் தரும் ஒரே உறுதிமொழி.",
+    highlights: [
+      "கல்வித் தகவலும் கணிப்பான்களும். நிதி ஆலோசனை அல்ல; எதையும் வாங்கும் பரிந்துரையும் அல்ல.",
+      "LankaSave ஒருபோதும் உங்களிடம் பணம், உங்கள் தே.அ.அ. இலக்கம் அல்லது வங்கி விவரங்கள், கடவுச்சொல் கேட்பதில்லை — முதலில் உங்களைத் தொடர்பு கொள்வதும் இல்லை.",
+      "காட்டப்படும் ஒவ்வொரு வீதத்துடனும் வழங்குநரின் சொந்த மூலாதார இணைப்பும், அது கடைசியாக வாசிக்கப்பட்ட திகதியும் உள்ளது. செயல்படுவதற்கு முன் வழங்குநரிடம் உறுதிப்படுத்துங்கள்.",
+      "முடிவும் அதன் விளைவுகளும் உங்களுடையவை. உங்கள் நிலை பற்றிய ஆலோசனைக்கு அனுமதி பெற்ற தொழில்முறை நிபுணரைச் சந்திக்கவும்.",
+    ],
+    sections: [
+      {
+        id: "what-this-is",
+        heading: "LankaSave என்ன",
+        blocks: [
+          "LankaSave என்பது இலங்கையில் சேமிப்பும் முதலீடும் எவ்வாறு இயங்குகின்றன என்பதை விளக்கும் இலவச, சுதந்திரமான இணையத்தளம். இதில் மூன்று பகுதிகள்: எழுதப்பட்ட வழிகாட்டிகள், உங்கள் சொந்த எண்களால் நீங்களே இயக்கும் கணிப்பான்கள், வழங்குநர்களே வெளியிட்ட வீதங்களின் சிறிய, திகதியிடப்பட்ட பட்டியல்.",
+          "இங்குள்ள அனைத்தும் பொதுவான தகவல். எல்லோருக்கும் என எழுதப்பட்டது; சரியாக அதே காரணத்தால் அது எல்லோருக்கும் பொருந்த முடியாது: உங்கள் வருமானம், கடன்கள், சார்ந்திருப்பவர்கள், வரி நிலை, எவ்வளவு விரைவில் உங்களுக்குப் பணம் தேவைப்படும் என்பன பற்றி அதற்கு எதுவும் தெரியாது.",
+        ],
+      },
+      {
+        id: "what-this-is-not",
+        heading: "LankaSave என்ன அல்ல",
+        blocks: [
+          "LankaSave ஒரு வங்கியோ, நிதி நிறுவனமோ, தரகரோ, நிதி நிர்வாகியோ, பொறுப்பாளரோ, அனுமதி பெற்ற முதலீட்டு ஆலோசகரோ அல்ல; இலங்கை மத்திய வங்கியாலோ, இலங்கைப் பிணையங்கள் பரிவர்த்தனை ஆணைக்குழுவாலோ அவற்றில் எதுவாகவும் அனுமதி அளிக்கப்பட்டதோ மேற்பார்வை செய்யப்படுவதோ இல்லை.",
+          {
+            list: [
+              "அது நிதி, முதலீடு, வரி அல்லது சட்ட ஆலோசனை வழங்குவதில்லை.",
+              "அது ஒரு வழங்குநரையோ, தயாரிப்பையோ, வாங்குதலையோ பரிந்துரைப்பதில்லை.",
+              "அது யாருடைய பணத்தையும் பெறுவதில்லை, வைத்திருப்பதில்லை, முதலீடு செய்வதில்லை, மாற்றுவதில்லை.",
+              "அது கணக்குகளைத் திறப்பதில்லை, எதையும் வாங்குவதோ விற்பதோ இல்லை, உங்கள் சார்பாகச் செயல்படுவதும் இல்லை.",
+              "அது வருமானத்தை உறுதிப்படுத்துவதில்லை; இந்தத் தளத்தின் எந்த எண்ணும் எதிர்காலம் பற்றிய உறுதிமொழி அல்ல.",
+            ],
+          },
+          "இங்குள்ள ஒரு பக்கம் எப்போதாவது பரிந்துரையாகப் படித்தால், அதை ஆலோசனையாக அல்ல, எங்கள் தரப்பின் எழுத்துப் பிழையாகவே கருதுங்கள் — தொடர்புப் பக்கம் வழியாக எங்களுக்குத் தெரிவியுங்கள்.",
+        ],
+      },
+      {
+        id: "promise",
+        heading: "நாங்கள் ஒருபோதும் உங்களிடம் கேட்காதவை",
+        blocks: [
+          "இந்தப் பக்கத்தின் மற்ற எல்லாவற்றையும் விட இது முக்கியம்; எனவே இது தெளிவாகச் சொல்லப்படுகிறது:",
+          {
+            list: [
+              "LankaSave ஒருபோதும் உங்களிடம் கட்டணமோ, வைப்போ, தரகுப் பணமோ, எந்த வகையான செலவோ செலுத்தச் சொல்வதில்லை.",
+              "LankaSave ஒருபோதும் உங்கள் தேசிய அடையாள அட்டை இலக்கம், வங்கிக் கணக்கு இலக்கம், அட்டை இலக்கம், PIN, OTP அல்லது இணைய வங்கிக் கடவுச்சொல்லைக் கேட்பதில்லை.",
+              "LankaSave ஒருபோதும் கடன், முதலீடு, பணத் திரும்பல் அல்லது பரிசு வழங்குவதற்காக உங்களை முதலில் தொலைபேசியிலோ, செய்தியிலோ, மின்னஞ்சலிலோ தொடர்பு கொள்வதில்லை.",
+              "மேற்சொன்ன எதையும் அதன் பெயரில் உங்களிடம் கேட்க அதிகாரம் பெற்ற முகவர்கள், பிரதிநிதிகள், கூட்டாளிகள் LankaSave-க்கு இல்லை.",
+            ],
+          },
+          "எனவே LankaSave என்று கூறிக்கொள்ளும் எதுவும் உங்களிடம் பணமோ அந்த விவரங்களோ கேட்டால், அது நாங்கள் அல்ல — இணையத்தளம், சின்னம், பெயர் எப்படித் தோன்றினாலும். எங்கள் வழிகாட்டிகளும் வீதப் பட்டியலும் பகிரங்கமானவை; அதாவது யாரும் அவற்றைத் தங்கள் தளத்திற்குப் படியெடுக்க முடியும். படியெடுக்கப்பட்ட பக்கம் சரியாகவே தோன்றியும் ஒரு பொறியாக இருக்கலாம். கேட்பதுதான் அடையாளம்.",
+          "ஒரு பக்கத்தை நம்புவதற்கு முன் உங்கள் உலாவியில் உள்ள முகவரியைப் பாருங்கள்; இந்தப் பெயரைப் பயன்படுத்தி மக்களிடம் பணம் கேட்கும் தளம் ஒன்றைக் கண்டால், மற்றவர்களை எச்சரிக்க எங்களுக்கு உதவும்படி தொடர்புப் பக்கம் வழியாக அதைத் தெரிவியுங்கள்.",
+        ],
+      },
+      {
+        id: "about-the-numbers",
+        heading: "எண்கள் பற்றி",
+        blocks: [
+          "கணிப்பான்களின் முடிவுகள் நீங்கள் இடும் எண்களையும் ஊகங்களையும் முற்றிலுமாக அடிப்படையாகக் கொண்ட எடுத்துக்காட்டுகள். ஒரு ஊகத்தை மாற்றினால் விடை மாறும் — அதுவே அவற்றின் நோக்கம். அவை முன்னறிவிப்புகள் அல்ல; அவற்றில் எதுவும் அதிகாரபூர்வ முன்கணிப்பும் அல்ல.",
+          "வீதங்கள் திகதியிடப்பட்ட பட்டியலாகவே காட்டப்படுகின்றன; ஒவ்வொன்றுடனும் வழங்குநரின் சொந்தப் பக்கத்திற்கான இணைப்பும், யாரோ கடைசியாக அதை அங்கு வாசித்த திகதியும் உள்ளது. ஒரு வீதம் வாசிக்கப்பட்ட அடுத்த நாளே மாறலாம்; சரிபார்த்த திகதி என்பது அது எப்போது உண்மையாக இருந்தது என்ற பதிவு, அது இன்னும் உண்மை என்ற உறுதிமொழி அல்ல.",
+          "ஒரு பக்கம் வேறுவிதமாகச் சொல்லாவிட்டால், எண்கள் வரிக்கு முன்னும் கட்டணங்களுக்கு முன்னுமானவை. வைப்பு வட்டிமீதான நிறுத்தி வைக்கும் வரி, நிதியின் நிர்வாகக் கட்டணம், முன்னதாகப் பணம் எடுப்பதற்கான அபராதம், வங்கிக் கட்டணங்கள் — அனைத்தும் உங்களுக்கு உண்மையில் மிஞ்சுவதைக் குறைக்கின்றன.",
+        ],
+      },
+      {
+        id: "your-decision",
+        heading: "முடிவு உங்களுடையது",
+        blocks: [
+          "இங்குள்ள எதுவும் முடிவிலிருந்து உங்கள் சொந்த பகுத்தறிவை நீக்குவதில்லை; இங்குள்ள எதுவும் அதன் விளைவுகளை எங்களுக்கு மாற்றுவதும் இல்லை. பணத்தை ஈடுபடுத்துவதற்கு முன், தற்போதைய நிபந்தனைகளை வழங்குநரிடம் எழுத்து மூலம் உறுதிப்படுத்துங்கள்; உங்கள் முழு நிலையையும் பார்க்கக்கூடிய அனுமதி பெற்ற தொழில்முறை நிபுணரின் ஆலோசனையையும் கருத்தில் கொள்ளுங்கள்.",
+          "துல்லியமாக இருக்கவும் எங்கள் மூலாதாரங்களைக் காட்டவும் நாங்கள் கடுமையாக முயல்கிறோம்; எனினும் ஒவ்வொரு பக்கத்திலும் ஒவ்வொரு எண்ணும் தற்போதையது அல்லது பிழையற்றது என உறுதியளிக்க முடியாது; ஒன்றை நம்பி எடுக்கப்பட்ட முடிவுக்கு நாங்கள் பொறுப்பாளிகளும் அல்ல. இங்குள்ள எண்ணும் வழங்குநரின் சொந்த வெளிப்படுத்தலும் முரண்பட்டால், செல்லுபடியாவது வழங்குநரின் எண்ணே.",
+        ],
       },
     ],
   },

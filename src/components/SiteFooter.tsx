@@ -136,6 +136,11 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
           <nav aria-label={legal.legalHeading} className="mb-4">
             <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
               <li>
+                <Link href={path("/disclaimer")} className={linkClass}>
+                  {legal.disclaimerLink}
+                </Link>
+              </li>
+              <li>
                 <Link href={path("/privacy")} className={linkClass}>
                   {legal.privacyLink}
                 </Link>

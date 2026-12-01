@@ -128,12 +128,24 @@ with `parsePlanInputs`), shows a "Loaded your saved plan" notice, then clears it
 
 ### First-load JS budget (everyone)
 `npm run measure` reads the built HTML and sums the `/_next/static/*.js` each
-prerendered route pulls in: **600 KB raw / 190 KB gzip**, exit 1 over either.
+prerendered route pulls in: **602 KB raw / 190 KB gzip**, exit 1 over either.
 Raw counts as much as gzip, because parsing is the slower half on a cheap
-Android. Every content page sits at 185.9 KB gzip / 599.6 KB raw, under the line
-with almost nothing spare — and what moves that number is a new client
-component or a new dependency, never more prose or another language: guide text
-travels in the RSC payload inside the HTML, not in a JS chunk.
+Android. The legal and trust pages sit at 186.0 KB gzip / 600.1 KB raw, under
+the line with almost nothing spare.
+
+Raw was 600 until the financial disclaimer was added, and what tipped it is
+worth recording because it is not what this budget was built to catch. Adding
+one `<Link>` to `SiteFooter` cost about 0.3 KB raw on **every** page — the
+footer is on all of them — which moved the calculators from 596.3 to 596.6 and
+the DocumentView pages from 599.8 to 600.1. So an earlier version of this
+paragraph was wrong to say that only a new client component or a new dependency
+moves this number: a single footer link does too, site-wide. Prose really does
+not, and that part stands — guide text travels in the RSC payload inside the
+HTML, not in a JS chunk.
+
+The ceiling was raised by 2 KB rather than 10. A generous budget hides the
+regression this gate exists to catch, and 1.9 KB of headroom is enough for a
+few more links without being enough to hide a component.
 
 The auth and account pages are allowed 15 KB gzip / 50 KB raw more, because
 every page that talks to `/api/auth` carries the Better Auth client and there is

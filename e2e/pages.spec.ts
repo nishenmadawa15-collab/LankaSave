@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 // The four trust pages a reader checks before believing the numbers, plus the
-// two legal documents.
+// three legal documents.
 const PATHS = [
   "/en/about",
   "/en/methodology",
   "/en/editorial",
   "/en/contact",
+  "/en/disclaimer",
   "/en/privacy",
   "/en/terms",
 ];

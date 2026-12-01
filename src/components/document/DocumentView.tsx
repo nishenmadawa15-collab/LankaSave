@@ -6,11 +6,22 @@ import type { Locale } from "@/lib/i18n/locale";
 import { localePath } from "@/lib/i18n/routes";
 import { splitPlaceholders, type LegalBlock, type LegalDocument, type LegalUi } from "@/lib/legalContent";
 
-export type LegalKind = "privacy" | "terms";
+export type LegalKind = "privacy" | "terms" | "disclaimer";
 
+/**
+ * The one sibling document each legal page offers at the foot of it.
+ *
+ * With three documents this is no longer a pair, and it stays one link each
+ * rather than two on purpose: a reader who has reached the bottom of a legal
+ * page is being offered somewhere to go next, not a site map. Privacy and terms
+ * still point at each other, because that is the pair people check together;
+ * the disclaimer sends them to privacy, which is the one with the obligations
+ * in it.
+ */
 const OTHER: Record<LegalKind, { kind: LegalKind; href: string }> = {
   privacy: { kind: "terms", href: "/terms" },
   terms: { kind: "privacy", href: "/privacy" },
+  disclaimer: { kind: "privacy", href: "/privacy" },
 };
 
 /**

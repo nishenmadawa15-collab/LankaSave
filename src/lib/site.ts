@@ -135,6 +135,7 @@ export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated
     { path: "/methodology", changeFrequency: "yearly" as const, priority: 0.5 },
     { path: "/editorial", changeFrequency: "yearly" as const, priority: 0.5 },
     { path: "/contact", changeFrequency: "yearly" as const, priority: 0.5 },
+    { path: "/disclaimer", changeFrequency: "yearly" as const, priority: 0.5, lastModified: legalUpdated },
     { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
     { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3, lastModified: legalUpdated },
   ];
