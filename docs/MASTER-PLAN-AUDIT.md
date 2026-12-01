@@ -19,9 +19,9 @@ of the repository; nothing here is inferred from the plan.
 | Database | MySQL/MariaDB via Drizzle ORM 0.45.3 + mysql2; migrations in `drizzle/` |
 | Auth | Better Auth 1.7.25 — email+password, email verification, password reset, TOTP 2FA, Google social provider |
 | Validation | hand-written schema module (`src/lib/planSchema.ts`), not Zod |
-| Unit tests | Vitest — 29 test files, 359 unit tests + 14 MySQL integration tests |
-| E2E | Playwright 1.57.0 — 6 spec files in `e2e/` |
-| CI | GitHub Actions: type-check, lint, unit + MySQL-container integration tests, build, first-load JS budget |
+| Unit tests | Vitest — 29 test files, 361 unit tests + 14 MySQL integration tests |
+| E2E | Playwright 1.57.0 — 6 spec files in `e2e/`, run in CI against the production build |
+| CI | GitHub Actions on a pinned `ubuntu-24.04`: type-check, lint, unit + MySQL-container integration tests, build, first-load JS budget, Playwright e2e |
 
 The plan listed Zod as a candidate; the project validates with its own module
 instead. That is within the plan's own rule ("only if compatible and useful")
@@ -175,10 +175,10 @@ The plan's Phase 7 list, honestly scored:
 
 | Gate | Status |
 |---|---|
-| Unit tests | 359 passing |
+| Unit tests | 361 passing |
 | Integration tests | 14 passing (MySQL container; CI only — local Docker is RAM-blocked) |
 | Authorization / data isolation | passing |
-| Playwright E2E | 6 specs exist; **not yet run in CI** |
+| Playwright E2E | 6 specs, running in CI against the production build |
 | Production build | passing |
 | Dependency and secret scanning | gitleaks over full history, clean; GitHub secret scanning and push protection on |
 | Desktop and mobile checks | not formally recorded |
@@ -208,8 +208,8 @@ planning documents do not contain:
 ## 11. Recommended order from here
 
 1. **Domain.** It unblocks more than anything else on this list.
-2. **Run Playwright in CI.** The specs exist and are currently unguarded; this
-   is the cheapest real gate still open.
+2. ~~Run Playwright in CI.~~ Done — the six specs now run against the
+   production build on every push, before packaging.
 3. **Standalone compound-interest and inflation calculators.** Logic and tests
    exist; this is UI and copy in three languages.
 4. **Account deletion.** The plan requires it, the export half is built, and
