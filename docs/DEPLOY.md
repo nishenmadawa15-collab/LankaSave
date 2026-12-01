@@ -680,11 +680,34 @@ and the standalone server sets `NODE_ENV` itself.
 
 #### Why `TRUSTED_PROXIES=127.0.0.1,::1` is required here
 
-Plesk serves the Node app through nginx, and nginx **appends** the real client
-address to whatever `X-Forwarded-For` header the visitor sent. So a request that
-arrives carrying `X-Forwarded-For: 1.2.3.4` reaches the app as
-`X-Forwarded-For: 1.2.3.4, 127.0.0.1` — the last hop being nginx on the local
-machine.
+Plesk serves the Node app through nginx, and nginx **appends** a hop to whatever
+`X-Forwarded-For` header the visitor sent. So a request that arrives carrying a
+spoofed `X-Forwarded-For: 1.2.3.4` reaches the app as a chain, not a single
+address.
+
+**The exact shape of that chain on this host has not been measured yet.** An
+earlier version of this section asserted it was `1.2.3.4, 127.0.0.1`, while a
+comment in the application asserted it was `1.2.3.4, <the visitor's address>`.
+Both were written from reasoning rather than observation, and they cannot both
+be true. The two plausible shapes are:
+
+| Where nginx proxies to | Chain the app sees |
+|---|---|
+| Passenger directly | `1.2.3.4, <visitor>` |
+| Apache, which runs Passenger | `1.2.3.4, <visitor>, 127.0.0.1` |
+
+The app no longer depends on the answer. `clientIp()` in
+`src/app/api/plans/_lib/http.ts` used to read the last entry of the chain, which
+is correct for the first shape and silently wrong for the second — under the
+second it returns `127.0.0.1` for every request, turning a per-address budget
+into one bucket for the whole site. It now calls Better Auth's own resolver,
+which walks the chain from the right and skips each `TRUSTED_PROXIES` entry, so
+both shapes resolve to the visitor. The spoofed `1.2.3.4` is ignored in both.
+
+Settle it anyway when the site is live, for the sake of this document: Part H,
+test 3 exercises the limiter end to end, and
+`SELECT ip_address FROM session ORDER BY created_at DESC LIMIT 1;` after a
+sign-in from a known public address shows what the resolver actually landed on.
 
 With no trusted-proxy list, the app cannot tell which entry in that chain is
 real, so it treats the address as unknown and **every such request shares a

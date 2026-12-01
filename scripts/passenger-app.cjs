@@ -39,6 +39,18 @@ function checkEnvironment() {
     if (!process.env[name]) problems.push(`${name} is not set — no verification or reset email can be sent.`);
   }
 
+  // The same invisible failure one step in. src/lib/email.ts builds the
+  // transport as `auth: user ? { user, pass } : undefined`, so a set
+  // SMTP_USER with an unset SMTP_PASSWORD authenticates with `pass:
+  // undefined` and the server rejects it. Checked as a pair rather than
+  // separately, because a relay that needs no credentials at all is a valid
+  // configuration and should still start.
+  if (process.env.SMTP_USER && !process.env.SMTP_PASSWORD) {
+    problems.push(
+      "SMTP_USER is set but SMTP_PASSWORD is not — SMTP authentication will fail and no email will be sent.",
+    );
+  }
+
   // appOrigin() falls back to http://localhost:3000, which would put localhost
   // links in every email and make the plans API reject every write with 403.
   let origin = null;

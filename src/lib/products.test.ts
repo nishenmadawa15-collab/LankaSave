@@ -8,6 +8,26 @@ import { products } from "./products";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * How long a verified rate may sit unrechecked before this suite fails.
+ *
+ * Published deposit and fund rates move, and nothing in the application
+ * notices when one goes out of date: the row keeps rendering with its source
+ * link and its check date, looking exactly as verified as it did the day it was
+ * read. The reader who walks into a branch expecting the number on this page
+ * and finds a different one is the most likely real harm this project can do,
+ * and it needs no attacker.
+ *
+ * So the ceiling is a hard failure rather than a warning. A warning in a log
+ * nobody reads is how the Playwright suite in e2e/ sat switched off for weeks.
+ * Ninety days is a quarter: long enough not to interrupt unrelated work, short
+ * enough that a rate cannot drift a whole year.
+ *
+ * When this fails, the fix is to re-read the provider's own page and update
+ * both `rate` and `checkedOn` - not to move this number.
+ */
+const RECHECK_DAYS = 90;
+
 describe("product provenance", () => {
   it("carries a source URL and a checked date together, or neither", () => {
     for (const product of products) {
@@ -32,6 +52,20 @@ describe("product provenance", () => {
       // ISO dates sort lexicographically, so a string compare is the whole check.
       expect(checkedOn <= today, `${label}: checked in the future`).toBe(true);
     }
+  });
+
+  it("has not left a verified rate unrechecked for longer than a quarter", () => {
+    const cutoff = new Date(Date.now() - RECHECK_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const stale = products
+      .filter((product) => product.source && product.source.checkedOn < cutoff)
+      .map((product) => `${product.provider} — ${product.category} (checked ${product.source?.checkedOn})`);
+
+    // Named in the message, so the failure says which provider to go and read
+    // rather than only that something is old.
+    expect(
+      stale,
+      `unrechecked for more than ${RECHECK_DAYS} days — re-read the provider's own page, then update rate and checkedOn: ${stale.join("; ")}`,
+    ).toEqual([]);
   });
 
   it("keeps the effective date as its own fact, separate from the check", () => {

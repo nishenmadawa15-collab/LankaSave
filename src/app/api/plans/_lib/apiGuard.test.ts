@@ -63,9 +63,13 @@ describe("the accounts switch gates the API, not just the UI", () => {
 
 describe("the IP budget runs before the session lookup", () => {
   let previous: string | undefined;
+  // Two tests here set TRUSTED_PROXIES to pin a chain shape; neither should
+  // leave it set for whatever runs next.
+  let previousProxies: string | undefined;
 
   beforeEach(() => {
     previous = process.env[FLAG];
+    previousProxies = process.env.TRUSTED_PROXIES;
     process.env[FLAG] = "true";
     vi.resetModules();
   });
@@ -73,20 +77,48 @@ describe("the IP budget runs before the session lookup", () => {
   afterEach(() => {
     if (previous === undefined) delete process.env[FLAG];
     else process.env[FLAG] = previous;
+    if (previousProxies === undefined) delete process.env.TRUSTED_PROXIES;
+    else process.env.TRUSTED_PROXIES = previousProxies;
     vi.resetModules();
   });
 
-  it("takes the last X-Forwarded-For entry, so a spoofed one cannot buy a fresh bucket", async () => {
+  it("resolves the visitor's address under either chain shape this host can produce", async () => {
+    // TRUSTED_PROXIES is read when @/lib/auth loads, so it has to be in place
+    // before the import below. Production refuses to boot without it
+    // (scripts/passenger-app.cjs).
+    process.env.TRUSTED_PROXIES = "127.0.0.1,::1";
+    vi.resetModules();
     const { clientIp } = await import("./http");
-    // nginx appends the real client last, so the caller's own spoof sits in
-    // front of it and the address read here is still theirs.
-    expect(clientIp(new Request("http://x", { headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.9" } }))).toBe(
-      "203.0.113.9",
-    );
-    expect(clientIp(new Request("http://x", { headers: { "x-forwarded-for": "203.0.113.9" } }))).toBe("203.0.113.9");
-    // Nothing readable: everyone shares one bucket, which is why it is generous.
-    expect(clientIp(new Request("http://x"))).toBe("unknown");
-    expect(clientIp(new Request("http://x", { headers: { "x-forwarded-for": "" } }))).toBe("unknown");
+    const ip = (header: string) => clientIp(new Request("http://x", { headers: { "x-forwarded-for": header } }));
+
+    // nginx appends the visitor, so the caller's own spoof sits in front of it.
+    expect(ip("1.2.3.4, 203.0.113.9")).toBe("203.0.113.9");
+    // nginx appends the visitor and a local hop is appended after it. This is
+    // the shape the previous "read the last entry" implementation got wrong,
+    // collapsing every request on the site into one 127.0.0.1 bucket, which an
+    // unauthenticated caller could then spend on everyone's behalf.
+    expect(ip("1.2.3.4, 203.0.113.9, 127.0.0.1")).toBe("203.0.113.9");
+    expect(ip("203.0.113.9")).toBe("203.0.113.9");
+    // Trusted entries are skipped from the right, however many there are.
+    expect(ip("203.0.113.9, 127.0.0.1, ::1")).toBe("203.0.113.9");
+  });
+
+  it("hands back localhost rather than null while running under test or dev", async () => {
+    // Not the production path, and pinned here so that a Better Auth upgrade
+    // which changes it is noticed. getIP ends with `if (isTest() ||
+    // isDevelopment()) return LOCALHOST_IP; return null`
+    // (@better-auth/core utils/ip.mjs), so an address it cannot resolve becomes
+    // "127.0.0.1" here and null on the host. That means the `?? "unknown"`
+    // fallback in clientIp - the one shared bucket for requests with no
+    // readable address - is only ever reachable in production, and cannot be
+    // asserted from a test run. Vitest sets NODE_ENV=test, so this is what the
+    // suite sees.
+    process.env.TRUSTED_PROXIES = "127.0.0.1,::1";
+    vi.resetModules();
+    const { clientIp } = await import("./http");
+    expect(clientIp(new Request("http://x"))).toBe("127.0.0.1");
+    // Every entry trusted, so there is no visitor left in the chain to take.
+    expect(clientIp(new Request("http://x", { headers: { "x-forwarded-for": "127.0.0.1" } }))).toBe("127.0.0.1");
   });
 
   it("429s an unauthenticated flood from one address before it reaches the database", async () => {

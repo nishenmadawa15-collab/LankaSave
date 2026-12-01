@@ -1,4 +1,5 @@
 // Request/response helpers shared by the plans and account API routes (server-only).
+import { getIP } from "better-auth/api";
 import { auth, appOrigin } from "@/lib/auth";
 import { ACCOUNTS_ENABLED } from "@/components/account/config";
 import { captureServerError } from "@/lib/sentry";
@@ -45,19 +46,43 @@ const hits = new Map<string, { count: number; resetAt: number }>();
 /**
  * The client address for an IP-keyed budget.
  *
- * The LAST entry of X-Forwarded-For, not the first: Plesk's nginx appends the
- * real client to whatever header the visitor sent, so a caller who spoofs
- * `X-Forwarded-For: 1.2.3.4` arrives as `1.2.3.4, <their real address>` and the
- * last entry is still theirs. That makes this spoof-proof on this host without
- * needing a trusted-proxy list of its own. If a CDN is ever put in front, the
- * last entry becomes the CDN node rather than the visitor, which degrades the
- * bucket to per-node instead of breaking it — and TRUSTED_PROXIES, which the
- * app now refuses to start without, is what keeps better-auth's own limiter
- * (the one that matters for sign-in) correct in that case.
+ * Better Auth's own resolver, not a second reading of the header by this file.
+ * It walks the chain right to left and skips every entry listed in
+ * TRUSTED_PROXIES, which the app refuses to start without
+ * (scripts/passenger-app.cjs).
+ *
+ * This used to read the LAST X-Forwarded-For entry, and the repository held two
+ * incompatible claims about why that was safe. The comment here said Plesk's
+ * nginx appends the real visitor, so the last entry is the visitor's. But
+ * docs/DEPLOY.md said nginx appends 127.0.0.1, so the last entry is the local
+ * hop. Both cannot be true and nobody had measured the host. Under the second
+ * reading - and under the likelier nginx-then-Apache chain, where the local hop
+ * is appended after the visitor - this returned "127.0.0.1" for every request
+ * on the site. The budget below is checked before the session lookup, so one
+ * unauthenticated caller spending 120 requests in a minute would have returned
+ * 429 to every signed-in user on every plans and export call for the rest of
+ * that minute.
+ *
+ * Measured against better-auth 1.7.25 with trustedProxies ["127.0.0.1","::1"]:
+ *
+ *   "1.2.3.4, 203.0.113.9"             -> 203.0.113.9  nginx appends the visitor
+ *   "1.2.3.4, 203.0.113.9, 127.0.0.1"  -> 203.0.113.9  nginx, then a local hop
+ *   "1.2.3.4, 127.0.0.1"               -> 1.2.3.4      no visitor in the chain
+ *   "127.0.0.1"                        -> null         nothing but local
+ *
+ * The first two are the shapes this host can actually produce, and both now
+ * resolve to the visitor. So the question of which document was right stops
+ * being a security dependency: it is worth settling for the sake of the docs,
+ * not before this code is safe to run.
+ *
+ * A null means every entry was trusted, or the header was absent: those share
+ * one "unknown" bucket, which is part of why that budget is generous rather
+ * than tight. With TRUSTED_PROXIES unset the resolver returns null for any
+ * multi-hop chain rather than guessing - it fails closed, which is the same
+ * choice the boot guard makes.
  */
 export function clientIp(request: Request): string {
-  const last = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
-  return last || "unknown";
+  return getIP(request, auth.options) ?? "unknown";
 }
 
 export function withinRateLimit(key: string, budget = 60): boolean {
