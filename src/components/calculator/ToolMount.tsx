@@ -20,6 +20,7 @@ const tools = {
   pawning: dynamic(() => import("./PawningCalculator"), { ssr: false, loading }),
   fixedDeposit: dynamic(() => import("./FixedDepositCalculator"), { ssr: false, loading }),
   housingLoan: dynamic(() => import("./HousingLoanCalculator"), { ssr: false, loading }),
+  savingsGrowth: dynamic(() => import("./SavingsGrowthCalculator"), { ssr: false, loading }),
 };
 
 export type ToolName = keyof typeof tools;

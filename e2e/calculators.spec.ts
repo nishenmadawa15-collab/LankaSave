@@ -111,6 +111,44 @@ test("the housing loan calculator works out the instalment and its first split",
   await expect(results).toContainText("100,000.00");
 });
 
+test("the compound interest calculator shows the real value beside the nominal one", async ({ page }) => {
+  await page.goto("/en/calculators/compound-interest");
+  await expect(page.getByRole("heading", { level: 1, name: /Compound interest calculator/ })).toBeVisible();
+
+  // enterMoney, not fill: CurrencyInput selects itself on focus inside a
+  // requestAnimationFrame and restores the caret in a layout effect, which is
+  // enough to make a bare fill() append to the default rather than replace it.
+  await enterMoney(page.getByLabel("Amount you start with"), "100000");
+  await enterMoney(page.getByLabel("Added each month"), "0");
+  await page.getByLabel("For how long").fill("10");
+  await page.getByLabel("Assumed annual return").fill("12");
+  await page.getByLabel("Assumed annual inflation").fill("6");
+
+  // Derived without the implementation: compounding monthly at the annual
+  // rate's monthly equivalent for 120 months is exactly 1.12^10, so
+  // 100,000 -> 310,584.82, and 1.06^10 of inflation leaves 173,428.94 of it.
+  // Real return is 1.12/1.06 - 1 = 5.66%, not the 6% a subtraction would give.
+  // The aria-live region, not "dl": this page has two of those on purpose, the
+  // nominal figures and the real ones, and the region wraps both.
+  const results = page.locator('[aria-live="polite"]');
+  await expect(results).toContainText("310,584.82");
+  await expect(results).toContainText("173,428.94");
+  await expect(results).toContainText("5.66%");
+
+  // The page's whole argument is that both numbers are present. If the real
+  // one is ever dropped or hidden, the nominal one alone is the misleading
+  // half, so this asserts the reassurance line as well as the figures.
+  await expect(page.getByText("After inflation this still buys more than you paid in.")).toBeVisible();
+});
+
+test("the compound interest calculator warns when inflation outruns the return", async ({ page }) => {
+  await page.goto("/en/calculators/compound-interest");
+  await page.getByLabel("Assumed annual return").fill("4");
+  await page.getByLabel("Assumed annual inflation").fill("15");
+
+  await expect(page.getByText(/ends up buying less than you paid in/)).toBeVisible();
+});
+
 test("a calculator page carries its language and its prose in the served HTML", async ({ request }) => {
   // The assumptions are the indexable part of these pages: if they ever move
   // into a client component, this is what notices.

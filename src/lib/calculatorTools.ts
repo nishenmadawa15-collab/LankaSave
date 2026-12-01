@@ -1,6 +1,6 @@
-// Math for the three standalone calculators: an emergency fund, retirement, and
-// pawning (borrowing against gold jewellery at a per-sovereign advance, the way
-// it is quoted in Sri Lanka).
+// Math for the standalone calculators: an emergency fund, retirement, pawning
+// (borrowing against gold jewellery at a per-sovereign advance, the way it is
+// quoted in Sri Lanka), a fixed deposit, a housing loan, and savings growth.
 //
 // Same conventions as calculator.ts — pure functions, month-end amounts, cents
 // rounded once at the edge — and it reuses that file wherever the question is
@@ -434,5 +434,88 @@ export function housingLoan(inputs: HousingLoanInputs): HousingLoanResult {
     totalRepayment: roundToCents(totalRepayment),
     firstPaymentInterest: roundToCents(firstInterest),
     firstPaymentPrincipal: roundToCents(instalment - firstInterest),
+  };
+}
+
+// --------------------------------------------------------------- savings growth
+
+export interface SavingsGrowthInputs {
+  startingAmount: number;
+  monthlyContribution: number;
+  /** Whole and part years; converted to whole months before compounding. */
+  years: number;
+  /** Assumed annual return. Negative is allowed: some listed funds publish one. */
+  annualReturnPct: number;
+  /** Assumed annual inflation, as a positive number. */
+  annualInflationPct: number;
+}
+
+export interface SavingsGrowthResult {
+  months: number;
+  /** Everything paid in: the starting amount plus every contribution. */
+  contributed: number;
+  /** What the balance would read at the end, in that year's rupees. */
+  nominalValue: number;
+  /** nominalValue less contributed — the gain before inflation is taken out. */
+  nominalGain: number;
+  /** nominalValue expressed in today's rupees: what it would actually buy. */
+  realValue: number;
+  /** realValue less contributed. Negative when inflation outran the return. */
+  realGain: number;
+  /** True when the money ends up buying less than was paid in. */
+  losesPurchasingPower: boolean;
+  /** Return and inflation combined properly, not subtracted. See below. */
+  realAnnualReturnPct: number;
+}
+
+/**
+ * What a sum grows to, and what that sum is worth.
+ *
+ * Two questions the plan this site was specified from listed as two separate
+ * calculators — compound interest, and inflation. They are answered together
+ * here on purpose. A compound-interest calculator that ignores inflation is the
+ * standard way these tools mislead people: it reports "Rs. 5,000,000 in twenty
+ * years" and never says what that would buy, which in a country whose
+ * inflation has run in double digits is most of the answer missing. Splitting
+ * them would let a reader take the flattering number and leave the honest one
+ * on another page.
+ *
+ * ponytail: deflation is not modelled — a negative inflation figure is clamped
+ * to zero. Sri Lanka did briefly record negative CPI, so this is a deliberate
+ * choice rather than an oversight: a savings projection that assumes prices
+ * will fall tells the reader their money grows by doing nothing, which is the
+ * one direction a planning tool must not err in. Allow it only if this ever
+ * becomes a historical calculator rather than a forward-looking one.
+ */
+export function savingsGrowth(inputs: SavingsGrowthInputs): SavingsGrowthResult {
+  const starting = atLeastZero(inputs.startingAmount);
+  const monthly = atLeastZero(inputs.monthlyContribution);
+  const months = Math.round(atLeastZero(inputs.years) * 12);
+  const returnPct = ratePct(inputs.annualReturnPct);
+  const inflationPct = atLeastZero(ratePct(inputs.annualInflationPct));
+
+  const contributed = roundToCents(starting + monthly * months);
+  const nominalValue = futureValue(starting, monthly, returnPct, months);
+
+  // Discount by inflation over the same number of months, so a part year is
+  // treated the same way the growth above treats it.
+  const inflationFactor = Math.pow(1 + inflationPct / 100, months / 12);
+  const realValue = roundToCents(nominalValue / inflationFactor);
+
+  // (1 + r) / (1 + i) - 1, not r - i. Subtracting is the common shortcut and it
+  // overstates the real return whenever either number is large — at 25% return
+  // and 20% inflation it claims 5% when the truth is 4.17%. Sri Lankan rates
+  // are exactly the size where that gap stops being academic.
+  const realAnnualReturnPct = ((1 + returnPct / 100) / (1 + inflationPct / 100) - 1) * 100;
+
+  return {
+    months,
+    contributed,
+    nominalValue,
+    nominalGain: roundToCents(nominalValue - contributed),
+    realValue,
+    realGain: roundToCents(realValue - contributed),
+    losesPurchasingPower: realValue < contributed,
+    realAnnualReturnPct,
   };
 }

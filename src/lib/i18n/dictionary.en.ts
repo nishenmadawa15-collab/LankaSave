@@ -748,6 +748,39 @@ const en: Dictionary = {
       variableRateNote:
         "Stretching the term lowers the instalment and raises the total interest, often by a lot. Try a shorter term, and a rate a few points higher, before deciding what you can carry.",
     },
+    savingsGrowth: {
+      title: "Compound interest calculator — and what the money will actually buy",
+      lead:
+        "What a sum grows to, and what that sum is worth. Enter what you start with, what you add each month, the return you assume and the inflation you expect, and you get both figures: the balance the statement would show, and the same money measured in today’s rupees.",
+      assumptions: [
+        "Two answers, not one. A compound interest calculator that ignores inflation reports a large number and never says what it would buy — which, in a country whose inflation has run in double digits, leaves out most of the answer. Both figures are shown side by side so neither can be read on its own.",
+        "Contributions are added at the end of each month and compounded monthly, at the annual rate you enter converted to its monthly equivalent. The real figure discounts the result over the same number of months the growth used.",
+        "Return and inflation are combined rather than subtracted. Taking 20 per cent inflation off a 25 per cent return looks like 5 per cent; the real figure is 4.17 per cent. At Sri Lankan rates that gap is not academic.",
+        "Both rates are your assumptions, held constant for the whole period. They are not forecasts, and nothing here is a published or official projection. Real returns and real inflation vary year to year, sometimes sharply.",
+        "Tax is not deducted. Withholding tax on deposit interest and any tax on fund income would reduce the return you actually keep, so the figures here are before tax.",
+        "Fees are not deducted. A unit trust’s management fee, a bank’s charges or an early-withdrawal penalty all come off the result.",
+        "Deflation is not modelled: a negative inflation figure is treated as zero. Sri Lanka has briefly recorded falling prices, but a savings plan should never assume money will grow by sitting still.",
+      ],
+      startingLabel: "Amount you start with",
+      monthlyLabel: "Added each month",
+      yearsLabel: "For how long",
+      returnLabel: "Assumed annual return",
+      returnHelp:
+        "Your own assumption, per year. A fixed deposit’s rate is known in advance; a fund’s past return is not a promise about its next one.",
+      inflationLabel: "Assumed annual inflation",
+      inflationHelp:
+        "How fast you expect prices to rise. Sri Lankan inflation has swung widely, so it is worth running this twice — once hopeful, once not.",
+      contributedRow: "You pay in",
+      nominalRow: "Balance at the end",
+      nominalGainRow: "Growth on top",
+      realRow: "Worth in today’s money",
+      realHelp: "What that final balance would buy if prices rise as you assumed — the figure to plan against.",
+      realGainRow: "Real gain after inflation",
+      realReturnRow: "Real annual return",
+      losesNote:
+        "After inflation this ends up buying less than you paid in. The balance still grows — that is exactly why both numbers are here.",
+      keepsNote: "After inflation this still buys more than you paid in.",
+    },
   },
 };
 

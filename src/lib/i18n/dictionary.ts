@@ -395,6 +395,32 @@ export interface ToolsDictionary {
     /** Sri Lankan housing loans are mostly variable-rate: the instalment is not a fixed promise. */
     variableRateNote: string;
   };
+  /**
+   * Compound growth and inflation on one page. The slug is `compound-interest`
+   * because that is what people search for; the figures answer both, because a
+   * growth number without a purchasing-power number is the half that flatters.
+   */
+  savingsGrowth: ToolPageCopy & {
+    startingLabel: string;
+    monthlyLabel: string;
+    yearsLabel: string;
+    returnLabel: string;
+    returnHelp: string;
+    inflationLabel: string;
+    inflationHelp: string;
+    contributedRow: string;
+    nominalRow: string;
+    nominalGainRow: string;
+    realRow: string;
+    /** Sits under the real figure: says plainly that it is in today's money. */
+    realHelp: string;
+    realGainRow: string;
+    realReturnRow: string;
+    /** Shown when inflation outran the return, so the money buys less than was paid in. */
+    losesNote: string;
+    /** Shown when it did not. */
+    keepsNote: string;
+  };
 }
 
 /** Strings for accounts: sign-in/up, email links, the account page, the header menu and saving plans. */

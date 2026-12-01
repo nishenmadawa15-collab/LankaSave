@@ -7,6 +7,7 @@ import {
   pawning,
   retirement,
   retirementSeries,
+  savingsGrowth,
   type RetirementInputs,
 } from "@/lib/calculatorTools";
 
@@ -464,5 +465,104 @@ describe("housingLoan", () => {
   it("returns zeros for no loan and for no term", () => {
     expect(housingLoan({ ...base, amount: 0 }).monthlyInstalment).toBe(0);
     expect(housingLoan({ ...base, months: 0 }).totalRepayment).toBe(0);
+  });
+});
+
+describe("savingsGrowth", () => {
+  const base = {
+    startingAmount: 100_000,
+    monthlyContribution: 10_000,
+    years: 10,
+    annualReturnPct: 12,
+    annualInflationPct: 6,
+  };
+
+  it("separates what was paid in from what it grew to", () => {
+    const r = savingsGrowth(base);
+    expect(r.months).toBe(120);
+    // 100,000 plus 120 payments of 10,000.
+    expect(r.contributed).toBe(1_300_000);
+    expect(r.nominalValue).toBeGreaterThan(r.contributed);
+    expect(r.nominalGain).toBeCloseTo(r.nominalValue - r.contributed, 2);
+  });
+
+  it("reports a real value below the nominal one whenever prices rise", () => {
+    const r = savingsGrowth(base);
+    expect(r.realValue).toBeLessThan(r.nominalValue);
+    // Ten years at 6% roughly halves what a rupee buys: 1.06^10 ≈ 1.7908.
+    expect(r.realValue).toBeCloseTo(r.nominalValue / Math.pow(1.06, 10), 2);
+  });
+
+  it("leaves the real value equal to the nominal one when inflation is zero", () => {
+    const r = savingsGrowth({ ...base, annualInflationPct: 0 });
+    expect(r.realValue).toBe(r.nominalValue);
+    expect(r.realAnnualReturnPct).toBeCloseTo(12, 10);
+  });
+
+  it("combines return and inflation instead of subtracting them", () => {
+    // The shortcut 25 - 20 says 5%. The truth is 1.25/1.20 - 1 = 4.1666…%.
+    const r = savingsGrowth({ ...base, annualReturnPct: 25, annualInflationPct: 20 });
+    expect(r.realAnnualReturnPct).toBeCloseTo(4.166_666_7, 6);
+    expect(r.realAnnualReturnPct).not.toBeCloseTo(5, 2);
+  });
+
+  it("says so when inflation outruns the return", () => {
+    const r = savingsGrowth({ ...base, annualReturnPct: 4, annualInflationPct: 15 });
+    expect(r.losesPurchasingPower).toBe(true);
+    expect(r.realGain).toBeLessThan(0);
+    expect(r.realAnnualReturnPct).toBeLessThan(0);
+    // The nominal number still grows, which is the whole reason both are shown.
+    expect(r.nominalValue).toBeGreaterThan(r.contributed);
+  });
+
+  it("adds nothing but the contributions at a zero return", () => {
+    const r = savingsGrowth({ ...base, annualReturnPct: 0, annualInflationPct: 0 });
+    expect(r.nominalValue).toBe(1_300_000);
+    expect(r.nominalGain).toBe(0);
+    expect(r.realGain).toBe(0);
+    expect(r.losesPurchasingPower).toBe(false);
+  });
+
+  it("handles a negative return, which some listed funds publish", () => {
+    const r = savingsGrowth({ ...base, annualReturnPct: -8 });
+    expect(r.nominalValue).toBeLessThan(r.contributed);
+    expect(r.nominalGain).toBeLessThan(0);
+    expect(r.losesPurchasingPower).toBe(true);
+    expect(Number.isFinite(r.nominalValue)).toBe(true);
+  });
+
+  it("returns the starting amount untouched for no time at all", () => {
+    const r = savingsGrowth({ ...base, years: 0 });
+    expect(r.months).toBe(0);
+    expect(r.contributed).toBe(100_000);
+    expect(r.nominalValue).toBe(100_000);
+    expect(r.realValue).toBe(100_000);
+    expect(r.realGain).toBe(0);
+  });
+
+  it("treats part years as whole months on both sides of the comparison", () => {
+    const r = savingsGrowth({ ...base, years: 1.5 });
+    expect(r.months).toBe(18);
+    // Discounted over the same 18 months the growth used, not over two years.
+    expect(r.realValue).toBeCloseTo(r.nominalValue / Math.pow(1.06, 18 / 12), 2);
+  });
+
+  it("clamps rubbish rather than letting NaN reach the screen", () => {
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      const r = savingsGrowth({
+        startingAmount: bad,
+        monthlyContribution: bad,
+        years: bad,
+        annualReturnPct: bad,
+        annualInflationPct: bad,
+      });
+      expect(Number.isFinite(r.nominalValue)).toBe(true);
+      expect(Number.isFinite(r.realValue)).toBe(true);
+      expect(Number.isFinite(r.realAnnualReturnPct)).toBe(true);
+    }
+    // A negative inflation figure is clamped, not honoured: see the note on the
+    // function. The money must not appear to grow because prices fell.
+    const deflation = savingsGrowth({ ...base, annualInflationPct: -5 });
+    expect(deflation.realValue).toBe(deflation.nominalValue);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CALCULATOR_SLUGS } from "./calculatorRoutes";
 import { guides } from "./guides";
 import { aboutContent, contactContent, editorialContent, infoNav, methodologyContent } from "./infoContent";
 import { LEGAL_LAST_UPDATED, legalUi, privacyContent, privacyDocument, splitPlaceholders, termsContent } from "./legalContent";
@@ -61,8 +62,13 @@ describe("buildSitemap", () => {
         expect(urls).toContain(`${site}/${locale}/${path}`);
       }
     }
-    // home + guides index + guides + four trust pages + privacy + terms + five calculators
-    expect(urls).toHaveLength((guides.length + 13) * LOCALES.length);
+    // home + guides index + every guide + four trust pages + privacy + terms,
+    // plus one page per calculator. Counted from the lists rather than written
+    // out, because a hard-coded 13 is what broke the moment a sixth calculator
+    // was added - and the useful failure is "a page is missing", never "the
+    // number changed".
+    const fixedPages = 8;
+    expect(urls).toHaveLength((guides.length + fixedPages + CALCULATOR_SLUGS.length) * LOCALES.length);
     expect(new Set(urls).size).toBe(urls.length);
   });
 
@@ -178,6 +184,25 @@ describe("the privacy policy matches the deployment", () => {
       expect(privacyContent[locale].sections.map((section) => section.id)).toContain("analytics");
       // The rest of the document is unchanged, and still says nothing false.
       expect(published.sections.length).toBe(privacyContent[locale].sections.length - 1);
+    }
+  });
+});
+
+describe("the sitemap keeps up with the calculators", () => {
+  const urls = buildSitemap(
+    "https://lankasave.lk",
+    guides.map((g) => g.slug),
+    LEGAL_LAST_UPDATED,
+  ).map((e) => e.url);
+
+  it("carries every calculator slug the route publishes", () => {
+    for (const slug of CALCULATOR_SLUGS) {
+      // A calculator can be added to the route, render perfectly, pass every
+      // other test, and still never be crawled. This is the check that notices.
+      expect(
+        urls.some((url) => url.endsWith(`/calculators/${slug}`)),
+        `/calculators/${slug} is missing from the sitemap`,
+      ).toBe(true);
     }
   });
 });

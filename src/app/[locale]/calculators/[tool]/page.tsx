@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ToolMount, { type ToolName } from "@/components/calculator/ToolMount";
+import { CALCULATOR_TOOLS } from "@/lib/calculatorRoutes";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import type { ToolPageCopy } from "@/lib/i18n/dictionary";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
@@ -10,16 +11,11 @@ import { alternatesFor } from "@/lib/i18n/routes";
 import { docPageNodes, JsonLd } from "@/lib/jsonLd";
 
 /**
- * One page for all three standalone calculators: they differ only in their copy
- * and in which form is mounted, and the slug is what the URL has to spell out.
+ * One page for every standalone calculator: they differ only in their copy and
+ * in which form is mounted. The slug-to-tool map lives in lib/calculatorRoutes
+ * so that the sitemap reads the same list this route does.
  */
-const TOOLS: Record<string, ToolName> = {
-  "emergency-fund": "emergencyFund",
-  retirement: "retirement",
-  pawning: "pawning",
-  "fixed-deposit": "fixedDeposit",
-  "housing-loan": "housingLoan",
-};
+const TOOLS: Record<string, ToolName> = CALCULATOR_TOOLS;
 
 export function generateStaticParams() {
   return Object.keys(TOOLS).map((tool) => ({ tool }));

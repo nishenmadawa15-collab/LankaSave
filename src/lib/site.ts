@@ -1,5 +1,6 @@
 import { LOCALES } from "./i18n/locale";
 import { localePath } from "./i18n/routes";
+import { CALCULATOR_SLUGS } from "./calculatorRoutes";
 
 // Public site identity used by metadata, the sitemap, robots.txt and the manifest.
 //
@@ -120,12 +121,14 @@ export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated
   const pages: { path: string; changeFrequency: SitemapEntry["changeFrequency"]; priority: number; lastModified?: string }[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
     { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
-    // The standalone calculators: tools, so they change with the engine, not with a date.
-    { path: "/calculators/emergency-fund", changeFrequency: "monthly" as const, priority: 0.8 },
-    { path: "/calculators/retirement", changeFrequency: "monthly" as const, priority: 0.8 },
-    { path: "/calculators/pawning", changeFrequency: "monthly" as const, priority: 0.8 },
-    { path: "/calculators/fixed-deposit", changeFrequency: "monthly" as const, priority: 0.8 },
-    { path: "/calculators/housing-loan", changeFrequency: "monthly" as const, priority: 0.8 },
+    // The standalone calculators: tools, so they change with the engine, not
+    // with a date. Read from the same list the route builds its pages from, so
+    // a new calculator cannot be published and left out of the sitemap.
+    ...CALCULATOR_SLUGS.map((slug) => ({
+      path: `/calculators/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...guideSlugs.map((slug) => ({ path: `/guides/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     // The trust pages carry no version date of their own, so no lastModified.
     { path: "/about", changeFrequency: "yearly" as const, priority: 0.5 },

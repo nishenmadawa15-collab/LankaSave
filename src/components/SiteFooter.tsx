@@ -90,6 +90,11 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
                   {dict.tools.housingLoan.title}
                 </Link>
               </li>
+              <li>
+                <Link href={path("/calculators/compound-interest")} className={linkClass}>
+                  {dict.tools.savingsGrowth.title}
+                </Link>
+              </li>
             </ul>
           </div>
 

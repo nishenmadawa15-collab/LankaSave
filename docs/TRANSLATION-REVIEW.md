@@ -61,6 +61,15 @@ them and break something.
 
 Highest value first. The count in brackets is how often it appears.
 
+- `உண்மையான வருமான வீதம்` — real annual return, and `பெயரளவு` for nominal, in
+  the compound-interest calculator's copy. New, and the pair carries the whole
+  point of that page: one figure is what the statement says, the other is what
+  the money buys. If a reader cannot tell the two apart at a glance, the page
+  argues against itself. `வீதம்` throughout for *rate*, never `விகிதம்` — see
+  the note at the top of `translations/types.ts` for why.
+- `பணவாட்டம்` — deflation [1]. Appears once, in the assumption that says falling
+  prices are deliberately not modelled.
+
 - `அறங்காவலர்` — trustee [3 in `ta.ts`]. The whole "what stands behind a fund"
   section of the unit-trust guide turns on it.
 - `ஈட்டுவீதம்` — yield [4]. Assembled rather than read off a provider's page.
@@ -76,6 +85,15 @@ Highest value first. The count in brackets is how often it appears.
 - The ETF's Tamil name, and the Seylan and Habib transliterations.
 
 ## 4. Sinhala terms to confirm
+
+- `සංයුක්ත පොලී` — compound interest, and `නාමික` / `සැබෑ` for nominal and real,
+  in the compound-interest calculator's copy. New. The glossary in
+  `translations/types.ts` already settled `සංයුක්ත වීම` for compounding and
+  `නාමික / සැබෑ ප්‍රතිලාභය` for the return pair, so this copy follows it rather
+  than inventing a second set — please confirm that reads naturally as a page
+  heading rather than only inside a sentence.
+- `අවධමනය` — deflation [1]. Used once, for the assumption that says falling
+  prices are not modelled.
 
 - `අත්තිකාරම් ආදායම් බද්ද` — Advance Income Tax [5 in `si.ts`, plus the glossary]. **Highest value
   on this page.** Please check it against an actual Sinhala IRD circular rather
