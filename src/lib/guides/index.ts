@@ -18,6 +18,7 @@ import { guide as taxAndInflation } from "./tax-and-inflation-effect-on-goal";
 import { guide as withholdingTaxOnDepositInterest } from "./withholding-tax-on-fixed-deposit-interest";
 import { guide as depositInsurance } from "./deposit-insurance-in-sri-lanka";
 import { guide as checkEpfBalance } from "./how-to-check-your-epf-balance";
+import { guide as checkEtfBalance } from "./how-to-check-your-etf-balance";
 import { guide as epfVsEtf } from "./epf-vs-etf";
 import { guide as moneyMarketFundVsFixedDeposit } from "./money-market-fund-vs-fixed-deposit";
 import { guide as nrfcAndPfcaAccounts } from "./nrfc-and-pfca-accounts";
@@ -40,6 +41,7 @@ export const guides: Guide[] = [
   withholdingTaxOnDepositInterest,
   depositInsurance,
   checkEpfBalance,
+  checkEtfBalance,
   epfVsEtf,
   moneyMarketFundVsFixedDeposit,
   nrfcAndPfcaAccounts,
