@@ -48,7 +48,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest. Two reasons, and the second is the real one.
+    # Playwright 1.57 has no system-dependency recipe for Ubuntu 26.04, which
+    # is what ubuntu-latest became, so `playwright install --with-deps` fails
+    # outright there. More importantly, this job builds the tarball that goes
+    # on the host: a floating runner label means the shipped artefact can be
+    # rebuilt on a different distro, against a different glibc, on a morning
+    # nobody touched the repository. The host is older than the newest Ubuntu,
+    # so the older image is also the closer match. Bump this deliberately.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: "1"
