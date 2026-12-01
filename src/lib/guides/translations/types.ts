@@ -8,12 +8,26 @@
 // translation — never turn a qualification into a promise, and never add rates,
 // guarantees or advice that are not in the English.
 //
+// TAMIL "RATE" IS வீதம், NOT விகிதம் — decided 2026-12-01, do not re-open without
+// the owner. Checked against what Sri Lankan readers actually see: the Central
+// Bank's Tamil pages, NSB (வீதம் only), Virakesari, Ada Derana Tamil and
+// Thinakkural all write வட்டி வீதம்; விகிதம் is the Indian Tamil register
+// (Dinamalar, Vikatan) and appeared in a Sri Lankan outlet only in wire copy
+// about a foreign central bank. 160 occurrences were converted. வீதம் also
+// keeps the regulator's own distinction — வீதம் is a RATE, விகிதம் is a RATIO —
+// and sits in the same family as the சதவீதம் already used for percent.
+//
+// The three ratio-sense strings keep விகிதாசாரம் (proportionately): the joint
+// deposit split in fixed-deposits-for-senior-citizens, the apportioned interest
+// in withholding-tax-on-fixed-deposit-interest, and the aggregation in
+// deposit-insurance-in-sri-lanka. Any future "ratio" takes விகிதம், not வீதம்.
+//
 // Glossary (keep consistent across all guides):
 //   English                  | Sinhala (si)                        | Tamil (ta)
 //   -------------------------|-------------------------------------|-----------------------------------------
-//   annual (interest) rate   | වාර්ෂික පොලී අනුපාතය                 | ஆண்டு வட்டி விகிதம்
-//   quoted rate              | ප්‍රකාශිත අනුපාතය                      | அறிவிக்கப்பட்ட விகிதம்
-//   AER                      | AER (වාර්ෂික සමාන අනුපාතය)            | AER (ஆண்டுக்குச் சமமான விகிதம்)
+//   annual (interest) rate   | වාර්ෂික පොලී අනුපාතය                 | ஆண்டு வட்டி வீதம்
+//   quoted rate              | ප්‍රකාශිත අනුපාතය                      | அறிவிக்கப்பட்ட வீதம்
+//   AER                      | AER (වාර්ෂික සමාන අනුපාතය)            | AER (ஆண்டுக்குச் சமமான வீதம்)
 //   fixed deposit (FD)       | ස්ථාවර තැන්පතුව (FD)                   | நிலையான வைப்பு (FD)
 //   money-market account     | මුදල් වෙළඳපොළ ගිණුම                  | பணச் சந்தைக் கணக்கு
 //   (money-market) unit trust| (මුදල් වෙළඳපොළ) ඒකක භාරය              | (பணச் சந்தை) யூனிட் டிரஸ்ட் (அலகு நம்பிக்கை நிதியம்)
@@ -177,7 +191,7 @@
 //     si: කම්කරු කොමසාරිස් ජනරාල්
 //     ta: தொழில் ஆணையாளர் நாயகம்
 //   Central Bank of Sri Lanka
-//     si: — not set yet
+//     si: ශ්‍රී ලංකා මහ බැංකුව (short form මහ බැංකුව)
 //     ta: இலங்கை மத்திய வங்கி
 //   Superintendent (of the EPF)
 //     si: අධිකාරී (Superintendent)
@@ -205,7 +219,7 @@
 //     ta: நிகர சொத்துப் பெறுமதி
 //   yield (NOT a quoted rate)
 //     si: ඵලදාව — kept apart from ප්‍රතිලාභය for return
-//     ta: ஈட்டுவீதம் — deliberately not விகிதம்
+//     ta: ஈட்டுவீதம் — deliberately not வீதம்
 //   dealing day
 //     si: ගනුදෙනු දිනය
 //     ta: பரிவர்த்தனை நாள்
@@ -330,6 +344,49 @@
 //   Gaurawa / Pensioners Account
 //     si: ගෞරව (Gaurawa) / විශ්‍රාමිකයන්ගේ ගිණුම (Pensioners Account)
 //     ta: Latin kept, so a customer can ask at a counter
+//
+//   Decided for the ETF guide (2026-12-01). Tamil not set for these yet — the
+//   next translator who needs one decides it and reports it here.
+//   log-in account
+//     si: පිවිසුම් ගිණුම
+//   (member) portal
+//     si: සාමාජික ද්වාරය
+//   member balance / balance
+//     si: ශේෂය
+//   Member Accounts Division
+//     si: සාමාජික ගිණුම් අංශය
+//   Assistant / Deputy General Manager
+//     si: සහකාර / නියෝජ්‍ය සාමාන්‍යාධිකාරී
+//   Chairman
+//     si: සභාපති
+//   Area Business Manager
+//     si: ප්‍රාදේශීය ව්‍යාපාරික කළමනාකරු
+//   affidavit
+//     si: දිවුරුම් ප්‍රකාශය
+//   surcharge
+//     si: අධිභාරය
+//   (monthly / half-yearly) return
+//     si: මාසික / අර්ධ වාර්ෂික ප්‍රකාශය
+//   member statement
+//     si: සාමාජික ප්‍රකාශය
+//   employer registry
+//     si: සේවායෝජක ලේඛනය
+//   lot reference number
+//     si: කණ්ඩායම් යොමු අංකය (lot reference number)
+//   Enforcement and Recovery / Enforcement and Prosecution Officers
+//     si: බලාත්මක කිරීම සහ අයකර ගැනීම / බලාත්මක කිරීමේ සහ නඩු පැවරීමේ නිලධාරීන්
+//   defaulting / non-contributing employer
+//     si: පැහැර හරින / දායක නොවන සේවායෝජක
+//   self-employed member
+//     si: ස්වයං රැකියාවේ නියුතු සාමාජිකයා
+//   Larger / Smaller Category
+//     si: විශාල / කුඩා ප්‍රවර්ගය
+//   regional office
+//     si: කලාපීය කාර්යාලය
+//   claim application form
+//     si: හිමිකම් පෑමේ අයදුම්පත
+//   employers' FAQ
+//     si: සේවායෝජක නිති අසන පැන (FAQ)
 //
 // Conventions the sourced guides follow (both languages):
 //   - Percentages read as words with the digit kept: si සියයට 10, ta 10 சதவீதம்.
