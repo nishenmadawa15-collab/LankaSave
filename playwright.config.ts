@@ -1,9 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Local-first smoke suite: GitHub Actions is dead (billing), so this runs on a
- * developer machine against `npm run dev`. One browser, no retries — a failure
- * here is a real failure, not something to run again until it passes.
+ * Smoke suite, two homes. On a developer machine it runs against `npm run dev`
+ * for the fast edit-and-rerun loop. In CI it runs against the production build
+ * the same job just produced (`npm run start`), which is both quicker — no
+ * on-demand compile — and the artefact that actually ships. One browser, no
+ * retries: a failure here is a real failure, not something to run again until
+ * it passes.
  */
 /**
  * Windows reserves blocks of TCP ports to Hyper-V the moment WSL or Docker
@@ -35,7 +38,10 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npm run dev -- --port ${port}`,
+    // CI has a built .next from the step before; dev-mode compiling every route
+    // on first visit is what forced the 300s start timeout and the hydration
+    // waits in e2e/auth.spec.ts. `next start` has neither problem.
+    command: process.env.CI ? `npm run start -- --port ${port}` : `npm run dev -- --port ${port}`,
     url: `${origin}/en`,
     reuseExistingServer: !process.env.CI,
     // A cold Turbopack start plus the first compile of /en measured well over

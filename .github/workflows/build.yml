@@ -124,6 +124,22 @@ jobs:
       - name: First-load JS budget
         run: npm run measure
 
+      # Runs against the production build two steps up, not `npm run dev` -
+      # playwright.config.ts switches on CI. These specs render pages and
+      # exercise client-side validation only: nothing creates an account or
+      # writes a row, so the MySQL service above is not involved. BETTER_AUTH_*
+      # are throwaway values for this job alone. They exist so that a missing
+      # variable is not what `next start` discovers first; the auth endpoints
+      # are never called here, and nothing signs a real session with them.
+      - name: Install Playwright's browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end smoke tests (Playwright)
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_SECRET: ci-only-never-used-to-sign-a-real-session
+        run: npm run test:e2e
+
       - name: Package hosting bundle
         if: github.ref == 'refs/heads/main'
         env:
