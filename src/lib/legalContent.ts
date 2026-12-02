@@ -50,6 +50,14 @@ export interface LegalUi {
   placeholderNote: string;
   alsoRead: string;
   backHome: string;
+  /**
+   * The anti-scam promise, in one sentence. It lives here, in the small set of
+   * strings every page already carries, because it has to appear in the footer
+   * of every page — a promise only the disclaimer page makes is one the reader
+   * of a cloned site never sees. The disclaimer page's own highlight reads this
+   * same string, so the two cannot drift apart.
+   */
+  promise: string;
   notFound: {
     eyebrow: string;
     title: string;
@@ -96,6 +104,8 @@ export const legalUi: Record<Locale, LegalUi> = {
     placeholderNote: "Highlighted text in [brackets] is a placeholder that will be completed before launch.",
     alsoRead: "Also read",
     backHome: "Back to home",
+    promise:
+      "LankaSave never asks you for money, for your NIC or bank details, or for a password — and never contacts you first.",
     notFound: {
       eyebrow: "Error 404",
       title: "We couldn't find that page",
@@ -120,6 +130,8 @@ export const legalUi: Record<Locale, LegalUi> = {
     placeholderNote: "[වරහන් තුළ] ඉස්මතු කර ඇති පෙළ, දියත් කිරීමට පෙර සම්පූර්ණ කෙරෙන තාවකාලික පෙළකි.",
     alsoRead: "මෙයද කියවන්න",
     backHome: "මුල් පිටුවට",
+    promise:
+      "LankaSave කිසිදා ඔබගෙන් මුදල්, ඔබේ ජා.හැ. අංකය හෝ බැංකු විස්තර, හෝ මුරපදයක් නොඉල්ලයි — සහ කිසිදා ඔබ හා පළමුව සම්බන්ධ නොවේ.",
     notFound: {
       eyebrow: "දෝෂය 404",
       title: "අපට එම පිටුව සොයා ගත නොහැකි විය",
@@ -144,6 +156,8 @@ export const legalUi: Record<Locale, LegalUi> = {
     placeholderNote: "[அடைப்புக்குறிக்குள்] முன்னிலைப்படுத்தப்பட்ட உரை, வெளியீட்டுக்கு முன் நிரப்பப்படும் இடநிரப்பி ஆகும்.",
     alsoRead: "இதையும் படியுங்கள்",
     backHome: "முகப்புக்குத் திரும்பு",
+    promise:
+      "LankaSave ஒருபோதும் உங்களிடம் பணம், உங்கள் தே.அ.அ. இலக்கம் அல்லது வங்கி விவரங்கள், கடவுச்சொல் கேட்பதில்லை — முதலில் உங்களைத் தொடர்பு கொள்வதும் இல்லை.",
     notFound: {
       eyebrow: "பிழை 404",
       title: "அந்தப் பக்கத்தைக் கண்டுபிடிக்க முடியவில்லை",
@@ -1148,7 +1162,8 @@ export const disclaimerContent: Record<Locale, LegalDocument> = {
       "What LankaSave is, what it is not, and the one promise that lets you tell a fake LankaSave from this one.",
     highlights: [
       "Educational information and calculators. Not financial advice, and not a recommendation to buy anything.",
-      "LankaSave never asks you for money, for your NIC or bank details, or for a password — and never contacts you first.",
+      // The same sentence the footer carries on every page, read from one place.
+      legalUi.en.promise,
       "Every rate shown carries the provider's own source link and the date it was last read. Confirm it with the provider before you act.",
       "The decision, and its consequences, are yours. For advice about your own situation, see a licensed professional.",
     ],
@@ -1220,7 +1235,7 @@ export const disclaimerContent: Record<Locale, LegalDocument> = {
       "LankaSave කුමක්ද, කුමක් නොවේද, සහ ව්‍යාජ LankaSave එකක් මෙයින් වෙන් කර හඳුනාගත හැකි එකම පොරොන්දුව.",
     highlights: [
       "අධ්‍යාපනික තොරතුරු සහ ගණක යන්ත්‍ර. මූල්‍ය උපදෙස් නොවේ, කිසිවක් මිලදී ගැනීමට නිර්දේශයක්ද නොවේ.",
-      "LankaSave කිසිදා ඔබගෙන් මුදල්, ඔබේ ජා.හැ. අංකය හෝ බැංකු විස්තර, හෝ මුරපදයක් නොඉල්ලයි — සහ කිසිදා ඔබ හා පළමුව සම්බන්ධ නොවේ.",
+      legalUi.si.promise,
       "පෙන්වන සෑම අනුපාතයක් සමඟම සැපයුම්කරුගේම මූලාශ්‍ර සබැඳිය සහ එය අවසන් වරට කියවූ දිනය ඇත. ක්‍රියා කිරීමට පෙර සැපයුම්කරු සමඟ තහවුරු කරගන්න.",
       "තීරණය සහ එහි ප්‍රතිවිපාක ඔබේය. ඔබේම තත්වය ගැන උපදෙස් සඳහා බලපත්‍රලාභී වෘත්තිකයෙකු හමුවන්න.",
     ],
@@ -1292,7 +1307,7 @@ export const disclaimerContent: Record<Locale, LegalDocument> = {
       "LankaSave என்ன, என்ன அல்ல, போலியான LankaSave ஒன்றை இதிலிருந்து பிரித்தறியத் தரும் ஒரே உறுதிமொழி.",
     highlights: [
       "கல்வித் தகவலும் கணிப்பான்களும். நிதி ஆலோசனை அல்ல; எதையும் வாங்கும் பரிந்துரையும் அல்ல.",
-      "LankaSave ஒருபோதும் உங்களிடம் பணம், உங்கள் தே.அ.அ. இலக்கம் அல்லது வங்கி விவரங்கள், கடவுச்சொல் கேட்பதில்லை — முதலில் உங்களைத் தொடர்பு கொள்வதும் இல்லை.",
+      legalUi.ta.promise,
       "காட்டப்படும் ஒவ்வொரு வீதத்துடனும் வழங்குநரின் சொந்த மூலாதார இணைப்பும், அது கடைசியாக வாசிக்கப்பட்ட திகதியும் உள்ளது. செயல்படுவதற்கு முன் வழங்குநரிடம் உறுதிப்படுத்துங்கள்.",
       "முடிவும் அதன் விளைவுகளும் உங்களுடையவை. உங்கள் நிலை பற்றிய ஆலோசனைக்கு அனுமதி பெற்ற தொழில்முறை நிபுணரைச் சந்திக்கவும்.",
     ],

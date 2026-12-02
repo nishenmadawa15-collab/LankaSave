@@ -109,6 +109,14 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
         </div>
 
         <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
+          {/*
+            The anti-scam promise, on every page rather than only on /disclaimer.
+            A reader who has landed on a clone of this site will never open our
+            disclaimer page — the clone does not link to it. The one thing that
+            can help them is seeing this sentence wherever they are, so it is
+            set at readable size, not in the fine print below it.
+          */}
+          <p className="mb-5 text-sm font-medium text-white/90">{legal.promise}</p>
           <nav aria-label={info.heading} className="mb-3">
             <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
               <li>
