@@ -121,6 +121,7 @@ const inputBox = "tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-
 export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
+  const typedSinceFocus = useRef(false);
   const [focused, setFocused] = useState(false);
 
   const raw = sanitizeMoney(value.replace(/,/g, ""));
@@ -147,7 +148,15 @@ export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps
         onFocus={(e) => {
           setFocused(true);
           const el = e.currentTarget;
-          requestAnimationFrame(() => el.select());
+          typedSinceFocus.current = false;
+          // Select a frame late, so the browser's own caret placement doesn't
+          // undo it — but only if nothing has been typed in the meantime. A
+          // dropped frame is long enough for a keystroke to land first, and
+          // selecting then makes the next character wipe what was just typed.
+          // That is what turned a 10,000,000 loan into 0 on CI's slow runner.
+          requestAnimationFrame(() => {
+            if (!typedSinceFocus.current) el.select();
+          });
         }}
         onBlur={(e) => {
           setFocused(false);
@@ -158,6 +167,7 @@ export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps
         }}
         onChange={(e) => {
           const el = e.target;
+          typedSinceFocus.current = true;
           pendingCaret.current = significantBefore(el.value, el.selectionStart ?? el.value.length);
           onChange(sanitizeMoney(el.value));
         }}

@@ -55,11 +55,20 @@ test("the retirement calculator recomputes when a year is added", async ({ page 
  * restoration under a busy dev server: the typed digits merged with the default
  * and a Rs 10,000,000 loan became Rs 1,000,000,010,000. Select-all then type is
  * what the caret logic is written for, and it does not race.
+ *
+ * The field is then read back. On 2026-12-01 CI lost keystrokes here — the
+ * select-on-focus frame landed mid-word and the next character replaced
+ * everything typed so far — and the only symptom was five result rows reading
+ * LKR 0.00, which says nothing about which field went wrong. The input regroups
+ * as you type, so compare the digits rather than the formatted string.
  */
 async function enterMoney(field: Locator, value: string) {
   await field.click();
   await field.press("ControlOrMeta+a");
   await field.pressSequentially(value);
+  await expect
+    .poll(async () => (await field.inputValue()).replace(/\D/g, ""))
+    .toBe(value.replace(/\D/g, ""));
 }
 
 /** The payout choice is a label-wrapped radio card; the label is what takes the click. */
