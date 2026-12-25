@@ -18,7 +18,7 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
   // No id on the footer any more: "Methodology" in the nav is a real page
   // (/methodology), not an anchor to this element.
   return (
-    <footer className={`bg-footer relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}>
+    <footer className={`defer-layout bg-footer relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
 

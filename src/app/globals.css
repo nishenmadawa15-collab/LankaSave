@@ -156,6 +156,19 @@ html:lang(ta) :is(h1, h2, h3, h4) {
     linear-gradient(135deg, var(--hero-from), var(--hero-via) 55%, var(--hero-to));
 }
 
+/* Sections below the first screen. The browser skips their layout until they are
+   about to scroll into view. Shaping a whole page of Sinhala held up the first
+   paint of /si by 1.9s on a throttled phone. The size is a stand-in for the
+   scrollbar until the real height is known. Clips overflow, like contain: paint. */
+.defer-layout {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+.defer-layout-short {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
 /* Scroll-in reveals (src/components/motion/Reveal.tsx). <Reveal> sets data-shown
    on itself the first time it enters the viewport; the motion is all here.
    --reveal-y is the slide distance and --reveal-delay the lead-in, both set

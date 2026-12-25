@@ -46,14 +46,14 @@ export default function GuideArticle({
           >
             {ui.backToGuides}
           </Link>
-          <Reveal className="mt-6">
+          <div className="mt-6">
             <h1 className="text-3xl font-extrabold leading-tight sm:text-[2.6rem]">{guide.title}</h1>
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{guide.summary}</p>
             <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
               {minRead}
             </p>
-          </Reveal>
+          </div>
         </div>
       </header>
 
@@ -69,7 +69,7 @@ export default function GuideArticle({
 
         <Reveal stagger={0.08} className="space-y-10">
           {guide.sections.map((section, sectionIndex) => (
-            <section key={sectionIndex}>
+            <section key={sectionIndex} className="defer-layout-short">
               <h2 className="border-l-4 border-gold pl-4 text-xl font-bold text-ink sm:text-2xl">{section.heading}</h2>
               <div className="mt-3 space-y-3">
                 {section.body.map((paragraph, i) => (

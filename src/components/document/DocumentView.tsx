@@ -139,7 +139,7 @@ export default function DocumentView({
 
         <div className="mt-12 space-y-10">
           {doc.sections.map((section, i) => (
-            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`}>
+            <section key={section.id} id={section.id} className="defer-layout-short" aria-labelledby={`${section.id}-heading`}>
               <h2
                 id={`${section.id}-heading`}
                 className="border-l-4 border-gold pl-4 text-xl font-bold text-ink sm:text-2xl"

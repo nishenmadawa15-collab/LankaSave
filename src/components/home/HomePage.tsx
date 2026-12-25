@@ -58,22 +58,24 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
           <HeroSwoosh />
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-32 lg:pt-20">
-            <Reveal stagger={0.1}>
-              <RevealItem>
+            {/* No <Reveal> up here: it hides its content until JavaScript has
+                loaded, and this is the first thing anyone came to read. */}
+            <div>
+              <div>
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur">
                   <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
                   {dict.hero.eyebrow}
                 </p>
-              </RevealItem>
-              <RevealItem>
+              </div>
+              <div>
                 <h1 className="mt-5 text-[2rem] font-bold leading-[1.15] sm:text-5xl lg:text-[3.25rem]">
                   {dict.hero.heading}
                 </h1>
-              </RevealItem>
-              <RevealItem>
+              </div>
+              <div>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{dict.hero.paragraph}</p>
-              </RevealItem>
-              <RevealItem className="mt-8 flex flex-col gap-3 sm:flex-row">
+              </div>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="#calculator"
                   className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-gold px-7 py-3.5 text-base font-bold text-gold-foreground shadow-lg shadow-black/20 transition-all motion-safe:duration-150 hover:bg-gold-hover motion-safe:hover:-translate-y-0.5"
@@ -87,8 +89,8 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                 >
                   {dict.hero.ctaSecondary}
                 </a>
-              </RevealItem>
-              <RevealItem>
+              </div>
+              <div>
                 <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
                   {[dict.hero.trustNoSignup, dict.hero.trustNoBankDetails, "සිංහල · English · தமிழ்"].map((item) => (
                     <li key={item} className="flex items-center gap-2">
@@ -97,15 +99,15 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                     </li>
                   ))}
                 </ul>
-              </RevealItem>
-              <RevealItem>
+              </div>
+              <div>
                 <p className="mt-6 max-w-lg text-xs leading-relaxed text-white/60">{dict.hero.disclaimer}</p>
-              </RevealItem>
-            </Reveal>
+              </div>
+            </div>
 
-            <Reveal delay={0.1} y={32} className="px-2 sm:px-6 lg:px-0">
+            <div className="px-2 sm:px-6 lg:px-0">
               <HeroVisual badgeLine1={dict.hero.liveBadgeLine1} badgeLine2={dict.hero.liveBadgeLine2} />
-            </Reveal>
+            </div>
           </div>
 
           {/* Curved hand-off into the page */}
@@ -120,7 +122,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
         </section>
 
         {/* Calculator */}
-        <section id="calculator" className="py-14 sm:py-20">
+        <section id="calculator" className="defer-layout py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.calculatorSection.heading} lead={dict.calculatorSection.paragraph} />
 
@@ -200,7 +202,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
         </section>
 
         {/* Verified product explorer */}
-        <section id="products" className="bg-surface-sunken py-14 sm:py-20">
+        <section id="products" className="defer-layout bg-surface-sunken py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.products.heading} lead={dict.products.paragraph} />
             <Reveal className="mt-8">
@@ -210,7 +212,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="py-14 sm:py-20">
+        <section id="how-it-works" className="defer-layout py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.howItWorks.heading} lead={dict.howItWorks.paragraph} />
 
@@ -237,7 +239,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
         </section>
 
         {/* Learning guides */}
-        <section id="learning" className="bg-surface-sunken py-14 sm:py-20">
+        <section id="learning" className="defer-layout bg-surface-sunken py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.learning.heading} lead={dict.learning.paragraph} />
 

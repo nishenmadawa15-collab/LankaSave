@@ -12,6 +12,11 @@ import "./globals.css";
 // at small sizes) with Yaldevi for headings. Tamil: Noto Sans Tamil body, Anek Tamil
 // headings. Latin fonts come first in each stack, so Sinhala/Tamil glyphs fall
 // through to the script font while numbers and English stay consistent.
+//
+// Only the Latin font is preloaded. This module serves every language, so a
+// preload here reaches all of them: each page was fetching both scripts, 325 KB,
+// ahead of its own content. Without it the browser fetches a script font when
+// the page has text in that script, which is what unicode-range is for.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
@@ -22,6 +27,7 @@ const notoSinhala = Noto_Sans_Sinhala({
   variable: "--font-noto-sinhala",
   subsets: ["sinhala"],
   display: "swap",
+  preload: false,
 });
 
 const yaldevi = Yaldevi({
@@ -29,18 +35,21 @@ const yaldevi = Yaldevi({
   subsets: ["sinhala"],
   weight: ["500", "600", "700"],
   display: "swap",
+  preload: false,
 });
 
 const notoTamil = Noto_Sans_Tamil({
   variable: "--font-noto-tamil",
   subsets: ["tamil"],
   display: "swap",
+  preload: false,
 });
 
 const anekTamil = Anek_Tamil({
   variable: "--font-anek-tamil",
   subsets: ["tamil"],
   display: "swap",
+  preload: false,
 });
 
 // Titles: pages set a short title ("Privacy policy"); the template adds the brand.

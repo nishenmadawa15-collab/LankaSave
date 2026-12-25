@@ -32,7 +32,7 @@ export default function GuideIndex({
     <div lang={locale === "en" ? undefined : locale}>
       <section className="bg-hero text-white">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
-          <Reveal className="max-w-2xl">
+          <div className="max-w-2xl">
             <span className="block h-1 w-12 rounded-full bg-gold" aria-hidden="true" />
             <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">{ui.learningGuides}</h1>
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">{ui.indexIntro}</p>
@@ -41,7 +41,7 @@ export default function GuideIndex({
                 {ui.reviewNotice}
               </p>
             )}
-          </Reveal>
+          </div>
         </div>
       </section>
 
