@@ -30,6 +30,16 @@ const boc = (row) => String.raw`FIXED DEPOSITS .{0,160}?Effective from (\d+)\.(\
 const numeric = (m) => `Effective ${long(m[1], m[2], m[3])}`;
 const ndb = (fund) => String.raw`As at (\d{4})-(\d+)-(\d+) \| Return YTD \(Non Annualized\).*?NDB Wealth ${fund} (-?\d+\.\d)%`;
 const ndbDate = (m) => `As at ${long(m[3], m[2], m[1])}`;
+const union = String.raw`MONTHS MATURITY % AER % MONTHLY % AER %.*? 12 ${N} ${N} ${N} ${N} .*?Last updated: (\d+/\d+/\d{4})`;
+// 03/11/2026 could be read two ways, so it is repeated and not interpreted.
+const unionDate = (m) => `Last updated ${m[5]}, as the provider writes it`;
+// DFCC draws its table from data in the page's source: a "Nominal" or "Monthly"
+// line, then the AER line that belongs to it.
+const year = `[^}]*"1_year":"${N}%"`;
+const dfcc = (line) =>
+  String.raw`FD Rates 1 year and Below","content":\{"from_date":"(\d{4})-(\d+)-(\d+)T(?:(?!FD Rates 1 year and Above).)*?"category":"${line}"${year}(?:(?!"category").)*"category":"AER"${year}`;
+const isoDate = (m) => `Effective ${long(m[3], m[2], m[1])}`;
+const ndbBank = (line) => String.raw`Fixed Deposits Min\. rate as at (\d{4})-(\d+)-(\d+).*?9 Months.*? 1 year .*?${line} ${N}% ${N}%`;
 
 export const READERS = {
   [`People's Bank|${FD}`]: { find: peoples, rate: 4, aer: 5, date: peoplesDate },
@@ -44,17 +54,26 @@ export const READERS = {
   [`Commercial Bank|${MONTHLY}`]: { find: `12 Months -Interest paid monthly \\(LKR\\) ${N} ${N}`, rate: 1, aer: 2 },
   [`Cargills Bank|${FD}`]: { find: `Fixed Deposits \\(LKR\\).*?1 Year ${N}% ${N}% ${N}% ${N}%`, rate: 1, aer: 2 },
   [`Cargills Bank|${MONTHLY}`]: { find: `Fixed Deposits \\(LKR\\).*?1 Year ${N}% ${N}% ${N}% ${N}%`, rate: 3, aer: 4 },
+  [`Union Bank|${FD}`]: { find: union, rate: 1, aer: 2, date: unionDate },
+  [`Union Bank|${MONTHLY}`]: { find: union, rate: 3, aer: 4, date: unionDate },
+  [`DFCC Bank|${FD}`]: { find: dfcc("Nominal"), rate: 4, aer: 5, date: isoDate },
+  [`DFCC Bank|${MONTHLY}`]: { find: dfcc("Monthly"), rate: 4, aer: 5, date: isoDate },
+  [`NDB Bank|${FD}`]: { find: ndbBank("Interest Payable at Maturity"), rate: 4, aer: 5, date: ndbDate },
+  [`NDB Bank|${MONTHLY}`]: { find: ndbBank("Interest Payable Monthly"), rate: 4, aer: 5, date: ndbDate },
   "NDB Wealth|Money Fund": { find: ndb("Money Fund"), rate: 4, date: ndbDate },
   "NDB Wealth|Money Plus Fund": { find: ndb("Money Plus Fund"), rate: 4, date: ndbDate },
   "NDB Wealth|Growth Fund": { find: ndb("Growth Fund"), rate: 4, date: ndbDate },
 };
 
 /**
- * These banks' servers turn automated readers away, and this script does not
- * pose as a browser to get past that. Their rows are listed for a person to
- * open; products.test.ts fails if nobody has for 90 days.
+ * These banks' servers turn automated readers away. This script does not look
+ * for another way in: their rows are listed for a person to open, and
+ * products.test.ts fails if nobody has for 90 days.
  */
-const BY_HAND = new Set(["NSB", "Commercial Bank", "Cargills Bank"]);
+const BY_HAND = new Set(["NSB", "Commercial Bank", "Cargills Bank", "Union Bank"]);
+
+/** Pages whose figures are in the source as data, not as a table. */
+const IN_SOURCE = new Set(["DFCC Bank"]);
 
 export function pageText(html) {
   return html
@@ -89,20 +108,29 @@ export function writeRow(source, product, next, today) {
   return source.slice(0, at) + row + source.slice(end);
 }
 
+async function fetchText(url, provider) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const html = await response.text();
+  if (!html.trim()) throw new Error("empty page");
+  return IN_SOURCE.has(provider) ? html.replace(/\\+"/g, '"') : pageText(html);
+}
+
 async function main() {
   const file = new URL("../src/lib/products.ts", import.meta.url);
   const { products } = await import(file.href);
   const today = new Date().toISOString().slice(0, 10);
   const pages = new Map();
+  const errors = new Map();
+  const readable = products.filter((p) => p.source && !BY_HAND.has(p.provider));
   await Promise.all(
-    [...new Set(products.flatMap((p) => (p.source && !BY_HAND.has(p.provider) ? p.source.url : [])))].map(async (url) => {
+    [...new Map(readable.map((p) => [p.source.url, p.provider]))].map(async ([url, provider]) => {
       // Twice, because these sites do drop the odd request.
       for (let attempt = 0; attempt < 2 && !pages.has(url); attempt++) {
         try {
-          const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-          if (response.ok) pages.set(url, pageText(await response.text()));
-        } catch {
-          // Reported below as unreadable, once per row.
+          pages.set(url, await fetchText(url, provider));
+        } catch (error) {
+          errors.set(url, String(error.cause?.code ?? error.message).split("\n")[0]);
         }
       }
     })
@@ -122,7 +150,7 @@ async function main() {
     const text = pages.get(product.source.url);
     const next = text && readRow(`${product.provider}|${product.category}`, text);
     if (!next) {
-      unread.push(`- ${name}: ${text ? "row not found, the page has changed" : "page did not load"}. ${product.source.url}`);
+      unread.push(`- ${name}: ${text ? "row not found, the page has changed" : `page did not load (${errors.get(product.source.url)})`}. ${product.source.url}`);
       continue;
     }
     if (next.rate === product.rate && next.aer === product.aer && (!next.date || next.date === product.date)) continue;
