@@ -21,6 +21,14 @@ describe("the rate checker", () => {
     expect(readRow("NDB Wealth|Growth Fund", text)).toMatchObject({ rate: "-8.0%", date: "As at 23 December 2026" });
   });
 
+  it("pairs each DFCC line with its own AER, from the one-year-and-below table", () => {
+    const line = (category: string, year: string) => `"title":"FD Rates 1 year and Below","content":{"category":"${category}","6_month":"9.75%","1_year":"${year}"},"x":null},{`;
+    const text = `"title":"FD Rates 1 year and Below","content":{"from_date":"2026-12-01T02:00:00.000Z"},${line("Nominal", "10.00%")}${line("AER", "10.01%")}${line("Monthly", "9.57%")}${line("AER", "10.02%")}`;
+    const date = "Effective 1 December 2026";
+    expect(readRow(`DFCC Bank|${FD}`, text)).toEqual({ rate: "10.00%", aer: "10.01%", date });
+    expect(readRow(`DFCC Bank|${FD}, monthly interest`, text)).toEqual({ rate: "9.57%", aer: "10.02%", date });
+  });
+
   it("reports nothing rather than guess when the page has changed", () => {
     expect(readRow(`NSB|${FD}`, "Our rates have moved")).toBeNull();
     expect(readRow(`Commercial Bank|${FD}`, "12 Months -Interest at maturity (LKR) 92.04 92.04")).toBeNull();

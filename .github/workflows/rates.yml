@@ -1,15 +1,14 @@
 # Compares published rates with the providers' own pages and opens a pull request
 # when one has moved. Run it by hand: Actions > "Refresh rates" > Run workflow.
 #
-# Not on a schedule: from GitHub's machines only People's Bank and NDB Wealth
-# load (first run, 2026-12-25). The weekly check runs on the owner's computer,
-# where `npm run rates` also reaches Seylan and Bank of Ceylon.
+# Not on a schedule: some banks do not answer GitHub's machines, so the weekly
+# check runs on the owner's computer (`npm run rates`).
 #
 # Merging that pull request is the approval: it updates the live site. Nothing
 # reaches the site without it.
 #
-# Needs one repository setting: Settings > Actions > General > "Allow GitHub
-# Actions to create and approve pull requests".
+# If Settings > Actions > General does not allow Actions to create pull requests,
+# the run's summary carries a link that opens one in a tap instead.
 name: Refresh rates
 
 on:
@@ -51,7 +50,8 @@ jobs:
           if [ -n "$(gh pr list --head rates-refresh --state open --json number --jq '.[0].number')" ]; then
             gh pr edit rates-refresh --body-file "$REPORT"
           else
-            gh pr create --head rates-refresh --base main --title "Rates have moved" --body-file "$REPORT"
+            gh pr create --head rates-refresh --base main --title "Rates have moved" --body-file "$REPORT" ||
+              echo "### [Open the pull request for these changes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...rates-refresh?expand=1)" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Fail if a page could not be read, so GitHub emails about it
         env:
