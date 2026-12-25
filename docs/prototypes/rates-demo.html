@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate table prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#e6efea; --ink-muted:#9db1a8; --surface:#0a1411; --surface-card:#111e1a;
+    --surface-sunken:#0d1915; --accent-soft:#15322a; --primary:#34c38f;
+    --primary-hover:#52d6a4; --border-soft:#223731; --gold:#f6c453;
+    --hero-from:#043a2b; --hero-via:#0a6b4b; --neg:#ff8a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface);color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 72px}
+  .proto{background:var(--gold);color:#241a00;font-size:12px;font-weight:700;
+    text-align:center;padding:7px 16px;letter-spacing:.01em}
+  header{background:linear-gradient(135deg,var(--hero-from),var(--hero-via));
+    padding:34px 0 30px;margin-bottom:-26px}
+  h1{margin:0 0 6px;font-size:clamp(23px,4.4vw,32px);letter-spacing:-.02em}
+  .sub{margin:0;color:#cfe6da;font-size:14px;max-width:62ch;line-height:1.55}
+
+  .panel{background:var(--surface-card);border:1px solid var(--border-soft);
+    border-radius:16px;padding:18px;margin-bottom:14px}
+
+  /* ---- controls ---- */
+  .ctrls{display:grid;gap:16px;grid-template-columns:minmax(210px,260px) 1fr;align-items:start}
+  @media(max-width:720px){.ctrls{grid-template-columns:1fr}}
+  label.lbl{display:block;font-size:12px;font-weight:700;color:var(--ink-muted);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+  .amt{display:flex;align-items:center;gap:8px;background:var(--surface-sunken);
+    border:1px solid var(--border-soft);border-radius:11px;padding:10px 12px}
+  .amt span{font-size:11px;font-weight:700;color:var(--primary);background:var(--accent-soft);
+    padding:3px 7px;border-radius:6px}
+  .amt input{flex:1;min-width:0;background:none;border:0;color:var(--ink);
+    font:600 18px/1 "Plus Jakarta Sans",sans-serif;outline:none;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:var(--surface-sunken);border:1px solid var(--border-soft);color:var(--ink-muted);
+    border-radius:999px;padding:7px 13px;font:600 13px/1 inherit;cursor:pointer;transition:.14s}
+  .chip:hover{border-color:var(--primary)}
+  .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#03140d}
+  .hint{margin:9px 0 0;font-size:12.5px;color:var(--ink-muted);line-height:1.5}
+
+  /* ---- hero answer ---- */
+  .answer{background:linear-gradient(135deg,var(--accent-soft),var(--surface-card));
+    border:1px solid var(--primary);border-radius:16px;padding:20px;margin-bottom:14px}
+  .answer .eyebrow{font-size:11.5px;font-weight:700;color:var(--primary);
+    text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px}
+  .big{font-size:clamp(27px,5.6vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.08}
+  .big small{display:block;font-size:14px;font-weight:600;color:var(--ink-muted);
+    letter-spacing:0;margin-top:7px;line-height:1.5}
+  .delta{margin:12px 0 0;font-size:14px;line-height:1.55;color:var(--ink)}
+  .delta b{color:var(--gold)}
+
+  /* ---- table ---- */
+  table{width:100%;border-collapse:collapse}
+  thead th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-muted);padding:0 10px 10px;font-weight:700;white-space:nowrap}
+  thead th.num{text-align:right}
+  tbody tr{border-top:1px solid var(--border-soft)}
+  tbody td{padding:14px 10px;vertical-align:top;font-size:14px}
+  td.num{text-align:right;white-space:nowrap}
+  .prov{font-weight:700;font-size:15px}
+  .cat{color:var(--ink-muted);font-size:12.5px;margin-top:3px}
+  .rate{font-size:19px;font-weight:800}
+  .rate.down{color:var(--neg)}
+  .yield{font-weight:700;font-size:16px}
+  .per{color:var(--ink-muted);font-size:12px;margin-top:2px}
+  .best{display:inline-block;background:var(--gold);color:#241a00;font-size:10.5px;
+    font-weight:800;padding:2px 7px;border-radius:5px;margin-left:7px;vertical-align:2px}
+
+  .srcbtn{background:var(--surface-sunken);border:1px solid var(--border-soft);color:var(--ink-muted);
+    border-radius:8px;padding:5px 9px;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap}
+  .srcbtn:hover{border-color:var(--primary);color:var(--primary)}
+  .pop{margin-top:9px;background:var(--surface-sunken);border:1px solid var(--border-soft);
+    border-radius:11px;padding:12px;font-size:12.5px;line-height:1.6;max-width:340px}
+  .pop dt{color:var(--ink-muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    font-weight:700;margin-top:7px}
+  .pop dt:first-child{margin-top:0}
+  .pop dd{margin:2px 0 0}
+  .pop a{color:var(--primary)}
+  .unver{color:var(--gold);font-size:12.5px;font-weight:600}
+
+  .note{margin:16px 0 0;padding:14px;background:var(--surface-sunken);
+    border-left:3px solid var(--gold);border-radius:0 10px 10px 0;font-size:13px;line-height:1.6;
+    color:var(--ink-muted)}
+  .note b{color:var(--ink)}
+  @media(max-width:700px){
+    thead{display:none}
+    tbody tr{display:block;padding:14px 0}
+    tbody td{display:flex;justify-content:space-between;gap:14px;padding:4px 0;text-align:right}
+    tbody td.stack{display:block;text-align:left;margin-bottom:6px}
+    td.num{text-align:right}
+    td::before{content:attr(data-l);color:var(--ink-muted);font-size:12px;font-weight:600;
+      text-align:left;flex-shrink:0}
+    .pop{max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="proto">PROTOTYPE — real LankaSave data, 6 products. Interaction only; nothing here is saved.</div>
+
+<header><div class="wrap">
+  <h1>What would this actually pay you?</h1>
+  <p class="sub">The same six verified products the site already carries — shown as an instrument you drive rather than a table you read.</p>
+</div></header>
+
+<div class="wrap">
+
+  <div class="panel">
+    <div class="ctrls">
+      <div>
+        <label class="lbl" for="amt">Amount you would deposit</label>
+        <div class="amt"><span>LKR</span><input id="amt" inputmode="numeric" value="1,000,000"></div>
+      </div>
+      <div>
+        <label class="lbl">How to show the rate</label>
+        <div class="chips">
+          <button class="chip" id="tax" aria-pressed="true">After 10% withholding tax</button>
+          <button class="chip" id="aer" aria-pressed="false">AER, not listed rate</button>
+          <button class="chip" id="fd" aria-pressed="true">Fixed deposits only</button>
+        </div>
+        <p class="hint" id="hint"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="answer">
+    <div class="eyebrow">Best for your money</div>
+    <div class="big" id="headline">—<small id="headsub"></small></div>
+    <p class="delta" id="delta"></p>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Provider</th><th class="num">Rate</th><th class="num">A year on your money</th><th>Where it came from</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <p class="note" id="aernote"></p>
+  </div>
+
+  <p class="note"><b>What this prototype cannot fix.</b> LankaRates lists 85 products across 54 institutions and seven tenures. That gap is data collection, not design — no layout change closes it. What the layout can do is make six verified, explained products more useful than fifty-four unexplained ones.</p>
+</div>
+
+<script>
+const P=[
+ {p:"People's Bank",c:"Fixed deposit · 12-month LKR",k:"fd",r:8.50,b:"Annual rate and AER; paid at maturity",
+  d:"Effective 9 June 2026",n:"Standard FD minimum LKR 5,000.",
+  u:"https://www.peoplesbank.lk/interest-rates/",ch:"18 November 2026"},
+ {p:"Seylan Bank",c:"Fixed deposit · 12-month LKR",k:"fd",r:10.00,b:"Annual rate and AER; paid at maturity",
+  d:"Effective 21 October 2026",n:"Standard minimum not stated for this term — verify with provider.",
+  u:"https://www.seylan.lk/interest-rates",ch:"18 November 2026"},
+ {p:"NSB",c:"Fixed deposit · 12-month LKR",k:"fd",r:7.25,b:"Annual rate and effective rate; paid at maturity",
+  d:"Effective 2 June 2026",n:"Minimum LKR 1,000.",
+  u:"https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates",ch:"18 November 2026"},
+ {p:"NDB Wealth",c:"Money Fund",k:"mm",r:7.3,b:"Historical YTD, non-annualized",
+  d:"As at 17 November 2026",n:"Variable fund return, not a contracted deposit rate.",
+  u:"https://www.ndbwealth.com/",ch:"18 November 2026"},
+ {p:"NDB Wealth",c:"Money Plus Fund",k:"mm",r:7.4,b:"Historical YTD, non-annualized",
+  d:"As at 17 November 2026",n:"Verify fund minimum, fees and redemption terms.",
+  u:"https://www.ndbwealth.com/",ch:"18 November 2026"},
+ {p:"NDB Wealth",c:"Growth Fund",k:"gr",r:-4.3,b:"Historical YTD, non-annualized",
+  d:"As at 17 November 2026",n:"Evidence that growth investments can lose value.",
+  u:"https://www.ndbwealth.com/",ch:"18 November 2026"}];
+
+const $=s=>document.querySelector(s), on=(e,f)=>e.addEventListener('click',f);
+const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+const S={tax:true,aer:false,fd:true,amt:1000000};
+
+function toggle(id,key){const b=$('#'+id);on(b,()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);render();});}
+toggle('tax','tax');toggle('aer','aer');toggle('fd','fd');
+
+$('#amt').addEventListener('input',e=>{
+  const raw=e.target.value.replace(/\D/g,'');
+  S.amt=raw?parseInt(raw,10):0;
+  const pos=e.target.selectionStart, before=e.target.value.length;
+  e.target.value=raw?parseInt(raw,10).toLocaleString('en-US'):'';
+  const after=e.target.value.length;
+  e.target.setSelectionRange(Math.max(0,pos+after-before),Math.max(0,pos+after-before));
+  render();
+});
+
+function render(){
+  const list=P.filter(x=>S.fd?x.k==='fd':true);
+  const rate=x=>S.tax&&x.k==='fd'?x.r*0.9:x.r;          // WHT applies to deposit interest
+  const earn=x=>S.amt*rate(x)/100;
+  const sorted=[...list].sort((a,b)=>earn(b)-earn(a));
+  const top=sorted[0], bottom=sorted[sorted.length-1];
+
+  $('#rows').innerHTML=sorted.map((x,i)=>{
+    const y=earn(x), neg=y<0;
+    return `<tr>
+      <td class="stack"><div class="prov">${x.p}${i===0&&sorted.length>1?'<span class="best">BEST</span>':''}</div>
+        <div class="cat">${x.c}</div></td>
+      <td class="num" data-l="Rate"><div class="rate${neg?' down':''}">${rate(x).toFixed(2)}%</div>
+        <div class="per">${S.tax&&x.k==='fd'?'after 10% tax':'as listed'}</div></td>
+      <td class="num" data-l="A year on your money"><div class="yield${neg?' down':''}">
+        ${neg?'−':''}LKR ${money(Math.abs(y))}</div><div class="per">on LKR ${money(S.amt)}</div></td>
+      <td data-l="Source"><button class="srcbtn" data-i="${i}"
+        aria-label="Source details for ${x.p} ${x.c}. Last checked ${x.ch}.">Source details</button>
+        <div class="pop" id="pop${i}" hidden>
+          <dl><dt>Last checked</dt><dd>${x.ch}</dd>
+          <dt>Provider states</dt><dd>${x.d}</dd>
+          <dt>Basis</dt><dd>${x.b}</dd>
+          <dt>Conditions</dt><dd>${x.n}</dd></dl>
+          <p style="margin:10px 0 0"><a href="${x.u}" target="_blank" rel="noopener noreferrer">View the provider's own page →</a></p>
+        </div></td></tr>`;}).join('');
+
+  document.querySelectorAll('.srcbtn').forEach(b=>on(b,()=>{
+    const el=$('#pop'+b.dataset.i); el.hidden=!el.hidden;}));
+
+  if(top){
+    const y=earn(top), d=y-earn(bottom);
+    $('#headline').innerHTML=`${rate(top).toFixed(2)}% at ${top.p}
+      <small>about LKR ${money(y)} a year on LKR ${money(S.amt)}${S.tax?', after tax':''}</small>`;
+    $('#delta').innerHTML=sorted.length>1&&d>0
+      ? `That is <b>LKR ${money(d)} more a year</b> than the lowest here — the same money, the same year.`
+      : 'Add another product to compare.';
+  }
+
+  $('#hint').textContent = S.tax
+    ? 'Deposit interest is taxed at 10%, so a listed 10.00% credits 9.00%. No comparison site in Sri Lanka shows this.'
+    : 'Showing listed rates. Turn tax back on to see what actually reaches you.';
+
+  $('#aernote').innerHTML = S.aer
+    ? `<b>AER is the same as the listed rate for all three of these.</b> Every one is paid at maturity, so there is nothing to compound part-way through. The toggle changes a number only once a monthly-payout product is listed — and saying so is more useful than a switch that silently does nothing.`
+    : `<b>Why an AER switch matters.</b> A monthly-payout 11% and a maturity 11% are not the same money. The table above is maturity-paid throughout, so the two agree today — turn the switch on to see that stated rather than assumed.`;
+}
+render();
+</script>
+</body>
+</html>
