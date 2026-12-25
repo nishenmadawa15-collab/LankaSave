@@ -6,6 +6,29 @@ import { HeroSaver } from "@/components/home/HomeIslands";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locale";
 
+/** How many discs make a coin's edge. Enough that no gap shows side on. */
+const EDGE = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+
+/**
+ * A coin with two faces and a real edge, so it can turn. It spins in from the
+ * till as the page opens, once, then rests at the angle given: anything that
+ * kept moving would need a pause button beside it (WCAG 2.2.2).
+ */
+function Coin({ className, depth, x, y, z }: { className: string; depth: number; x: number; y: number; z: number }) {
+  const rest = { "--depth": `${depth}px`, "--from-x": depth === -34 ? "150%" : "-150%", "--rx": `${x}deg`, "--ry": `${y}deg`, "--rz": `${z}deg` } as CSSProperties;
+  return (
+    <div className={`till-layer absolute ${className}`} style={rest}>
+      <div className="coin-3d">
+        {EDGE.map((step) => (
+          <span key={step} style={{ transform: `translateZ(${step}px)` }} />
+        ))}
+        <img src="/images/coin-face.webp" alt="" width={220} height={225} style={{ transform: "translateZ(5px)" }} />
+        <img src="/images/coin-face.webp" alt="" width={220} height={225} style={{ transform: "rotateY(180deg) translateZ(5px)" }} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * A kataya, the clay till Sri Lankan children save coins in, with a slider that
  * feeds it. The renders were made in Figma ("LankaSave 3D redesign").
@@ -27,12 +50,8 @@ export default function HeroVisual({
         <div className="absolute -inset-x-[45%] -top-[5%] bottom-[-15%] bg-[radial-gradient(closest-side,rgb(246_185_59/0.26),transparent)]" />
         <div className="absolute -bottom-[3%] left-[14%] h-[9%] w-[72%] rounded-[50%] bg-black/45 blur-lg" />
 
-        <div className="till-layer absolute -left-[36%] top-[34%] w-[25%]" style={{ "--depth": "-34px" } as CSSProperties}>
-          <img src="/images/coin-tilt.webp" alt="" width={200} height={205} className="w-full" />
-        </div>
-        <div className="till-layer absolute -right-[27%] top-[14%] w-[13%]" style={{ "--depth": "-18px" } as CSSProperties}>
-          <img src="/images/coin-edge.webp" alt="" width={110} height={254} className="w-full" />
-        </div>
+        <Coin className="-left-[38%] top-[34%] w-[25%]" depth={-34} x={-14} y={-38} z={-18} />
+        <Coin className="-right-[32%] top-[12%] w-[21%]" depth={-18} x={10} y={58} z={8} />
 
         <div className="till-body relative">
           <img
@@ -49,9 +68,7 @@ export default function HeroVisual({
           <div id="hero-coin-drop" className="absolute bottom-[70.6%] left-[37.5%] top-[-40%] w-[24%] overflow-hidden" />
         </div>
 
-        <div className="till-layer absolute -right-[30%] bottom-[6%] w-[31%]" style={{ "--depth": "46px" } as CSSProperties}>
-          <img src="/images/coin-face.webp" alt="" width={220} height={225} className="w-full drop-shadow-xl" />
-        </div>
+        <Coin className="-right-[32%] bottom-[6%] w-[31%]" depth={46} x={-8} y={-16} z={6} />
       </div>
 
       <div className="mt-7">
