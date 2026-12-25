@@ -9,12 +9,9 @@
 // mis-typed secret cannot lock anyone out. Turning 2FA on or off, and reissuing
 // backup codes, all re-enter the password.
 //
-// ponytail: the setup step shows the otpauth:// URI as text to paste into an
-// authenticator app instead of rendering a QR code. Ceiling: no scan-with-the-
-// camera setup, which is the way most people expect to do this. Upgrade path:
-// render the same URI as a QR code — a small local SVG encoder inside this
-// already code-split chunk, so /account's first-load budget is unaffected and
-// no new dependency is needed (the secret is already in the URI).
+// The QR code is drawn in this browser from that URI, never by an image service:
+// the URI holds the secret. The encoder is imported only when someone enrols, so
+// no other visit downloads it.
 
 import { useState, type FormEvent } from "react";
 import { downloadTextFile } from "@/lib/exportPlan";
@@ -114,6 +111,16 @@ function BackupCodes({ codes, heading, body }: { codes: string[]; heading: strin
   );
 }
 
+/** Null when the encoder cannot load; the setup key below it still works. */
+async function qrDataUrl(uri: string): Promise<string | null> {
+  try {
+    const { toDataURL } = await import("qrcode");
+    return await toDataURL(uri, { width: 448 });
+  } catch {
+    return null;
+  }
+}
+
 function EnrolTwoFactor({ user }: { user: AccountUser }) {
   const dict = useDictionary();
   const a = dict.account;
@@ -123,7 +130,7 @@ function EnrolTwoFactor({ user }: { user: AccountUser }) {
   const [step, setStep] = useState<"closed" | "password" | "confirm">("closed");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [setup, setSetup] = useState<{ uri: string; codes: string[] } | null>(null);
+  const [setup, setSetup] = useState<{ qr: string | null; key: string; codes: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -145,19 +152,26 @@ function EnrolTwoFactor({ user }: { user: AccountUser }) {
     }
     setBusy(true);
     const result = await runAuthFor(() => authClient.twoFactor.enable({ password }));
-    setBusy(false);
     // Keep the password out of memory for the rest of the flow either way.
     setPassword("");
     if (!result.ok) {
+      setBusy(false);
       setError(messageFor(result.kind));
       return;
     }
     const data = result.data as { totpURI?: string; backupCodes?: string[] };
     if (!data.totpURI) {
+      setBusy(false);
       setError(t.error);
       return;
     }
-    setSetup({ uri: data.totpURI, codes: data.backupCodes ?? [] });
+    const qr = await qrDataUrl(data.totpURI);
+    setBusy(false);
+    setSetup({
+      qr,
+      key: new URL(data.totpURI).searchParams.get("secret") ?? "",
+      codes: data.backupCodes ?? [],
+    });
     setStep("confirm");
   }
 
@@ -221,15 +235,19 @@ function EnrolTwoFactor({ user }: { user: AccountUser }) {
       <div>
         <h4 className="text-sm font-bold text-ink">{t.setupHeading}</h4>
         <p className="mt-1 text-sm text-ink-muted">{t.setupBody}</p>
+        {setup?.qr && (
+          // eslint-disable-next-line @next/next/no-img-element -- a data: URL has nothing for next/image to optimise
+          <img src={setup.qr} alt={t.qrAlt} width={224} height={224} className="my-4 rounded-xl border border-border" />
+        )}
         <TextField
-          label={t.uriLabel}
-          name="totp-uri"
+          label={t.keyLabel}
+          name="totp-key"
           readOnly
-          value={setup?.uri ?? ""}
+          value={setup?.key ?? ""}
           onFocus={(event) => event.currentTarget.select()}
           spellCheck={false}
           autoComplete="off"
-          help={t.uriHelp}
+          help={t.keyHelp}
         />
       </div>
 

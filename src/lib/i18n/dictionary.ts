@@ -724,8 +724,9 @@ export interface AccountDictionary {
     enabling: string;
     setupHeading: string;
     setupBody: string;
-    uriLabel: string;
-    uriHelp: string;
+    qrAlt: string;
+    keyLabel: string;
+    keyHelp: string;
     codesHeading: string;
     codesBody: string;
     codesDownload: string;

@@ -213,9 +213,10 @@ const enAccount: AccountDictionary = {
     enabling: "Setting up…",
     setupHeading: "1. Add LankaSave to your authenticator app",
     setupBody:
-      "In your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis and others all work), choose to add an account by setup key or link, then paste this in:",
-    uriLabel: "Setup link",
-    uriHelp: "Tap the box to select the whole link, then copy it. Don't share it with anyone.",
+      "In your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis and others all work), choose to add an account and scan this code. If the app is on this same phone, enter the setup key instead.",
+    qrAlt: "QR code for adding LankaSave to an authenticator app. The setup key below does the same job.",
+    keyLabel: "Setup key",
+    keyHelp: "Tap the box to select the whole key, then copy it. Don't share the code or the key with anyone.",
     codesHeading: "2. Save your backup codes",
     codesBody:
       "Each code signs you in once if you lose your phone. Keep them somewhere safe and private — this is the only time we can show them to you.",
