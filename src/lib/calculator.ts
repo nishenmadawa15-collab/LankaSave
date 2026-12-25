@@ -2,12 +2,14 @@
 // Pure functions, no React/DOM — keeps the math independently testable
 // against month-by-month iteration per the section 12 acceptance checks.
 
+import { roundToCents } from "./money";
+
 const MAX_MONTHS_SEARCH = 1200; // 100-year practical search cap
 
-/** Round a money amount to the nearest cent, avoiding float drift across compounding/summation. */
-export function roundToCents(amount: number): number {
-  return Math.round((amount + Number.EPSILON) * 100) / 100;
-}
+// Rounding and rupee formatting live in ./money so a component can format an
+// amount without also shipping everything below it. Re-exported here because
+// most of the site has always imported them from this module.
+export { formatLKR, roundToCents } from "./money";
 
 export interface CalculationInputs {
   targetAmount: number;
@@ -112,30 +114,6 @@ export function formatMonthsAsYears(months: number): string {
   if (y === 0) return `${m} month${m === 1 ? "" : "s"}`;
   if (m === 0) return `${y} year${y === 1 ? "" : "s"}`;
   return `${y}y ${m}m`;
-}
-
-/**
- * How each language writes the rupee. `LKR` is what Intl gives for en-LK and
- * what this site's English has always shown; `රු.` and `ரூ.` are what Sri Lankan
- * banks print on their own Sinhala and Tamil pages (People's Bank's Sinhala
- * tariff sheets, for one), so a Sinhala reader was previously seeing `LKR` in
- * the figures and `රු.` in the prose beside them.
- */
-const RUPEE: Record<string, string> = { en: "LKR", si: "රු.", ta: "ரூ." };
-
-/**
- * The digits are grouped the Sri Lankan way in every language: Intl's own
- * `ta-LK` and `ta` formats group in lakhs (`12,34,567.89`), which is Indian
- * convention and wrong on a rupee amount here. So the number is formatted once
- * with en-LK and the language's own symbol is put in front of it.
- */
-export function formatLKR(amount: number, locale: string = "en"): string {
-  if (!Number.isFinite(amount)) return "—";
-  const digits = new Intl.NumberFormat("en-LK", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(roundToCents(amount));
-  return `${RUPEE[locale] ?? RUPEE.en} ${digits}`;
 }
 
 export interface ProjectionPoint {

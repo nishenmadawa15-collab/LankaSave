@@ -68,6 +68,26 @@ describe("product provenance", () => {
     ).toEqual([]);
   });
 
+  it("gives every deposit the AER and the term the rupee ranking needs", () => {
+    // Both are read off the provider's own page, and without them a deposit row
+    // cannot be priced or shown on the AER basis — it would render as an absence
+    // on a page whose whole claim is that the figures are there and sourced.
+    for (const product of products.filter((p) => p.kind === "fixed-deposit")) {
+      const label = `${product.provider} — ${product.category}`;
+      expect(product.aer, `${label}: published AER`).toMatch(/^-?\d+(\.\d+)?%$/);
+      expect(product.termMonths, `${label}: term in months`).toBeGreaterThan(0);
+    }
+  });
+
+  it("claims no AER for a product that has none", () => {
+    // A unit trust's past period return is not an annual equivalent rate. Copying
+    // it into the AER field would relabel one measure as another, which is the
+    // single thing the AER toggle exists to prevent.
+    for (const product of products.filter((p) => p.kind !== "fixed-deposit")) {
+      expect(product.aer, `${product.provider} — ${product.category}`).toBeUndefined();
+    }
+  });
+
   it("keeps the effective date as its own fact, separate from the check", () => {
     // "Effective on" and "we checked on" are different things; every row still
     // states the first, whether or not anyone has verified the second.

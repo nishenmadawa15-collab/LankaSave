@@ -384,13 +384,52 @@ const en: Dictionary = {
     colRate: "Rate",
     colBasis: "Basis",
     colDate: "Date",
+    colReturn: "A year on your money",
+    colSource: "Where it came from",
     verifiedOn: "Verified on {date}",
+    verifiedOnLabel: "Last checked",
     sourceLink: "View source",
     sourceAria: "Rate source for {provider}, on the provider's own site",
     sourceMissing: "Source not verified",
+    sourceDetails: "Source details",
+    sourceDetailsAria: "Source details for {provider}, {category}. Last checked {date}.",
+    conditions: "Conditions",
+    snapshotChecked: "Oldest check in this table: {date}.",
+    methodologyLink: "How these rates are checked",
+
+    amountLabel: "Amount you would deposit",
+    amountHelp: "Whole rupees. The table re-orders by what each one pays on this.",
+    netOfTax: "After 10% withholding tax",
+    aerToggle: "Show AER, not the listed rate",
+    taxOnHint:
+      "Deposit interest is taxed at 10% before it reaches you, and these rupee figures apply the deduction as a bank does — when the interest is credited — because taking 10% off a maturity total is not the same arithmetic. It is not applied to the NDB Wealth rows: a unit trust is a pass-through rather than deposit interest, so what a holder pays depends on the fund's certificate of income, not on a deduction at source.",
+    taxOffHint:
+      "Showing what each product earns before tax. Turn the deduction back on to see what actually reaches you.",
+    aerOnHint:
+      "Every product here is paid at maturity and every provider publishes an AER equal to its listed rate, so this switch moves no number today — which is worth saying plainly rather than shipping a control that silently does nothing. It will change a figure the day a monthly-payout product is listed, because a monthly-payout 11% and a maturity 11% are not the same money.",
+    aerOnHintDiffers:
+      "AER, as each provider publishes it. Where a provider publishes none — a fund's past return is not an AER — the row says so instead of reusing its listed rate under another heading.",
+    aerOffHint:
+      "Showing each rate as the provider lists it. A monthly-payout rate and a maturity rate are not comparable like for like; AER is the figure that makes them so.",
+
+    bestBadge: "Best",
+    leadEyebrow: "Best for your money",
+    leadHeadline: "{amount} at {provider}.",
+    leadDetailNet: "That is {pct} a year on {principal}, after the 10% withholding tax.",
+    leadDetailGross: "That is {pct} a year on {principal}, before tax.",
+    leadGap: "It is {amount} more a year than the lowest row shown — the same money, the same year.",
+    leadUnavailable: "Enter an amount to rank these by what they would pay you.",
+
+    rateUnavailable: "No AER published",
+    returnUnavailable: "Not priced",
+    returnNoteTaxed: "after 10% tax, left to maturity",
+    returnNoteGross: "before tax, left to maturity",
+    returnNoteFund: "past period return on this amount — not a forecast",
+    empty: "No product in this snapshot matches that filter.",
+
     heading: "Verified product snapshot",
     paragraph:
-      "A limited source snapshot, checked 4 October 2026 — not an exhaustive ranking of Sri Lanka's savings and investment market. An effective date is distinct from the date a page was checked. Always confirm current rates and conditions with the provider before investing.",
+      "A limited source snapshot — not an exhaustive ranking of Sri Lanka's savings and investment market. An effective date is distinct from the date a page was checked. Always confirm current rates and conditions with the provider before investing.",
   },
   howItWorks: {
     heading: "How planning works",
