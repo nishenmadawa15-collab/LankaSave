@@ -112,6 +112,7 @@ async function fetchText(url, provider) {
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const html = await response.text();
+  if (!html.trim()) throw new Error("empty page");
   return IN_SOURCE.has(provider) ? html.replace(/\\+"/g, '"') : pageText(html);
 }
 
