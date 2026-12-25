@@ -40,3 +40,21 @@ test("the first press of Next on an empty step moves focus to what is wrong", as
   // Once, not twice: the summary used to be focused before it existed.
   await expect(page.getByRole("alert").filter({ hasText: "Please fix the following" })).toBeFocused();
 });
+
+test("typing straight after clicking an amount replaces it", async ({ page }) => {
+  await page.goto("/en");
+  const target = page.getByLabel("Target amount");
+  await expect(target).toHaveValue("1,000,000.00");
+  await target.click();
+  await page.keyboard.type("2500000");
+  await expect(target).toHaveValue("2,500,000");
+
+  // A second click is for placing the caret, so it must not select everything.
+  await target.click();
+  expect(await target.evaluate((el: HTMLInputElement) => el.selectionStart === el.selectionEnd)).toBe(true);
+
+  await target.blur();
+  await target.fill("300000");
+  await target.blur();
+  await expect(target).toHaveValue("300,000.00");
+});

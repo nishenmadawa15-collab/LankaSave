@@ -124,11 +124,19 @@ const inputBox = "tabular-nums min-h-11 w-full min-w-0 bg-transparent px-3 text-
 export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
-  const typedSinceFocus = useRef(false);
+  const selectOnClick = useRef(false);
   const [focused, setFocused] = useState(false);
 
   const raw = sanitizeMoney(value.replace(/,/g, ""));
   const display = focused ? groupMoney(raw) : raw === "" ? "" : groupMoney(fixMoney(raw));
+
+  // Focusing selects the amount, so typing replaces it. This runs in the same
+  // turn as the focus event, after the commas and cents have been re-rendered:
+  // waiting a frame let quick typing land first, and 2,500,000 typed over
+  // 1,000,000 was added to the end of it instead.
+  useLayoutEffect(() => {
+    if (focused) inputRef.current?.select();
+  }, [focused]);
 
   // Keep the caret next to the same digit after commas are inserted or removed.
   useLayoutEffect(() => {
@@ -148,18 +156,16 @@ export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps
         autoComplete="off"
         placeholder="0.00"
         value={display}
-        onFocus={(e) => {
+        onFocus={() => {
           setFocused(true);
+          selectOnClick.current = true;
+        }}
+        // The click that brought the focus also drops a caret, undoing the
+        // selection. Put it back once; later clicks place the caret as usual.
+        onClick={(e) => {
           const el = e.currentTarget;
-          typedSinceFocus.current = false;
-          // Select a frame late, so the browser's own caret placement doesn't
-          // undo it — but only if nothing has been typed in the meantime. A
-          // dropped frame is long enough for a keystroke to land first, and
-          // selecting then makes the next character wipe what was just typed.
-          // That is what turned a 10,000,000 loan into 0 on CI's slow runner.
-          requestAnimationFrame(() => {
-            if (!typedSinceFocus.current) el.select();
-          });
+          if (selectOnClick.current && el.selectionStart === el.selectionEnd) el.select();
+          selectOnClick.current = false;
         }}
         onBlur={(e) => {
           setFocused(false);
@@ -170,7 +176,7 @@ export function CurrencyInput({ value, onChange, id, ...rest }: SimpleInputProps
         }}
         onChange={(e) => {
           const el = e.target;
-          typedSinceFocus.current = true;
+          selectOnClick.current = false;
           pendingCaret.current = significantBefore(el.value, el.selectionStart ?? el.value.length);
           onChange(sanitizeMoney(el.value));
         }}
