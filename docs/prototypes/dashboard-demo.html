@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LankaSave dashboard demo</title>
+<meta name="claude:search" content="A clickable prototype of a personal money dashboard in Sinhala, with sample data. It shows how much can be spent per day until the next salary, a projected balance chart with a today marker, upcoming bills, and savings goals drawn as clay tills that fill with gold coins. A budgeting and savings goal app mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Yaldevi:wght@600;700&display=swap">
+<!-- Prototype only: sample data, nothing is saved or sent. The images are the
+     site's own, public/images/*, published beside this file under images/. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f5,#0c1512);--card:light-dark(#fff,#13201b);--ink:light-dark(#10201b,#eaf3ee);--mute:light-dark(#52645d,#a3b8af);--line:light-dark(#dfe7e2,#263a32);--edge:light-dark(#7b8f86,#6d877b);--green:light-dark(#0b7a55,#35c48d);--on:light-dark(#fff,#06170f);--soft:light-dark(#e3f3ea,#173227);--red:light-dark(#b4322a,#ff9d94);--gold:#f6b93b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans","Noto Sans Sinhala",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Yaldevi,"Noto Sans Sinhala",sans-serif;line-height:1.25;margin:0}
+h2{font-size:28px}h3{font-size:18px}p{margin:0}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}
+.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;min-height:46px;border-radius:12px}
+button{cursor:pointer;border:0;padding:8px 18px;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{width:100%;padding:8px 12px;border:1px solid var(--edge);background:var(--card);color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px}
+
+.hero{background:linear-gradient(135deg,#043a2b,#0a6b4b 55%,#0c7a70);color:#fff;padding:20px 0 84px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px}
+.top b{font-size:18px}.top span{background:rgb(0 0 0/.25);padding:4px 12px;border-radius:99px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px;align-items:center;margin-top:28px}
+.lead h1{font-size:24px;font-weight:600}
+.big{font-size:clamp(46px,11vw,92px);font-weight:800;line-height:1.1;color:var(--gold);letter-spacing:-.02em}
+.sums{display:grid;gap:4px;margin:18px 0 0;max-width:430px}
+.sums div{display:flex;justify-content:space-between;gap:16px}.sums dd{margin:0;font-weight:700;white-space:nowrap}
+.sums .total{border-top:1px solid rgb(255 255 255/.35);padding-top:6px;margin-top:4px}
+.till{position:relative}.till img{display:block;width:100%;height:auto}
+.till .empty{filter:grayscale(1);opacity:.38}
+.till .full{position:absolute;inset:0;transition:clip-path .7s cubic-bezier(.22,1,.36,1)}
+.slot{position:absolute;left:37.5%;width:24%;top:-40%;bottom:70.6%;overflow:hidden;pointer-events:none}
+.slot img{animation:drop .9s cubic-bezier(.5,0,.75,.6) both}
+@keyframes drop{0%{transform:translateY(0) rotate(-24deg)}62%{transform:translateY(245%) rotate(6deg)}72%{transform:translateY(237%)}100%{transform:translateY(360%)}}
+.lead .till{width:230px;margin:30px auto 0}.lead figure{margin:0;text-align:center}figcaption{margin-top:12px;font-size:15px}
+
+.add{background:var(--card);border-radius:22px;box-shadow:0 14px 40px rgb(4 58 43/.18);padding:20px;margin-top:-56px;position:relative}
+.add form{display:grid;grid-template-columns:1.1fr 1.2fr auto auto;gap:12px;align-items:end}
+.go{background:var(--green);color:var(--on)}.ghost{background:none;color:var(--ink);border:1px solid var(--edge)}
+.ghost:disabled{opacity:.45;cursor:default}
+#msg{min-height:26px;margin-top:8px;font-size:15px}#msg.bad{color:var(--red)}
+section{padding-top:56px}
+.say{font-size:18px;margin:8px 0 14px;max-width:62ch}.say.bad{color:var(--red);font-weight:700}
+.plot{position:relative}#chart{display:block;width:100%;height:290px;touch-action:pan-y;border-radius:8px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 12px;font-size:14px;width:max-content;max-width:220px;transform:translateX(-50%)}
+#tip b{display:block;font-size:16px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:56px}
+ul{list-style:none;margin:16px 0 0;padding:0}
+#bills li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#bills .d{font-size:14px;line-height:1.3;font-weight:700;color:var(--green)}
+#bills .r{text-align:right}#bills small{display:block;color:var(--mute);font-size:14px}
+#cats li{padding:10px 0}#cats .t{display:flex;justify-content:space-between;gap:12px}
+.bar{height:10px;border-radius:0 4px 4px 0;background:var(--green);margin-top:6px;transition:width .5s}
+#goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#goals li{background:var(--soft);border-radius:26px;padding:44px 20px 20px;text-align:center}
+#goals .till{width:138px;margin:auto}#goals h3{margin-top:14px}
+#goals .pct{font-size:34px;font-weight:800;line-height:1.2}
+#goals button{width:100%;margin-top:14px}
+details{border-top:1px solid var(--line);margin-top:56px;padding:18px 0}summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+footer{padding:8px 0 56px;font-size:15px;max-width:70ch}
+@media(max-width:820px){.lead,.two{grid-template-columns:minmax(0,1fr)}.lead{gap:8px}.lead .till{width:180px}.add form{grid-template-columns:1fr 1fr}#goals{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:minmax(0,1fr)}#goals li{padding-top:36px}.add form .ghost,.add form .go{padding-inline:8px;font-size:15px}h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slot{display:none}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="top"><b>LankaSave</b><span>උදාහරණ දත්ත, කිසිවක් සුරැකෙන්නේ නැත</span></div>
+  <div class="lead">
+    <div>
+      <h1>ඊළඟ පඩිය දක්වා දිනකට වියදම් කළ හැක්කේ</h1>
+      <p class="big num" id="day"></p>
+      <p id="until"></p>
+      <dl class="sums num" id="sums"></dl>
+    </div>
+    <figure><div class="till" id="mainTill"></div><figcaption id="mainCap"></figcaption></figure>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <div class="add">
+    <form id="form" novalidate>
+      <div><label for="amt">අද මුදල (රු.)</label><input id="amt" inputmode="numeric" autocomplete="off" placeholder="1,500"></div>
+      <div><label for="cat">කුමකටද?</label><select id="cat"></select></div>
+      <button class="go">එකතු කරන්න</button>
+      <button class="ghost" type="button" id="undo" disabled>අහෝසි කරන්න</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </div>
+
+  <section>
+    <h2>ඉදිරි දින 30 ඔබේ ශේෂය</h2>
+    <p class="say" id="say"></p>
+    <div class="plot"><svg id="chart" tabindex="0" role="img" aria-label="ශේෂය දිනෙන් දින. වම් සහ දකුණු ඊතල යතුරු වලින් දින බලන්න."></svg><div id="tip" class="num" role="status" hidden></div></div>
+  </section>
+
+  <section class="two">
+    <div><h2>ඊළඟට එන බිල්පත්</h2><ul id="bills" class="num"></ul></div>
+    <div><h2>මේ පඩියෙන් වියදම් වූ දේ</h2><ul id="cats" class="num"></ul></div>
+  </section>
+
+  <section>
+    <h2>ඔබේ කැට</h2>
+    <ul id="goals"></ul>
+  </section>
+
+  <details>
+    <summary>ඔබේ ගණන් දමා බලන්න</summary>
+    <div class="set">
+      <div><label for="sBal">දැන් අතේ ඇති මුදල (රු.)</label><input id="sBal" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="sSal">මාසික පඩිය (රු.)</label><input id="sSal" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="sDays">ඊළඟ පඩියට දින (1–30)</label><input id="sDays" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <button class="go" id="apply" type="button">ගණනය කරන්න</button> <button class="ghost" id="reset" type="button">උදාහරණයට ආපසු</button>
+    <p id="setMsg" role="status" style="margin-top:8px"></p>
+  </details>
+  <footer class="mute">මෙය LankaSave හි සැලැස්මක් පමණි, උපදෙසක් නොවේ. බැංකු ගිණුමකට සම්බන්ධ නොවේ: සියල්ල ඔබ ඇතුළත් කරන ගණන් වලින් ගණනය වේ. ඉදිරි ශේෂය, මේ පඩියෙන් පසු ඔබේ සාමාන්‍ය දෛනික වියදම දිගටම පවතී යැයි උපකල්පනය කරයි.</footer>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+// Days are offsets from today; the last salary came 19 days ago.
+const START = -19;
+const CATS = {food:'කෑම බීම', travel:'ගමන් වියදම්', health:'සෞඛ්‍ය', other:'වෙනත්'};
+const FIXED = {rent:'ගෙවල් කුලිය', loan:'ණය වාරිකය', goal:'කැට වලට', bill:'බිල්පත්'};
+const sample = () => ({
+  bal: 62000, salary: 145000, days: 11,
+  tx: [[-19,'salary',145000],[-18,'goal',-10000],[-17,'rent',-35000],[-16,'food',-6200],[-15,'loan',-18000],[-14,'travel',-1500],[-12,'food',-4800],[-10,'food',-2400],[-8,'food',-5900],[-6,'health',-2100],[-5,'travel',-4500],[-3,'food',-3600],[-2,'other',-500],[-1,'food',-1850]],
+  bills: [{n:'ජල බිල',a:1850,d:2},{n:'විදුලි බිල',a:6400,d:4},{n:'හදිසි අරමුදලට',a:15000,d:5,g:0},{n:'දුරකථනය සහ අන්තර්ජාලය',a:3990,d:6},{n:'ටියුෂන් ගාස්තු',a:5500,d:8},{n:'පාසල් වියදම් කැටයට',a:3000,d:9,g:2},{n:'ගෙවල් කුලිය',a:35000,d:13,c:'rent'},{n:'ණය වාරිකය',a:18000,d:15,c:'loan'}],
+  goals: [{n:'හදිසි අරමුදල',t:300000,s:171000,m:15000},{n:'යතුරුපැදිය',t:650000,s:286000,m:10000},{n:'පාසල් වියදම්',t:90000,s:78000,m:3000}]
+});
+const GUTTER = 66;
+let S = sample(), past = [], hot = null, drop = null;
+
+const rs = n => (n < 0 ? '−' : '') + 'රු.\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
+// Not every browser ships Sinhala dates, so the month names are here.
+const MONTHS = ['ජන','පෙබ','මාර්තු','අප්‍රේල්','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'];
+const date = off => { const d = new Date(); d.setDate(d.getDate() + off); return MONTHS[d.getMonth()] + '\u00a0' + d.getDate(); };
+const read = el => { const v = el.value.replace(/[,\s]/g, ''); return /^\d{1,9}$/.test(v) ? +v : NaN; };
+const till = () => `<img class="empty" src="images/hero-till-sm.webp" alt="" width="400" height="445"><img class="full" src="images/hero-till-sm.webp" alt="" width="400" height="445"><div class="slot"></div>`;
+const fill = (el, r) => { el.querySelector('.full').style.clipPath = `inset(${100 - Math.max(0, Math.min(1, r)) * 100}% 0 0 0)`; };
+const coin = el => { el.querySelector('.slot').innerHTML = '<img src="images/coin-face.webp" alt="">'; };
+
+function work() {
+  const due = S.bills.filter(b => !b.paid && b.d < S.days).reduce((t, b) => t + b.a, 0);
+  const free = S.bal - due;
+  const spent = S.tx.filter(t => CATS[t[1]] && t[2] < 0).reduce((t, x) => t - x[2], 0);
+  const pace = spent / -START;
+  const line = [];
+  let b = S.bal;
+  for (let d = 0; d >= START; d--) { line.unshift([d, b]); b -= S.tx.filter(t => t[0] === d).reduce((t, x) => t + x[2], 0); }
+  b = S.bal;
+  for (let d = 1; d <= 30; d++) {
+    b -= pace;
+    if (d === S.days) b += S.salary;
+    b -= S.bills.filter(x => !x.paid && x.d === d).reduce((t, x) => t + x.a, 0);
+    line.push([d, b]);
+  }
+  return {due, free, spent, pace, line, day: Math.max(0, Math.floor(free / S.days))};
+}
+
+function render() {
+  const w = work();
+  $('day').textContent = rs(w.day);
+  $('until').textContent = `තව දින ${S.days}යි. ඊළඟ පඩිය ${date(S.days)}.`;
+  $('sums').innerHTML = [['අතේ ඇති මුදල', S.bal], ['පඩියට කලින් බිල්පත් සහ කැට', -w.due], ['නිදහස් මුදල', w.free, 1]].map(([k, v, t]) => `<div${t ? ' class="total"' : ''}><dt>${k}</dt><dd>${rs(v)}</dd></div>`).join('');
+  const left = Math.max(0, w.free) / (Math.max(0, w.free) + w.spent || 1);
+  fill($('mainTill'), left);
+  $('mainCap').textContent = `නිදහසේ වියදම් කරන මුදලින් ${Math.round(left * 100)}%ක් ඉතිරියි`;
+
+  const low = w.line.filter(p => p[0] > 0 && p[0] < Math.max(2, S.days)).reduce((a, p) => p[1] < a[1] ? p : a);
+  $('say').className = 'say' + (low[1] < 0 ? ' bad' : '');
+  $('say').textContent = low[1] < 0
+    ? `මේ වේගයෙන් වියදම් කළොත් ${date(low[0])} වන විට ${rs(-low[1])}ක් මදි වේ.`
+    : `දිනකට ${rs(w.pace)}ක් වියදම් කරන මේ වේගයෙන්, පඩියට කලින් අඩුම ශේෂය ${rs(low[1])} (${date(low[0])}).`;
+
+  const at = Object.fromEntries(w.line);
+  $('bills').innerHTML = S.bills.map((b, i) => [b, i]).filter(([b]) => !b.paid).map(([b, i]) => `<li><span class="d">${date(b.d)}</span><div><b>${b.n}</b><small>ඉන් පසු ශේෂය ${rs(at[b.d])}</small></div><div class="r"><b>${rs(b.a)}</b><br><button class="ghost" data-pay="${i}" aria-label="${b.n}: ${b.g === undefined ? 'ගෙව්වා' : 'දැම්මා'} ලෙස සලකුණු කරන්න">${b.g === undefined ? 'ගෙව්වා' : 'දැම්මා'}</button></div></li>`).join('') || '<li><span></span><div>සියල්ල ගෙවා අවසන්.</div></li>';
+
+  const by = {};
+  for (const [, c, a] of S.tx) if (a < 0) by[c] = (by[c] || 0) - a;
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), top = rows[0]?.[1] || 1;
+  $('cats').innerHTML = rows.map(([c, a]) => `<li><div class="t"><span>${CATS[c] || FIXED[c]}</span><b>${rs(a)}</b></div><div class="bar" style="width:${a / top * 100}%"></div></li>`).join('') || '<li>තවම වියදමක් නැත.</li>';
+
+  const g = $('goals');
+  if (!g.children.length) g.innerHTML = S.goals.map((x, i) => `<li><div class="till">${till()}</div><h3>${x.n}</h3><p class="pct num"></p><p class="of num"></p><p class="when mute"></p><button class="go" data-goal="${i}" aria-label="${x.n}: ${rs(1000)}ක් දමන්න">${rs(1000)}ක් දමන්න</button></li>`).join('');
+  S.goals.forEach((x, i) => {
+    const li = g.children[i], rest = x.t - x.s, months = Math.ceil(rest / x.m);
+    fill(li.querySelector('.till'), x.s / x.t);
+    li.querySelector('.pct').textContent = Math.floor(x.s / x.t * 100) + '%';
+    li.querySelector('.of').textContent = `${rs(x.s)} / ${rs(x.t)}`;
+    li.querySelector('.when').textContent = rest <= 0 ? 'කැටය පිරුණා!' : `මසකට ${rs(x.m)} බැගින් තව මාස ${months}යි`;
+    li.querySelector('button').disabled = rest <= 0;
+  });
+  if (drop) { coin(drop === 'main' ? $('mainTill') : g.children[drop - 1].querySelector('.till')); drop = null; }
+  $('undo').disabled = !past.length;
+  $('sBal').value = S.bal.toLocaleString('en-US'); $('sSal').value = S.salary.toLocaleString('en-US'); $('sDays').value = S.days;
+  draw(w.line);
+}
+
+function draw(line = work().line) {
+  const svg = $('chart'), W = svg.clientWidth, H = 290, L = GUTTER, R = W - 8, T = 44, B = H - 30;
+  const vals = line.map(p => p[1]), max = Math.max(...vals) * 1.05, min = Math.min(0, ...vals);
+  const x = d => L + (d - START) / (30 - START) * (R - L), y = v => B - (v - min) / (max - min || 1) * (B - T);
+  // Money moves on a day and stays put until the next: steps, not slopes.
+  const path = pts => pts.map((p, i) => i ? `H${x(p[0])}V${y(p[1])}` : `M${x(p[0])} ${y(p[1])}`).join('');
+  const was = line.filter(p => p[0] <= 0), next = line.filter(p => p[0] >= 0);
+  const step = [20000, 50000, 100000, 200000, 500000, 1000000, 5000000, 50000000, 500000000].find(s => (max - min) / s <= 4) || max;
+  let grid = '';
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) grid += `<path d="M${L} ${y(v)}H${R}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" fill="var(--mute)" font-size="13">${v.toLocaleString('en-US')}</text>`;
+  const pay = S.days <= 30 ? `<circle cx="${x(S.days)}" cy="${y(line[S.days - START][1])}" r="6" fill="#f6b93b" stroke="var(--bg)" stroke-width="2"/><text x="${x(S.days)}" y="${y(line[S.days - START][1]) - 12}" text-anchor="${S.days > 24 ? 'end' : 'middle'}" fill="var(--ink)" font-size="14" font-weight="700">පඩිය</text>` : '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `${grid}<path d="M${x(0)} 22V${B}" stroke="var(--ink)"/><text x="${x(0)}" y="15" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="700">අද</text>
+    <path d="${path(was)}" fill="none" stroke="var(--green)" stroke-width="2.5"/><path d="${path(next)}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="6 5"/>${pay}
+    <circle cx="${x(0)}" cy="${y(S.bal)}" r="6" fill="var(--green)" stroke="var(--bg)" stroke-width="2"/>
+    <text x="${L}" y="${H - 6}" fill="var(--mute)" font-size="13">${date(START)}</text><text x="${R}" y="${H - 6}" text-anchor="end" fill="var(--mute)" font-size="13">${date(30)}</text><g id="hair"></g>`;
+  svg._ = {line, x, y, B};
+}
+let at = 0;
+function point(d) {
+  const svg = $('chart'), {line, x, y, B} = svg._;
+  at = Math.max(START, Math.min(30, d));
+  const v = line[at - START][1], tip = $('tip');
+  $('hair').innerHTML = `<path d="M${x(at)} 44V${B}" stroke="var(--mute)"/><circle cx="${x(at)}" cy="${y(v)}" r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`;
+  tip.hidden = false;
+  const names = S.bills.filter(b => !b.paid && b.d === at).map(b => b.n);
+  if (at === S.days) names.unshift('පඩිය');
+  tip.innerHTML = `${at ? date(at) : 'අද'}<b>${rs(v)}</b>${names.join(', ')}`;
+  const half = tip.offsetWidth / 2;
+  tip.style.left = Math.max(half, Math.min(svg.clientWidth - half, x(at))) + 'px';
+}
+const hide = () => { $('tip').hidden = true; if ($('hair')) $('hair').innerHTML = ''; };
+const over = e => { const b = $('chart').getBoundingClientRect(); point(Math.round(START + (e.clientX - b.left - GUTTER) / (b.width - GUTTER - 8) * (30 - START))); };
+$('chart').addEventListener('pointermove', over);
+$('chart').addEventListener('pointerdown', over);
+$('chart').addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+$('chart').addEventListener('focus', () => point(at));
+$('chart').addEventListener('blur', hide);
+$('chart').addEventListener('keydown', e => { const k = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (k) { e.preventDefault(); point(at + k); } });
+
+const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; };
+function change(fn, text) { past.push(JSON.stringify(S)); fn(); render(); say(text); }
+
+$('cat').innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('') + '<option value="income">ලැබුණු මුදලක්</option>';
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = read($('amt')), c = $('cat').value;
+  if (!(a > 0)) { say('මුදල ඉලක්කම් වලින් ඇතුළත් කරන්න, උදාහරණ: 1,500', true); $('amt').focus(); return; }
+  if (c === 'income') drop = 'main';
+  change(() => { const v = c === 'income' ? a : -a; S.bal += v; S.tx.push([0, c, v]); $('amt').value = ''; }, '');
+  say(`${rs(a)} එකතු කළා. දැන් දිනකට ${rs(work().day)}.`);
+});
+$('undo').addEventListener('click', () => { S = JSON.parse(past.pop()); render(); say('අන්තිම වෙනස අහෝසි කළා.'); if ($('undo').disabled) $('amt').focus(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay],[data-goal]'); if (!b) return;
+  if (b.dataset.goal) {
+    const i = +b.dataset.goal, x = S.goals[i], a = Math.min(1000, x.t - x.s);
+    if (S.bal < a) return say('අතේ ඇති මුදල මදි.', true);
+    drop = i + 1;
+    change(() => { x.s += a; S.bal -= a; S.tx.push([0, 'goal', -a]); }, `${x.n}: ${rs(a)}ක් දැම්මා.`);
+  } else {
+    const x = S.bills[+b.dataset.pay];
+    if (x.g !== undefined) drop = x.g + 1;
+    change(() => { x.paid = true; S.bal -= x.a; if (x.g !== undefined) S.goals[x.g].s += x.a; S.tx.push([0, x.g !== undefined ? 'goal' : x.c || 'bill', -x.a]); }, `${x.n}: ${x.g === undefined ? 'ගෙව්වා' : 'දැම්මා'} ලෙස සලකුණු කළා.`);
+    ($('bills').querySelector('button') || $('amt')).focus();
+  }
+});
+$('apply').addEventListener('click', () => {
+  const b = read($('sBal')), s = read($('sSal')), d = read($('sDays'));
+  if (isNaN(b) || isNaN(s) || !(d >= 1 && d <= 30)) { $('setMsg').textContent = 'මුදල් ඉලක්කම් වලින් සහ දින 1–30 අතර ඇතුළත් කරන්න.'; return; }
+  change(() => { S.bal = b; S.salary = s; S.days = d; }, '');
+  $('setMsg').textContent = `දැන් දිනකට ${rs(work().day)}. බිල්පත්, වියදම් සහ කැට තවමත් උදාහරණ ඒවාය.`;
+});
+$('reset').addEventListener('click', () => { S = sample(); past = []; render(); $('setMsg').textContent = 'උදාහරණ දත්ත වලට ආපසු ගියා.'; });
+
+$('mainTill').innerHTML = till();
+const boot = d => { if (d?.S) { S = d.S; past = d.past || []; } render(); };
+window.claude?.hot?.snapshot(() => ({S, past}));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
+const ro = new ResizeObserver(() => { hide(); draw(); }); ro.observe($('chart'));
+}
+</script>
+</body>
+</html>
