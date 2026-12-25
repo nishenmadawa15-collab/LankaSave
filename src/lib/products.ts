@@ -37,15 +37,8 @@ export interface Product {
    * computed here from it.
    *
    * A maturity-paid deposit and a monthly-payout deposit at the same listed rate
-   * do not pay the same money, and AER is the figure that says so. Every product
-   * below is maturity-paid and every provider publishes an AER equal to its
-   * listed rate, so the explorer's AER toggle moves no number today — which the
-   * UI states rather than hiding behind a switch that silently does nothing.
-   *
-   * It is a field and not a derivation precisely so that the first monthly-payout
-   * product carries the provider's own AER instead of one inferred for it. Note
-   * that the arithmetic AER of a monthly-compounded nominal 10.00% is 10.47%,
-   * not the 10.00% Seylan publishes; deriving it would contradict the provider.
+   * do not pay on the same terms, and AER is the figure that compares them. It is
+   * a field and not a derivation so that every row shows the provider's own.
    *
    * Omitted where the provider publishes none — a unit trust's past return is not
    * an AER, and the UI renders that absence rather than filling it in.
@@ -57,6 +50,10 @@ export interface Product {
    * hardcoded 12. Omitted for funds, which have no term.
    */
   termMonths?: number;
+  /** When a deposit pays its interest. Omitted means at maturity. */
+  payout?: "monthly";
+  /** The smallest deposit, in rupees, that gets this rate. Omitted where the provider states none. */
+  minDeposit?: number;
 }
 
 export function isNegativeRate(rate: string): boolean {
@@ -77,12 +74,28 @@ export const products: Product[] = [
     rate: "8.75%",
     aer: "8.75%",
     termMonths: 12,
+    minDeposit: 5000,
     basis: "Annual rate and AER; paid at maturity",
     date: "Effective 27 November 2026",
     note: "Standard FD minimum LKR 5,000.",
     // Ordinary LKR FD table: "Fixed deposits (Minimum deposit Rs. 5,000/-)
     // (w.e.f 27th November 2026) ... 12 Months 8.75% 8.75%(AER)" — rate, AER,
     // minimum and effective date all match.
+    source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "People's Bank",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "8.45%",
+    aer: "8.79%",
+    termMonths: 12,
+    payout: "monthly",
+    minDeposit: 5000,
+    basis: "Annual rate and AER; paid monthly",
+    date: "Effective 27 November 2026",
+    note: "Standard FD minimum LKR 5,000.",
+    // The "Monthly p.a." column of the same table: "12 Months ... 8.45% 8.79%(AER)".
     source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-12-25" },
   },
   {
@@ -101,6 +114,22 @@ export const products: Product[] = [
     source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-12-25" },
   },
   {
+    provider: "Seylan Bank",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "9.50%",
+    aer: "9.92%",
+    termMonths: 12,
+    payout: "monthly",
+    minDeposit: 25001,
+    basis: "Annual rate and AER; paid monthly",
+    date: "Effective 21 October 2026",
+    note: "Only for deposits of over LKR 25,000.",
+    // "Rupee Fixed Deposit Interest Paid Monthly (Only for deposits of over LKR
+    // 25,000/-) w.e.f. 21.10.2026 ... 12 MONTHS 9.50 9.92". Over, so 25,001.
+    source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-12-25" },
+  },
+  {
     provider: "NSB",
     category: "Fixed deposit · 12-month LKR",
     kind: "fixed-deposit",
@@ -109,12 +138,29 @@ export const products: Product[] = [
     // effective-rate column, which is why this is copied and not derived.
     aer: "8.00%",
     termMonths: 12,
+    minDeposit: 1000,
     basis: "Annual rate and effective rate; paid at maturity",
     date: "Effective 3 December 2026",
     note: "Minimum LKR 1,000.",
     // "Fixed Deposit 12 Months | 1000/- | 08.00 | Maturity | Maturity | 08.00"
     // under the heading "Term Deposits W.E.F. 03/12/2026" — rate, effective
     // rate, minimum and date all match.
+    source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "NSB",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "7.75%",
+    aer: "8.03%",
+    termMonths: 12,
+    payout: "monthly",
+    minDeposit: 25000,
+    basis: "Annual rate and effective rate; paid monthly",
+    date: "Effective 3 December 2026",
+    note: "Minimum LKR 25,000.",
+    // "12 Months -Monthly | 25,000/- | 07.75 | Monthly | Monthly | 08.03" under
+    // "Term Deposits W.E.F. 03/12/2026".
     source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-12-25" },
   },
   // The three NDB Wealth rows come from the issuer's own live "Fund Prices (LKR)"

@@ -435,6 +435,9 @@ const si: Dictionary = {
     returnUnavailable: "මිල ගණනය කර නැත",
     returnNoteTaxed: "10% බද්දෙන් පසු, කල්පිරීම දක්වා තබා ඇත",
     returnNoteGross: "බද්දට පෙර, කල්පිරීම දක්වා තබා ඇත",
+    returnNoteMonthlyTaxed: "10% බද්දෙන් පසු, මාසිකව ගෙවයි",
+    returnNoteMonthlyGross: "බද්දට පෙර, මාසිකව ගෙවයි",
+    belowMinimum: "අවම තැන්පතුවට වඩා අඩුයි",
     returnNoteFund: "මෙම මුදල මත අතීත කාල පරිච්ඡේදයේ ප්‍රතිලාභය — පුරෝකථනයක් නොවේ",
     empty: "මෙම දළ විශ්ලේෂණයේ කිසිදු නිෂ්පාදනයක් එම පෙරහනට ගැළපෙන්නේ නැත.",
 

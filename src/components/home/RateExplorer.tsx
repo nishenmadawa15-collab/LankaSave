@@ -71,6 +71,7 @@ export interface ExplorerLabels {
   leadUnavailable: string;
   rateUnavailable: string;
   returnUnavailable: string;
+  belowMinimum: string;
   empty: string;
 }
 
@@ -251,7 +252,7 @@ export default function RateExplorer({
                       entry={entry}
                       money={money}
                       netOfTax={state.netOfTax}
-                      unavailable={labels.returnUnavailable}
+                      unavailable={state.amount > 0 ? labels.belowMinimum : labels.returnUnavailable}
                     />
                   </td>
                   <td className="px-3 py-4 sm:px-5 text-xs font-medium text-ink-muted">{entry.row.provenance}</td>

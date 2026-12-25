@@ -164,6 +164,11 @@ export interface Dictionary {
     returnNoteGross: string;
     /** Under the money figure for a unit trust, which the deposit tax does not reach. */
     returnNoteFund: string;
+    /** The same two notes for a deposit that pays its interest out each month. */
+    returnNoteMonthlyTaxed: string;
+    returnNoteMonthlyGross: string;
+    /** In place of a figure when the amount is under the provider's minimum. */
+    belowMinimum: string;
     /** When a filter leaves nothing to show. */
     empty: string;
   };

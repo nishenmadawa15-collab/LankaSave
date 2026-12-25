@@ -67,6 +67,8 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
       kind: product.kind,
       ratePct: parseRatePct(product.rate),
       termMonths: product.termMonths,
+      payout: product.payout,
+      minDeposit: product.minDeposit,
     },
     providerName: product.provider,
     negative: isNegativeRate(product.rate),
@@ -80,7 +82,9 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
     provenance: <RateSource product={product} locale={locale} strings={p} />,
     returnNote:
       product.kind === "fixed-deposit"
-        ? { taxed: p.returnNoteTaxed, gross: p.returnNoteGross }
+        ? product.payout === "monthly"
+          ? { taxed: p.returnNoteMonthlyTaxed, gross: p.returnNoteMonthlyGross }
+          : { taxed: p.returnNoteTaxed, gross: p.returnNoteGross }
         : { taxed: p.returnNoteFund, gross: p.returnNoteFund },
   }));
 
@@ -120,6 +124,7 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
           leadUnavailable: p.leadUnavailable,
           rateUnavailable: p.rateUnavailable,
           returnUnavailable: p.returnUnavailable,
+          belowMinimum: p.belowMinimum,
           empty: p.empty,
         }}
         hints={{

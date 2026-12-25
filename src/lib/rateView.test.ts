@@ -42,6 +42,13 @@ describe("productReturn", () => {
     expect(net).toMatchObject({ amount: 90_000, effectiveAnnualPct: 9, tax: 10_000 });
   });
 
+  it("prices a monthly-payout deposit, and nothing below a minimum", () => {
+    const monthly: PricedProduct = { ...deposit, ratePct: 9.5, payout: "monthly", minDeposit: 25_000 };
+    expect(productReturn(monthly, 100_000, true)).toMatchObject({ amount: 8_550, effectiveAnnualPct: 8.55 });
+    expect(productReturn(monthly, 25_000, true)).not.toBeNull();
+    expect(productReturn(monthly, 24_999, true)).toBeNull();
+  });
+
   it("ranks every deposit above every fund, however good the fund's past year", () => {
     const low = { id: "low", priced: { ...deposit, ratePct: 5 } };
     const high = { id: "high", priced: deposit };

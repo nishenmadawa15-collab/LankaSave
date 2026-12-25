@@ -83,6 +83,10 @@ export interface PricedProduct {
   ratePct: number;
   /** `Product.termMonths`; absent for a fund. */
   termMonths?: number;
+  /** `Product.payout`; absent means at maturity. */
+  payout?: "monthly";
+  /** `Product.minDeposit`; below it the provider does not offer the rate. */
+  minDeposit?: number;
 }
 
 export interface ProductReturn {
@@ -118,7 +122,7 @@ export interface ProductReturn {
  */
 export function productReturn(product: PricedProduct, amount: number, netOfTax: boolean): ProductReturn | null {
   const pct = product.ratePct;
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (!Number.isFinite(amount) || amount <= 0 || amount < (product.minDeposit ?? 0)) return null;
 
   if (isDepositInterest(product.kind)) {
     if (!product.termMonths) return null;
@@ -127,7 +131,7 @@ export function productReturn(product: PricedProduct, amount: number, netOfTax: 
       deposit: amount,
       annualRatePct: pct,
       months: product.termMonths,
-      payout: "maturity",
+      payout: product.payout ?? "maturity",
       withholdingTaxPct,
     });
     return {

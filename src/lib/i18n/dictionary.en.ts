@@ -432,6 +432,9 @@ const en: Dictionary = {
     returnUnavailable: "Not priced",
     returnNoteTaxed: "after 10% tax, left to maturity",
     returnNoteGross: "before tax, left to maturity",
+    returnNoteMonthlyTaxed: "after 10% tax, paid out monthly",
+    returnNoteMonthlyGross: "before tax, paid out monthly",
+    belowMinimum: "Below the minimum deposit",
     returnNoteFund: "past period return on this amount — not a forecast",
     empty: "No product in this snapshot matches that filter.",
 
