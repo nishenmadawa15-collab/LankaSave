@@ -494,6 +494,20 @@ html:lang(ta) :is(h1, h2, h3, h4) {
   }
 }
 
+/* Windows High Contrast. Gradients survive it while the text on them is recoloured,
+   so drop the gradients; and keep our own pairs where the fill is the message
+   (buttons, the chosen option, progress bars), which it would otherwise erase. */
+@media (forced-colors: active) {
+  .bg-hero,
+  .bg-footer {
+    background: Canvas;
+  }
+  .bg-primary,
+  .bg-gold {
+    forced-color-adjust: none;
+  }
+}
+
 /* "Save as PDF" support: print only the #print-plan-summary element (populated
    by CalculatorWizard once a plan is computed), hiding the rest of the page. */
 @media print {

@@ -57,6 +57,12 @@ export function LocaleProvider({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (initialLocale) return;
+    // Only the 404 gets here with a language in its address: /si/a-stale-link.
+    const fromPath = window.location.pathname.split("/")[1];
+    if (isLocale(fromPath)) {
+      setLocaleState(fromPath);
+      return;
+    }
     try {
       const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (isLocale(saved)) setLocaleState(saved);

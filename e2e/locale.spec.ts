@@ -17,3 +17,10 @@ test("the language switcher keeps you on the same page", async ({ page }) => {
   await expect(page).toHaveURL(/\/si\/methodology$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "si");
 });
+
+test("a broken link under /si is explained in Sinhala", async ({ page }) => {
+  const response = await page.goto("/si/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator("html")).toHaveAttribute("lang", "si");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/[\u0D80-\u0DFF]/);
+});
