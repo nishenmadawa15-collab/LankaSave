@@ -61,6 +61,11 @@ type FieldProps = {
   ref?: Ref<HTMLInputElement>;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "className">;
 
+/** After a failed submit, take the reader to the first field that needs fixing. */
+export function focusFirstInvalid(form: HTMLFormElement) {
+  requestAnimationFrame(() => form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+}
+
 export function TextField({ label, help, error, id, ...input }: FieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;

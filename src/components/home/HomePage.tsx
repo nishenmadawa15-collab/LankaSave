@@ -227,7 +227,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                 <li key={guide.slug} className="border-b border-border-soft">
                   <Link
                     href={path(`/guides/${guide.slug}`)}
-                    className="group flex min-h-16 items-center justify-between gap-6 py-4 text-ink transition-colors hover:text-primary"
+                    className="group flex min-h-16 items-center justify-between gap-x-6 gap-y-1 py-4 max-[374px]:flex-wrap text-ink transition-colors hover:text-primary"
                   >
                     <span className="text-lg font-bold leading-snug">{guide.title}</span>
                     <span className="flex shrink-0 items-center gap-3 text-sm text-ink-muted">

@@ -76,7 +76,7 @@ export interface ExplorerLabels {
 }
 
 const chipBase =
-  "min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors";
+  "min-h-10 max-w-full shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors";
 const chipOn = "border-primary bg-primary text-primary-foreground";
 const chipOff = "border-border-control text-ink-muted hover:text-ink";
 

@@ -55,6 +55,7 @@ const siAccount: AccountDictionary = {
     forgot: "මුරපදය අමතකද?",
     noAccount: "LankaSave වෙත අලුත්ද?",
     createAccount: "ගිණුමක් සාදන්න",
+    passwordRequired: "ඔබේ මුරපදය ඇතුළත් කරන්න.",
     failed: "එම ඊමේල් ලිපිනය සහ මුරපදය නොගැළපේ. ඒවා පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     notVerifiedTitle: "කරුණාකර පළමුව ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න",
     notVerifiedBody:

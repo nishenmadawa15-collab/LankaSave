@@ -6,7 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
 import { runAuth } from "./authErrors";
-import { AuthShell, Notice, ResultIcon, primaryButton, TextField, textLink } from "./ui";
+import { AuthShell, focusFirstInvalid, Notice, ResultIcon, primaryButton, TextField, textLink } from "./ui";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,17 +17,20 @@ export default function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
     const trimmed = email.trim();
+    setError(null);
+    setEmailError(null);
     if (!EMAIL_PATTERN.test(trimmed)) {
-      setError(a.signUp.invalidEmail);
+      setEmailError(trimmed ? a.signUp.invalidEmail : a.signUp.emailRequired);
+      focusFirstInvalid(event.currentTarget);
       return;
     }
-    setError(null);
     setSubmitting(true);
     const outcome = await runAuth(() => authClient.requestPasswordReset({ email: trimmed }));
     setSubmitting(false);
@@ -80,6 +83,7 @@ export default function ForgotPasswordForm() {
           maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          error={emailError}
           disabled={submitting}
         />
         <button type="submit" disabled={submitting} className={primaryButton}>

@@ -38,3 +38,31 @@ test("sign-up rejects a bad email without calling the server", async ({ page }) 
   await expect(page.getByText("Enter a valid email address").first()).toBeVisible();
   await expect(page.getByLabel("Email address")).toHaveAttribute("aria-invalid", "true");
 });
+
+test("empty forms name the field to fix and take you to it", async ({ page }) => {
+  for (const [url, label, message] of [
+    ["/sign-in", "Email address", "Enter your email address."],
+    ["/forgot-password", "Email address", "Enter your email address."],
+    ["/reset-password?token=x", "New password", "Your password needs at least 10 characters."],
+  ] as const) {
+    await page.goto(url);
+    const field = page.getByLabel(label, { exact: true });
+    // Pressed until it takes: a press before hydration is lost.
+    await expect(async () => {
+      await page.locator("main form button[type=submit]").click({ timeout: 1_000 });
+      await expect(field).toBeFocused({ timeout: 1_000 });
+    }).toPass();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(message);
+  }
+});
+
+test("no page scrolls sideways on a 320px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const url of ["/en", "/si", "/ta", "/si/money", "/ta/guides", "/sign-in"]) {
+    await page.goto(url);
+    // Sections below the fold are skipped by layout until near; lay them out.
+    await page.addStyleTag({ content: ".defer-layout,.defer-layout-short{content-visibility:visible!important}" });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: url }).toBe(320);
+  }
+});

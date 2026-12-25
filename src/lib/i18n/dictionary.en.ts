@@ -54,6 +54,7 @@ const enAccount: AccountDictionary = {
     forgot: "Forgot your password?",
     noAccount: "New to LankaSave?",
     createAccount: "Create an account",
+    passwordRequired: "Enter your password.",
     failed: "That email and password don't match. Check them and try again.",
     notVerifiedTitle: "Please verify your email first",
     notVerifiedBody:

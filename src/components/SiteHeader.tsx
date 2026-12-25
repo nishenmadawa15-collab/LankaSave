@@ -139,7 +139,16 @@ export default function SiteHeader() {
   }, [menuOpen]);
 
   return (
-    <>
+    // One banner landmark around both strips. `contents` leaves it without a box,
+    // so the main bar below still sticks to the page rather than to this element.
+    <header className="contents">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        {dict.skipToContent}
+      </a>
+
       {/* Utility bar — languages and theme, like a bank's top strip. Scrolls away. */}
       <div className="hidden border-b border-border-soft bg-surface-sunken md:block">
         <div className="mx-auto flex h-10 max-w-6xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
@@ -158,17 +167,11 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <header
+      <div
         className={`sticky top-0 z-50 border-b bg-surface/90 backdrop-blur-md transition-[border-color,box-shadow] duration-300 ${
           scrolled ? "border-border-soft shadow-[0_6px_24px_-12px_rgb(0_0_0/0.18)]" : "border-transparent"
         }`}
       >
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-        >
-          {dict.skipToContent}
-        </a>
         <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div ref={logoRef} className="flex shrink-0 items-center gap-2">
             {!isHome && (
@@ -301,9 +304,9 @@ export default function SiteHeader() {
             </div>
           </div>
         )}
-      </header>
+      </div>
       {ACCOUNTS_ENABLED && <AccountLocaleSync />}
-    </>
+    </header>
   );
 }
 

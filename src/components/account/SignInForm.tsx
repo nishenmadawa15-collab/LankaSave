@@ -8,7 +8,7 @@ import { useDictionary } from "@/lib/i18n/useDictionary";
 import { runAuth, type AuthOutcome } from "./authErrors";
 import GoogleButton from "./GoogleButton";
 import { safeNextPath } from "./safeNext";
-import { AuthShell, LoadingState, Notice, PasswordField, primaryButton, secondaryButton, TextField, textLink } from "./ui";
+import { AuthShell, focusFirstInvalid, LoadingState, Notice, PasswordField, primaryButton, secondaryButton, TextField, textLink } from "./ui";
 
 /**
  * `google` is decided server-side (googleSignIn.ts): false means the button is
@@ -37,6 +37,7 @@ export default function SignInForm({
   const [needsCode, setNeedsCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState({ email: false, password: false });
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
   const [resendError, setResendError] = useState<string | null>(null);
@@ -64,8 +65,9 @@ export default function SignInForm({
     setResendState("idle");
     setResendError(null);
     const trimmedEmail = email.trim();
+    setMissing({ email: !trimmedEmail, password: !password });
     if (!trimmedEmail || !password) {
-      setError(s.failed);
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     setSubmitting(true);
@@ -209,6 +211,7 @@ export default function SignInForm({
               maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              error={missing.email ? a.signUp.emailRequired : null}
               disabled={submitting}
             />
             <div className="grid gap-2">
@@ -220,6 +223,7 @@ export default function SignInForm({
                 maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                error={missing.password ? s.passwordRequired : null}
                 disabled={submitting}
               />
               <Link href="/forgot-password" className={`${textLink} inline-flex min-h-10 items-center justify-self-start text-sm`}>
@@ -255,6 +259,7 @@ function TwoFactorStep({ onVerified, onRestart }: { onVerified: () => void; onRe
     if (submitting) return;
     const trimmed = code.trim();
     if (!trimmed) return;
+    const form = event.currentTarget;
     setSubmitting(true);
     setError(null);
     const outcome = await runAuth(() =>
@@ -268,6 +273,8 @@ function TwoFactorStep({ onVerified, onRestart }: { onVerified: () => void; onRe
       return;
     }
     setSubmitting(false);
+    // The field was disabled while checking, which drops the focus it had.
+    requestAnimationFrame(() => form.querySelector<HTMLElement>("[name=one-time-code]")?.focus());
     setCode("");
     setError(
       outcome.kind === "invalidCode"

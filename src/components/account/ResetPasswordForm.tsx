@@ -9,6 +9,7 @@ import { stripTokenFromUrl, useLinkToken } from "./linkToken";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./passwordRules";
 import {
   AuthShell,
+  focusFirstInvalid,
   LoadingState,
   Notice,
   PasswordChecklist,
@@ -29,6 +30,7 @@ export default function ResetPasswordForm({ token: queryToken }: { token?: strin
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [status, setStatus] = useState<"form" | "done" | "invalid">("form");
   const errorRef = useRef<HTMLDivElement>(null);
@@ -41,17 +43,17 @@ export default function ResetPasswordForm({ token: queryToken }: { token?: strin
     event.preventDefault();
     if (submitting) return;
     setError(null);
+    setPasswordError(null);
     setConfirmError(null);
-    if (password.length < PASSWORD_MIN) {
-      setError(a.signUp.passwordTooShort);
-      return;
-    }
-    if (password.length > PASSWORD_MAX) {
-      setError(a.signUp.passwordTooLong);
+    const form = event.currentTarget;
+    if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+      setPasswordError(password.length < PASSWORD_MIN ? a.signUp.passwordTooShort : a.signUp.passwordTooLong);
+      focusFirstInvalid(form);
       return;
     }
     if (password !== confirm) {
       setConfirmError(r.mismatch);
+      focusFirstInvalid(form);
       return;
     }
     setSubmitting(true);
@@ -171,6 +173,7 @@ export default function ResetPasswordForm({ token: queryToken }: { token?: strin
           maxLength={PASSWORD_MAX + 20}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          error={passwordError}
           help={<PasswordChecklist password={password} />}
           disabled={submitting}
         />

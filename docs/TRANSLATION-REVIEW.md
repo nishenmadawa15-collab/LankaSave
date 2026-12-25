@@ -153,6 +153,7 @@ These were machine-translated and never checked against anything:
   Written 2026-12-25. Worth asking about first: `කැටය කඩන්න` / `உண்டியலை உடை`
   for closing a till, `අතේ ඇති මුදල` / `கையில் உள்ள பணம்` for cash and bank
   balance together, and `උපස්ථයක්` / `காப்புப் பிரதி` for a backup.
+- `account.signIn.passwordRequired` (2026-12-25), both languages.
 - `tools.pawning.*` — the whole block, both languages.
 - `tools.retirement.chart.summary`.
 - The **Visitor statistics** section of the privacy policy

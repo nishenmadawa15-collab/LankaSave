@@ -568,6 +568,7 @@ export interface AccountDictionary {
     forgot: string;
     noAccount: string;
     createAccount: string;
+    passwordRequired: string;
     failed: string;
     notVerifiedTitle: string;
     notVerifiedBody: string;

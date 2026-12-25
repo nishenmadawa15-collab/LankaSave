@@ -55,6 +55,7 @@ const taAccount: AccountDictionary = {
     forgot: "கடவுச்சொல் மறந்துவிட்டதா?",
     noAccount: "LankaSave-க்குப் புதியவரா?",
     createAccount: "கணக்கை உருவாக்கு",
+    passwordRequired: "உங்கள் கடவுச்சொல்லை உள்ளிடவும்.",
     failed: "அந்த மின்னஞ்சலும் கடவுச்சொல்லும் பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
     notVerifiedTitle: "முதலில் உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
     notVerifiedBody:
