@@ -4,9 +4,10 @@
 //                            that should be readable was not)
 //   npm run rates -- --write also put the new figures into products.ts
 //
-// It never publishes anything. .github/workflows/rates.yml runs it weekly and
-// opens a pull request; a person opens each source link before merging, which is
-// what lets /methodology say that every rate was read by one.
+// It never publishes anything. It is run weekly on the owner's computer, and by
+// hand from .github/workflows/rates.yml, which opens a pull request. A person
+// opens each source link before the change is merged, which is what lets
+// /methodology say that every rate was read by one.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

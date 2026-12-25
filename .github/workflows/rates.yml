@@ -1,6 +1,9 @@
-# Compares every published rate with the provider's own page, weekly, and opens a
-# pull request when one has moved. To refresh now: Actions > "Refresh rates" >
-# Run workflow.
+# Compares published rates with the providers' own pages and opens a pull request
+# when one has moved. Run it by hand: Actions > "Refresh rates" > Run workflow.
+#
+# Not on a schedule: from GitHub's machines only People's Bank and NDB Wealth
+# load (first run, 2026-12-25). The weekly check runs on the owner's computer,
+# where `npm run rates` also reaches Seylan and Bank of Ceylon.
 #
 # Merging that pull request is the approval: it updates the live site. Nothing
 # reaches the site without it.
@@ -10,8 +13,6 @@
 name: Refresh rates
 
 on:
-  schedule:
-    - cron: "30 2 * * 1" # Mondays, 08:00 in Sri Lanka
   workflow_dispatch:
 
 permissions:
