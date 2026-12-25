@@ -10,6 +10,9 @@ import { formatTemplate } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locale";
 import { localePath } from "@/lib/i18n/routes";
 
+/** A bare date parses as midnight UTC, which is still yesterday on a server in the Americas. */
+const localDay = (isoDate: string) => new Date(`${isoDate}T00:00`);
+
 /**
  * The verified snapshot as something the reader drives: an amount that re-ranks
  * the table in rupees, a withholding-tax toggle, an AER / listed-rate toggle, and
@@ -87,7 +90,7 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
     <div>
       <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
         {oldest ? (
-          <span>{formatTemplate(p.snapshotChecked, { date: formatShortDate(oldest, locale) })}</span>
+          <span>{formatTemplate(p.snapshotChecked, { date: formatShortDate(localDay(oldest), locale) })}</span>
         ) : null}
         <Link
           href={path("/methodology")}
@@ -156,7 +159,7 @@ function RateSource({
     return <p className="font-normal text-ink-muted">{strings.sourceMissing}</p>;
   }
 
-  const checked = formatShortDate(product.source.checkedOn, locale);
+  const checked = formatShortDate(localDay(product.source.checkedOn), locale);
 
   return (
     <details className="group">
@@ -166,7 +169,7 @@ function RateSource({
           category: product.category,
           date: checked,
         })}
-        className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-border-soft bg-surface-sunken px-2 py-1 font-semibold text-ink-muted transition-colors hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden"
+        className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-border-control bg-surface-sunken px-2 py-1 font-semibold text-ink-muted transition-colors hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden"
       >
         {strings.sourceDetails}
         <span aria-hidden="true" className="transition-transform group-open:rotate-180">

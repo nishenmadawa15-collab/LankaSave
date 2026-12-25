@@ -77,7 +77,7 @@ export interface ExplorerLabels {
 const chipBase =
   "min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors";
 const chipOn = "border-primary bg-primary text-primary-foreground";
-const chipOff = "border-border-soft text-ink-muted hover:text-ink";
+const chipOff = "border-border-control text-ink-muted hover:text-ink";
 
 // ---------------------------------------------------------------- URL as state
 //
@@ -140,8 +140,10 @@ export default function RateExplorer({
 
   const shown = state.kind === "all" ? rows : rows.filter((row) => row.kind === state.kind);
   const ranked = rankByReturn(shown, state.amount, state.netOfTax);
-  const best = ranked[0];
-  const worst = [...ranked].reverse().find((entry) => entry.result !== null);
+  // Only a contracted rate can be "best": a fund's past return promises nothing.
+  const contracted = ranked.filter((entry) => entry.result?.contracted);
+  const best = contracted[0];
+  const worst = contracted[contracted.length - 1];
   const gap =
     best?.result && worst?.result && best.row.key !== worst.row.key
       ? best.result.amount - worst.result.amount
@@ -195,7 +197,7 @@ export default function RateExplorer({
         </div>
       </div>
 
-      <Lead eyebrow={labels.leadEyebrow} text={lead} />
+      {(best || state.amount <= 0) && <Lead eyebrow={labels.leadEyebrow} text={lead} />}
 
       <div
         className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
@@ -237,7 +239,7 @@ export default function RateExplorer({
                 >
                   <td className="px-5 py-4">
                     {entry.row.identity}
-                    {index === 0 && ranked.length > 1 && entry.result ? (
+                    {index === 0 && ranked.length > 1 && entry.result?.contracted ? (
                       <BestBadge label={labels.bestBadge} />
                     ) : null}
                   </td>
@@ -385,7 +387,7 @@ function AmountField({
       <label htmlFor="rate-amount" className="block text-sm font-medium text-ink">
         {label}
       </label>
-      <div className="mt-1.5 flex items-center rounded-lg border border-border-soft bg-surface-sunken transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
+      <div className="mt-1.5 flex items-center rounded-lg border border-border-control bg-surface-card transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
         <span className="ml-1.5 shrink-0 rounded-md bg-accent-soft px-2 py-1 text-xs font-semibold text-primary">
           LKR
         </span>

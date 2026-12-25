@@ -35,23 +35,18 @@ function product(over: Partial<Product> = {}): Product {
 }
 
 describe("productReturn", () => {
-  it("compounds the after-tax interest rather than taking 10% off the maturity figure", () => {
+  it("pays a one-year deposit its listed rate, less a tenth when tax is on", () => {
     const net = productReturn(deposit, 1_000_000, true);
     const gross = productReturn(deposit, 1_000_000, false);
+    expect(gross).toMatchObject({ amount: 100_000, effectiveAnnualPct: 10, tax: 0 });
+    expect(net).toMatchObject({ amount: 90_000, effectiveAnnualPct: 9, tax: 10_000 });
+  });
 
-    // The bank deducts when interest is credited, so it is the net interest that
-    // earns the following month. A nominal 10.00% paid at maturity therefore
-    // credits an effective 9.38% after tax — NOT the 9.00% that taking a tenth
-    // off the headline rate would suggest, which is the shortcut the withholding
-    // tax guide explicitly warns against.
-    expect(net?.effectiveAnnualPct).toBeCloseTo(9.38, 1);
-    expect(net?.effectiveAnnualPct).toBeGreaterThan(9);
-    expect(gross?.effectiveAnnualPct).toBeCloseTo(10.47, 1);
-
-    // And the tax is a real deduction, not a relabelling.
-    expect(net?.tax).toBeGreaterThan(0);
-    expect(net?.amount).toBeLessThan(gross?.amount ?? 0);
-    expect(gross?.tax).toBe(0);
+  it("ranks every deposit above every fund, however good the fund's past year", () => {
+    const low = { id: "low", priced: { ...deposit, ratePct: 5 } };
+    const high = { id: "high", priced: deposit };
+    const hot = { id: "fund", priced: { ...fund, ratePct: 40 } };
+    expect(rankByReturn([hot, low, high], 100_000, true).map((r) => r.row.id)).toEqual(["high", "low", "fund"]);
   });
 
   it("marks a deposit as contracted and taxed", () => {

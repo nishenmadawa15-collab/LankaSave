@@ -2,6 +2,8 @@
 // the one they are reading — see dictionary.ts for the shape and the comment in
 // LocaleProvider.tsx for how the active language reaches the client.
 
+import { infoNav } from "../infoContent";
+import { legalUi } from "../legalContent";
 import type { AccountDictionary, Dictionary } from "./dictionary";
 
 const enAccount: AccountDictionary = {
@@ -313,6 +315,8 @@ const enAccount: AccountDictionary = {
 };
 
 const en: Dictionary = {
+  legal: legalUi.en,
+  info: infoNav.en,
   skipToContent: "Skip to content",
   account: enAccount,
   duration: {
@@ -329,6 +333,9 @@ const en: Dictionary = {
     methodology: "Methodology",
   },
   header: {
+    homeLabel: "LankaSave home",
+    primaryNavLabel: "Main menu",
+    mobileNavLabel: "Mobile menu",
     accountsComingSoon: "Accounts coming soon",
     planMyGoal: "Plan my goal",
     openMenu: "Open menu",
@@ -402,11 +409,11 @@ const en: Dictionary = {
     netOfTax: "After 10% withholding tax",
     aerToggle: "Show AER, not the listed rate",
     taxOnHint:
-      "Deposit interest is taxed at 10% before it reaches you, and these rupee figures apply the deduction as a bank does — when the interest is credited — because taking 10% off a maturity total is not the same arithmetic. It is not applied to the NDB Wealth rows: a unit trust is a pass-through rather than deposit interest, so what a holder pays depends on the fund's certificate of income, not on a deduction at source.",
+        "Banks deduct 10% from deposit interest before it reaches you. The NDB Wealth rows are unit trusts, not deposits, so it is not applied to them.",
     taxOffHint:
       "Showing what each product earns before tax. Turn the deduction back on to see what actually reaches you.",
     aerOnHint:
-      "Every product here is paid at maturity and every provider publishes an AER equal to its listed rate, so this switch moves no number today — which is worth saying plainly rather than shipping a control that silently does nothing. It will change a figure the day a monthly-payout product is listed, because a monthly-payout 11% and a maturity 11% are not the same money.",
+        "Every deposit here is paid at maturity after 12 months, so its AER equals its listed rate and no figure changes.",
     aerOnHintDiffers:
       "AER, as each provider publishes it. Where a provider publishes none — a fund's past return is not an AER — the row says so instead of reusing its listed rate under another heading.",
     aerOffHint:
@@ -417,7 +424,8 @@ const en: Dictionary = {
     leadHeadline: "{amount} at {provider}.",
     leadDetailNet: "That is {pct} a year on {principal}, after the 10% withholding tax.",
     leadDetailGross: "That is {pct} a year on {principal}, before tax.",
-    leadGap: "It is {amount} more a year than the lowest row shown — the same money, the same year.",
+    leadGap:
+        "It is {amount} more a year than the lowest deposit shown.",
     leadUnavailable: "Enter an amount to rank these by what they would pay you.",
 
     rateUnavailable: "No AER published",
@@ -467,6 +475,8 @@ const en: Dictionary = {
     legal2: "© {year} LankaSave. Working brand name; domain, company-name and trademark checks are not yet complete.",
   },
   wizard: {
+    calculatorHeading: "Goal calculator",
+    stepsLabel: "Calculator steps",
     validation: {
       required: "Enter {label}.",
       requiredField: "{label} is required.",
@@ -733,10 +743,10 @@ const en: Dictionary = {
       lead:
         "A fixed deposit’s quoted rate is a before-tax figure. Enter the deposit, the rate and the term to see what the bank actually credits you — interest, withholding tax and the maturity value — and whether taking the interest monthly or leaving it to maturity leaves you better off.",
       assumptions: [
-        "The rate you enter is the bank’s quoted annual rate, divided by twelve for the monthly rate — the basis banks here work on, which is why their AER column reads higher than the headline figure.",
-        "Interest at maturity is credited every month and paid with the principal at the end. Some deposits pay simple interest at maturity instead, which comes to less — ask which basis your bank’s rate is quoted on.",
+        "The rate you enter is the bank’s quoted annual rate, before tax. Interest is worked out on the amount you deposit, in proportion to the term.",
+        "Interest at maturity is simple interest, paid in one go with the principal. That is the basis Sri Lankan banks quote: it is why the AER they print for a two-to-five-year deposit is lower than the headline rate.",
         "Monthly payout leaves the principal untouched: each month’s interest is paid out and earns nothing further here. What you do with it afterwards is outside this calculation.",
-        "Withholding tax is deducted when interest is credited, so on a maturity deposit it is the after-tax interest that compounds. Tax policy changes, so confirm the rate your bank applies and any exemption you qualify for with the bank itself.",
+        "Withholding tax is deducted when the interest is paid to you. Tax policy changes, so confirm the rate your bank applies and any exemption you qualify for with the bank itself.",
         "Early withdrawal usually means a reduced rate or a penalty, and neither is modelled. Nothing is deducted for account fees or stamp duty.",
         "Deposits with a licensed bank or finance company are covered by the deposit insurance scheme up to a per-depositor limit — there is a separate guide on what that does and does not cover.",
       ],
@@ -747,11 +757,13 @@ const en: Dictionary = {
       monthsLabel: "Term",
       monthsHelp: "How long the money is locked in. Banks here commonly quote 1, 3, 6, 12, 24, 36 and 60 months.",
       payoutLabel: "How the interest is paid",
-      payoutHelp: "At maturity it stays in the deposit and compounds. Monthly, it is paid out to you as income.",
+      payoutHelp:
+        "At maturity it arrives in one payment at the end. Monthly, it is paid out to you as income.",
       payoutMaturity: "At maturity",
       payoutMonthly: "Monthly",
       taxLabel: "Withholding tax",
-      taxHelp: "Deducted by the bank each time interest is credited. Set it to 0 if an exemption applies to you, and ask the bank which rate it is applying.",
+      taxHelp:
+        "Deducted by the bank when it pays the interest. Set it to 0 if an exemption applies to you, and ask the bank which rate it is applying.",
       grossInterestRow: "Interest before tax",
       taxRow: "Withholding tax deducted",
       netInterestRow: "Interest you keep",
@@ -759,7 +771,7 @@ const en: Dictionary = {
       totalRow: "Value at maturity",
       netAerRow: "Net yearly return",
       taxNote:
-        "The quoted rate is before tax. Tax comes out each time interest is credited, so on a maturity deposit it is the after-tax interest that compounds — the net yearly return above is what you actually earn.",
+        "The quoted rate is before tax. The net yearly return above is what you actually earn, so use it to compare terms of different lengths.",
     },
     housingLoan: {
       title: "Housing loan calculator (monthly instalment)",

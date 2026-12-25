@@ -106,12 +106,8 @@ export interface ProductReturn {
  * What `amount` placed in this product comes to, using only the rate the provider
  * published for it.
  *
- * Deposits go through `fixedDeposit` from the calculator rather than a rate times
- * an amount, because tax is deducted when interest is credited, so on a
- * maturity-paid deposit it is the NET interest that compounds. That is also why a
- * listed 10.00% does not become 9.00% here: taking 10% off a maturity figure
- * overstates the bite, as the withholding-tax guide spells out. Reusing the
- * calculator keeps this page and /calculators/fixed-deposit answering alike.
+ * Deposits go through `fixedDeposit`, so this table and
+ * /calculators/fixed-deposit always answer alike.
  *
  * Funds get the published period return applied to the amount and nothing more.
  * Compounding a historical non-annualized YTD figure would manufacture a forecast
@@ -158,7 +154,11 @@ export interface RankedProduct<T> {
 }
 
 /**
- * The shown products in the order their money puts them, best first.
+ * The shown products, best first: deposits, then funds, each by what they pay.
+ *
+ * The two are never interleaved. A deposit figure is a rate contracted for the
+ * year ahead and a fund figure is what already happened over part of one, so
+ * ranking them against each other would be the blend /methodology rules out.
  *
  * Rows with no computable figure sink to the bottom rather than being dropped: a
  * product the reader can see in the unsorted table must not vanish because the
@@ -174,6 +174,7 @@ export function rankByReturn<T extends { priced: PricedProduct }>(
     .sort((a, b) => {
       if (a.result === null) return b.result === null ? 0 : 1;
       if (b.result === null) return -1;
+      if (a.result.contracted !== b.result.contracted) return a.result.contracted ? -1 : 1;
       return b.result.amount - a.result.amount;
     });
 }

@@ -393,24 +393,34 @@ describe("fixedDeposit", () => {
     expect(r.netEffectiveAnnualPct).toBe(10.8);
   });
 
-  it("compounds the NET interest on a maturity deposit, not the gross", () => {
+  it("pays simple interest on a maturity deposit, taxed once at the end", () => {
     const r = fixedDeposit({ ...base, payout: "maturity" });
-    // Tax comes out as each month's interest is credited, so 9,000 — not 10,000 —
-    // is what earns interest next month. Gross-then-tax would read 126,825 of
-    // interest; the bank's own basis gives less.
-    expect(r.netInterest).toBeCloseTo(113_509.67, 2);
-    expect(r.netInterest).toBeLessThan(126_825.03 * 0.9);
-    expect(r.totalAtMaturity).toBe(roundTrip(1_000_000 + r.netInterest));
+    // 1,000,000 × 12% for one year is 120,000; 10% withheld leaves 108,000.
+    expect(r.grossInterest).toBe(120_000);
+    expect(r.netInterest).toBe(108_000);
+    expect(r.totalAtMaturity).toBe(1_108_000);
     expect(r.monthlyNetPayout).toBe(0);
-    // Monthly capitalisation is the whole reason the AER beats the quoted rate.
-    expect(r.netEffectiveAnnualPct).toBeGreaterThan(10.8);
+    expect(r.netEffectiveAnnualPct).toBe(10.8);
   });
 
-  it("charges no tax at a zero rate and still compounds", () => {
+  // [bank, months, listed rate, the AER printed beside it], read 2026-12-25.
+  it.each([
+    ["People's Bank", 3, 7.5, 7.71],
+    ["People's Bank", 12, 8.75, 8.75],
+    ["People's Bank", 24, 9.5, 9.09],
+    ["People's Bank", 60, 11, 9.16],
+    ["Seylan", 60, 12.5, 10.2],
+    ["NSB", 60, 9.75, 8.27],
+  ])("reproduces the AER %s publishes for %i months at %f%%", (_bank, months, annualRatePct, aer) => {
+    const r = fixedDeposit({ deposit: 1_000_000, annualRatePct, months, payout: "maturity", withholdingTaxPct: 0 });
+    expect(r.netEffectiveAnnualPct).toBeCloseTo(aer, 2);
+  });
+
+  it("charges no tax at a zero rate", () => {
     const r = fixedDeposit({ ...base, payout: "maturity", withholdingTaxPct: 0 });
     expect(r.tax).toBe(0);
     expect(r.netInterest).toBe(r.grossInterest);
-    expect(r.netInterest).toBeCloseTo(126_825.03, 2);
+    expect(r.netInterest).toBe(120_000);
   });
 
   it("returns zeros for a term of no months rather than dividing by it", () => {

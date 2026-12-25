@@ -8,8 +8,18 @@
 // per language, so that only the language being read reaches the client. This
 // file is types only, so importing it costs nothing.
 
+import type { InfoNav } from "../infoContent";
+import type { LegalUi } from "../legalContent";
+
 export interface Dictionary {
   skipToContent: string;
+  /**
+   * The footer's and 404's strings. They are written in legalContent.ts and
+   * infoContent.ts, beside the documents they link to, and reach the browser
+   * through here so that each page carries one language of them and not three.
+   */
+  legal: LegalUi;
+  info: InfoNav;
   account: AccountDictionary;
   /** Durations such as "3 years", "1 year 4 months" — see formatDuration. */
   duration: {
@@ -26,6 +36,9 @@ export interface Dictionary {
     methodology: string;
   };
   header: {
+    homeLabel: string;
+    primaryNavLabel: string;
+    mobileNavLabel: string;
     accountsComingSoon: string;
     planMyGoal: string;
     openMenu: string;
@@ -178,6 +191,9 @@ export interface Dictionary {
     legal2: string; // "© {year} LankaSave. ..." — {year} replaced at render time
   };
   wizard: {
+    /** Screen-reader heading and step-list name. */
+    calculatorHeading: string;
+    stepsLabel: string;
     validation: {
       required: string; // "Enter {label}." — with the wizard's mid-sentence labels
       requiredField: string; // "{label} is required." — with a field's own visible label

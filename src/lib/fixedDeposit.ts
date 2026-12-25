@@ -38,8 +38,7 @@ export function ratePct(pct: number): number {
  *
  * Deliberately NOT `monthlyRateFromAnnual` from ./calculator, which is the
  * geometric conversion ((1+a)^(1/12)-1) used where the quoted figure is already
- * an AER. Banks here quote a nominal annual rate and divide it by twelve, which
- * is exactly why their published AER column is higher than the headline rate.
+ * an AER.
  */
 export function nominalMonthlyRate(annualRatePct: number): number {
   return ratePct(annualRatePct) / 100 / 12;
@@ -51,11 +50,11 @@ export interface FixedDepositInputs {
   annualRatePct: number;
   months: number;
   /**
-   * `maturity` capitalises each month's interest and pays the lot at the end;
-   * `monthly` pays each month's interest out and leaves the principal alone.
+   * `maturity` pays simple interest for the whole term in one go at the end;
+   * `monthly` pays each month's interest out. Neither compounds within the term.
    */
   payout: "maturity" | "monthly";
-  /** Withholding tax deducted at source each time interest is credited. */
+  /** Withholding tax deducted at source when the interest is paid. */
   withholdingTaxPct: number;
 }
 
@@ -64,7 +63,7 @@ export interface FixedDepositResult {
   grossInterest: number;
   tax: number;
   netInterest: number;
-  /** Principal plus whatever interest stayed in the deposit. */
+  /** What the bank hands back at the end: the principal, plus the interest if it was not paid out. */
   totalAtMaturity: number;
   /** Net interest paid out each month; zero on a maturity deposit. */
   monthlyNetPayout: number;
@@ -78,30 +77,21 @@ export interface FixedDepositResult {
 }
 
 /**
- * Walks the term month by month rather than using a closed form, because tax is
- * deducted when interest is credited — so on a maturity deposit it is the NET
- * interest that compounds, and a gross-then-tax formula overstates the result.
+ * Simple interest on the principal, for both payout structures.
+ *
+ * That is the basis banks here quote a maturity rate on, and their own published
+ * AERs prove it: on 2026-12-25 People's Bank listed 24 months at 9.50% with an
+ * AER of 9.09%, which is (1 + 0.095 × 2)^(1/2) − 1. Seylan and NSB agree. Until
+ * that day this capitalised every month, and so overstated what a deposit pays.
  */
 export function fixedDeposit(inputs: FixedDepositInputs): FixedDepositResult {
   const deposit = atLeastZero(inputs.deposit);
   const months = Math.floor(atLeastZero(inputs.months));
-  const r = nominalMonthlyRate(inputs.annualRatePct);
   const taxRate =
     Math.max(0, Math.min(100, Number.isFinite(inputs.withholdingTaxPct) ? inputs.withholdingTaxPct : 0)) / 100;
 
-  let balance = deposit;
-  let gross = 0;
-  let tax = 0;
-
-  for (let month = 0; month < months; month++) {
-    // A monthly-payout deposit never grows, so its interest is always on the principal.
-    const interest = (inputs.payout === "maturity" ? balance : deposit) * r;
-    const monthTax = interest * taxRate;
-    gross += interest;
-    tax += monthTax;
-    if (inputs.payout === "maturity") balance += interest - monthTax;
-  }
-
+  const gross = deposit * nominalMonthlyRate(inputs.annualRatePct) * months;
+  const tax = gross * taxRate;
   const netInterest = gross - tax;
   const monthlyNetPayout = inputs.payout === "monthly" && months > 0 ? netInterest / months : 0;
 
@@ -109,7 +99,7 @@ export function fixedDeposit(inputs: FixedDepositInputs): FixedDepositResult {
   if (deposit > 0 && months > 0) {
     netEffectiveAnnualPct =
       inputs.payout === "maturity"
-        ? (Math.pow(balance / deposit, 12 / months) - 1) * 100
+        ? (Math.pow(1 + netInterest / deposit, 12 / months) - 1) * 100
         : ((monthlyNetPayout * 12) / deposit) * 100;
   }
 
@@ -117,7 +107,7 @@ export function fixedDeposit(inputs: FixedDepositInputs): FixedDepositResult {
     grossInterest: roundToCents(gross),
     tax: roundToCents(tax),
     netInterest: roundToCents(netInterest),
-    totalAtMaturity: roundToCents(inputs.payout === "maturity" ? balance : deposit),
+    totalAtMaturity: roundToCents(inputs.payout === "maturity" ? deposit + netInterest : deposit),
     monthlyNetPayout: roundToCents(monthlyNetPayout),
     netEffectiveAnnualPct: roundToCents(netEffectiveAnnualPct),
   };

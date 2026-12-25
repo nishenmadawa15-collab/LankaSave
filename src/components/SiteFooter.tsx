@@ -5,18 +5,13 @@ import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { formatTemplate } from "@/lib/i18n/format";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { legalUi } from "@/lib/legalContent";
-import { infoNav } from "@/lib/infoContent";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
 
 /** `reserveMobileBar`: leave room under the footer for the homepage's fixed mobile action bar. */
 export default function SiteFooter({ reserveMobileBar = false }: { reserveMobileBar?: boolean }) {
   const dict = useDictionary();
-  const { locale } = useLocale();
   const path = useLocalePath();
-  const legal = legalUi[locale];
-  const info = infoNav[locale];
+  const { legal, info } = dict;
 
   const linkClass = "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white";
 

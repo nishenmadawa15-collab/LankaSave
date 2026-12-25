@@ -98,11 +98,10 @@ test("the fixed deposit calculator separates the interest, the tax and the net",
   await expect(results).toContainText("108,000.00");
   await expect(results).toContainText("9,000.00");
 
-  // Leaving the interest in compounds it, so the net interest has to beat the
-  // paid-out case rather than merely differ from it.
+  // At maturity the same interest arrives in one go, on top of the principal.
   await payoutCard(page, "At maturity").click();
   await expect(page.getByRole("radio", { name: "At maturity" })).toBeChecked();
-  await expect(results).toContainText("113,509.67");
+  await expect(results).toContainText("1,108,000.00");
 });
 
 test("the housing loan calculator works out the instalment and its first split", async ({ page }) => {

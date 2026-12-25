@@ -37,6 +37,20 @@ So this is a global find-and-replace, not a handful of labels. Decide it before
 the reviewers start, not after: it is the one change they should not have to
 make twice.
 
+**Settled:** the site uses `வீதம்`; see the glossary in
+`src/lib/guides/translations/types.ts`. The paragraphs above are kept as the
+record of the choice.
+
+### New since the last review (2026-12-25), not yet read by a native speaker
+
+In `dictionary.si.ts` and `dictionary.ta.ts`:
+
+- `products`: every string from `colReturn` to `empty` (the rate table).
+- `tools.fixedDeposit`: assumptions 1, 2 and 4, `payoutHelp`, `taxHelp` and
+  `taxNote`. The meaning changed: maturity interest is **simple**, not compound.
+- `header`: `homeLabel`, `primaryNavLabel`, `mobileNavLabel`; `wizard`:
+  `calculatorHeading`, `stepsLabel`. These are heard by screen readers, not seen.
+
 ## 2. What must NOT be tidied up
 
 These read like inconsistencies and are not. A well-meaning editor would unify

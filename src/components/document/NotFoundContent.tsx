@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { legalUi } from "@/lib/legalContent";
+import { useDictionary } from "@/lib/i18n/useDictionary";
 
 /** Body of the branded 404 page (translated on the client, like every page). */
 export default function NotFoundContent() {
   const { locale } = useLocale();
-  const t = legalUi[locale].notFound;
+  const t = useDictionary().legal.notFound;
 
   const links = [
     { href: "/", label: t.home, primary: true },

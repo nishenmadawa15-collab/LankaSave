@@ -340,10 +340,10 @@ export default function CalculatorWizard() {
     <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
     <div className="rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5 sm:p-8">
       <h3 id={headingId} className="sr-only">
-        Goal calculator
+        {dict.wizard.calculatorHeading}
       </h3>
 
-      <ol className="grid grid-cols-4 gap-2 text-xs font-medium text-ink-muted" aria-label="Calculator steps">
+      <ol className="grid grid-cols-4 gap-2 text-xs font-medium text-ink-muted" aria-label={dict.wizard.stepsLabel}>
         {dict.wizard.stepLabels.map((label, index) => (
           <li key={label} className="flex min-w-0 flex-col gap-2">
             <span className="relative block h-1.5 overflow-hidden rounded-full bg-border-soft/70">

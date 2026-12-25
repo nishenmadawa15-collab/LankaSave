@@ -169,7 +169,7 @@ export default function SiteHeader() {
           {dict.skipToContent}
         </a>
         <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link ref={logoRef} href={path()} className="flex min-h-11 shrink-0 items-center" aria-label="LankaSave home">
+          <Link ref={logoRef} href={path()} className="flex min-h-11 shrink-0 items-center" aria-label={dict.header.homeLabel}>
             <BrandLogo priority className="h-8 w-auto sm:h-9" />
           </Link>
 
@@ -177,7 +177,7 @@ export default function SiteHeader() {
             ref={navRef}
             inert={!navFits}
             className={`relative hidden shrink-0 items-center gap-1 lg:flex ${desktopHidden}`}
-            aria-label="Primary"
+            aria-label={dict.header.primaryNavLabel}
           >
             {navLinks.map((link) => (
               <Link
@@ -238,7 +238,7 @@ export default function SiteHeader() {
             className={`menu-sheet border-t border-border-soft bg-surface ${navFits ? "lg:hidden" : ""}`}
           >
             <div className="mx-auto min-h-0 max-h-[calc(100dvh-4rem)] max-w-6xl overflow-y-auto px-4 pb-6 pt-3 sm:px-6">
-              <nav className="grid gap-1 sm:grid-cols-2" aria-label="Mobile">
+              <nav className="grid gap-1 sm:grid-cols-2" aria-label={dict.header.mobileNavLabel}>
                 {navLinks.map((link, index) => (
                   <a
                     key={link.href}
