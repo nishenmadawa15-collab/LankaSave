@@ -1,21 +1,35 @@
-import RateFilter, { type Filter } from "@/components/home/RateFilter";
-import { isNegativeRate, products } from "@/lib/products";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import RateExplorer, { type ExplorerRow, type Filter } from "@/components/home/RateExplorer";
+import { formatShortDate } from "@/components/account/format";
+import { isNegativeRate, parseRatePct, products, type Product } from "@/lib/products";
+import { aerMatchesListed, displayRate, oldestCheckedOn } from "@/lib/rateView";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { formatTemplate } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locale";
-import Provenance from "../Provenance";
+import { localePath } from "@/lib/i18n/routes";
 
 /**
- * Verified rates as a filterable list: a bank-style rate table on larger screens,
- * stacked cards on phones (no sideways scrolling to read a rate).
+ * The verified snapshot as something the reader drives: an amount that re-ranks
+ * the table in rupees, a withholding-tax toggle, an AER / listed-rate toggle, and
+ * a source panel on every row.
  *
- * Animated in CSS (.rate-row, globals.css) rather than framer-motion: this list
- * is indexable content on the homepage, so anything it imports lands in that
- * route's first-load JS. For the same reason every row is rendered here, on the
- * server, and handed to RateFilter — the one client component — as props. Only
- * the filter buttons and which rows they show cost first-load JS.
+ * The split with RateExplorer is deliberate and is what keeps the homepage inside
+ * its first-load JS budget. Every word on this screen — provider names,
+ * conditions, the source panels, the toggle explanations, both sides of each one
+ * — is rendered here, on the server, and handed over as markup. The client
+ * component receives three numbers per row and the few templates that interpolate
+ * a live figure. So the table is still fully indexable, still readable with JS
+ * off, and the browser pays only for the controls and the arithmetic.
+ *
+ * Nothing here computes a rate. `rate` and `aer` are copied from the provider's
+ * own page in products.ts; where a provider publishes no AER the cell says so
+ * rather than reusing the listed rate under a different heading.
  */
 export default function ProductExplorer({ locale }: { locale: Locale }) {
   const p = dictionaries[locale].products;
+  const path = (to: string) => localePath(locale, to);
 
   const filters: { value: Filter; label: string }[] = [
     { value: "all", label: p.filterAll },
@@ -30,78 +44,161 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
         <th scope="col" className="px-5 py-3.5 font-semibold">
           {p.colProvider}
         </th>
-        <th scope="col" className="px-5 py-3.5 font-semibold">
-          {p.colBasis}
-        </th>
-        <th scope="col" className="px-5 py-3.5 font-semibold">
-          {p.colDate}
-        </th>
         <th scope="col" className="px-5 py-3.5 text-right font-semibold">
           {p.colRate}
+        </th>
+        <th scope="col" className="px-5 py-3.5 text-right font-semibold">
+          {p.colReturn}
+        </th>
+        <th scope="col" className="px-5 py-3.5 font-semibold">
+          {p.colSource}
         </th>
       </tr>
     </thead>
   );
 
-  const rows = products.map((product) => ({
+  const rows: ExplorerRow[] = products.map((product) => ({
+    key: `${product.provider}-${product.category}`,
     kind: product.kind,
-    row: (
-      <tr
-        key={`${product.provider}-${product.category}`}
-        className="rate-row border-t border-border-soft align-top transition-colors even:bg-surface-sunken/60 hover:bg-accent-soft/60"
-      >
-        <td className="px-5 py-4">
-          <p className="font-semibold text-ink">{product.provider}</p>
-          <p className="text-xs text-ink-muted">{product.category}</p>
-        </td>
-        <td className="px-5 py-4 text-ink-muted">
-          {product.basis}
-          <p className="mt-1 text-xs">{product.note}</p>
-        </td>
-        <td className="px-5 py-4 text-xs font-medium text-ink-muted">
-          <span className="whitespace-nowrap">{product.date}</span>
-          <Provenance product={product} strings={p} />
-        </td>
-        <td className="px-5 py-4 text-right">
-          <RateBadge rate={product.rate} />
-        </td>
-      </tr>
+    priced: {
+      kind: product.kind,
+      ratePct: parseRatePct(product.rate),
+      termMonths: product.termMonths,
+    },
+    providerName: product.provider,
+    negative: isNegativeRate(product.rate),
+    rate: { listed: displayRate(product, "listed"), aer: displayRate(product, "aer") },
+    identity: (
+      <>
+        <p className="font-semibold text-ink">{product.provider}</p>
+        <p className="text-xs text-ink-muted">{product.category}</p>
+      </>
     ),
-    card: (
-      <li
-        key={`${product.provider}-${product.category}`}
-        className="rate-row rounded-2xl border border-border-soft bg-surface-card p-4 shadow-sm"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-semibold text-ink">{product.provider}</h3>
-            <p className="text-xs text-ink-muted">{product.category}</p>
-          </div>
-          <RateBadge rate={product.rate} />
-        </div>
-        <p className="mt-3 text-sm text-ink-muted">{product.basis}</p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-3 text-xs text-ink-muted">
-          <span className="font-medium">{product.date}</span>
-          <span>{product.note}</span>
-        </div>
-        <Provenance product={product} strings={p} />
-      </li>
-    ),
+    provenance: <RateSource product={product} locale={locale} strings={p} />,
+    returnNote:
+      product.kind === "fixed-deposit"
+        ? { taxed: p.returnNoteTaxed, gross: p.returnNoteGross }
+        : { taxed: p.returnNoteFund, gross: p.returnNoteFund },
   }));
 
-  return <RateFilter filters={filters} caption={p.heading} head={head} rows={rows} />;
+  const oldest = oldestCheckedOn(products);
+
+  return (
+    <div>
+      <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+        {oldest ? (
+          <span>{formatTemplate(p.snapshotChecked, { date: formatShortDate(oldest, locale) })}</span>
+        ) : null}
+        <Link
+          href={path("/methodology")}
+          className="font-semibold text-primary underline decoration-dotted underline-offset-2 hover:decoration-solid"
+        >
+          {p.methodologyLink}
+        </Link>
+      </p>
+
+      <RateExplorer
+        locale={locale}
+        filters={filters}
+        caption={p.heading}
+        head={head}
+        rows={rows}
+        labels={{
+          amountLabel: p.amountLabel,
+          amountHelp: p.amountHelp,
+          netOfTax: p.netOfTax,
+          aerToggle: p.aerToggle,
+          bestBadge: p.bestBadge,
+          leadEyebrow: p.leadEyebrow,
+          leadHeadline: p.leadHeadline,
+          leadDetailNet: p.leadDetailNet,
+          leadDetailGross: p.leadDetailGross,
+          leadGap: p.leadGap,
+          leadUnavailable: p.leadUnavailable,
+          rateUnavailable: p.rateUnavailable,
+          returnUnavailable: p.returnUnavailable,
+          empty: p.empty,
+        }}
+        hints={{
+          taxOn: <p>{p.taxOnHint}</p>,
+          taxOff: <p>{p.taxOffHint}</p>,
+          aerOn: <p>{aerMatchesListed(products) ? p.aerOnHint : p.aerOnHintDiffers}</p>,
+          aerOff: <p>{p.aerOffHint}</p>,
+        }}
+      />
+    </div>
+  );
 }
 
-function RateBadge({ rate }: { rate: string }) {
-  const negative = isNegativeRate(rate);
+/**
+ * The per-row source instrument: a disclosure whose accessible name carries the
+ * freshness, opening the check date, the provider's own effective date, the basis,
+ * the conditions and a link to the page the figure was read from.
+ *
+ * A native `<details>` rather than a scripted popover. It is focusable, operable
+ * and closable from the keyboard with nothing loaded, it needs no focus trap, and
+ * it costs the homepage's JS budget exactly nothing — which on a page already
+ * inside 2 KB of its ceiling is the difference between shipping this and not.
+ *
+ * A row with no verified provider page still says so plainly instead of offering
+ * a panel with nothing honest in it.
+ */
+function RateSource({
+  product,
+  locale,
+  strings,
+}: {
+  product: Product;
+  locale: Locale;
+  strings: Dictionary["products"];
+}) {
+  if (!product.source) {
+    return <p className="font-normal text-ink-muted">{strings.sourceMissing}</p>;
+  }
+
+  const checked = formatShortDate(product.source.checkedOn, locale);
+
   return (
-    <span
-      className={`tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${
-        negative ? "bg-danger-soft text-danger" : "bg-accent-soft text-primary"
-      }`}
-    >
-      <span aria-hidden="true">{negative ? "▼" : "▲"}</span>
-      {rate}
-    </span>
+    <details className="group">
+      <summary
+        aria-label={formatTemplate(strings.sourceDetailsAria, {
+          provider: product.provider,
+          category: product.category,
+          date: checked,
+        })}
+        className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-border-soft bg-surface-sunken px-2 py-1 font-semibold text-ink-muted transition-colors hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden"
+      >
+        {strings.sourceDetails}
+        <span aria-hidden="true" className="transition-transform group-open:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <dl className="mt-2 max-w-xs rounded-xl border border-border-soft bg-surface-sunken p-3 font-normal leading-relaxed">
+        <Term label={strings.verifiedOnLabel}>{checked}</Term>
+        <Term label={strings.colDate}>{product.date}</Term>
+        <Term label={strings.colBasis}>{product.basis}</Term>
+        <Term label={strings.conditions}>{product.note}</Term>
+      </dl>
+      <p className="mt-2">
+        <a
+          href={product.source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={formatTemplate(strings.sourceAria, { provider: product.provider })}
+          className="font-semibold text-primary underline decoration-dotted underline-offset-2 hover:decoration-solid"
+        >
+          {strings.sourceLink}
+        </a>
+      </p>
+    </details>
+  );
+}
+
+function Term({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="mt-2 text-[0.65rem] font-bold uppercase tracking-wide text-ink-muted first:mt-0">{label}</dt>
+      <dd className="mt-0.5 text-ink">{children}</dd>
+    </>
   );
 }

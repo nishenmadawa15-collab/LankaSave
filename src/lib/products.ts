@@ -32,6 +32,31 @@ export interface Product {
   note: string;
   /** Provenance for `rate` — distinct from `date`. Omitted when unverified. */
   source?: ProductSource;
+  /**
+   * The provider's OWN published AER, copied from the same page as `rate` — never
+   * computed here from it.
+   *
+   * A maturity-paid deposit and a monthly-payout deposit at the same listed rate
+   * do not pay the same money, and AER is the figure that says so. Every product
+   * below is maturity-paid and every provider publishes an AER equal to its
+   * listed rate, so the explorer's AER toggle moves no number today — which the
+   * UI states rather than hiding behind a switch that silently does nothing.
+   *
+   * It is a field and not a derivation precisely so that the first monthly-payout
+   * product carries the provider's own AER instead of one inferred for it. Note
+   * that the arithmetic AER of a monthly-compounded nominal 10.00% is 10.47%,
+   * not the 10.00% Seylan publishes; deriving it would contradict the provider.
+   *
+   * Omitted where the provider publishes none — a unit trust's past return is not
+   * an AER, and the UI renders that absence rather than filling it in.
+   */
+  aer?: string;
+  /**
+   * The deposit's term in months, as `category` already states it in words.
+   * Carried as a number so the rupee-return maths needs no parsed string and no
+   * hardcoded 12. Omitted for funds, which have no term.
+   */
+  termMonths?: number;
 }
 
 export function isNegativeRate(rate: string): boolean {
@@ -49,46 +74,56 @@ export const products: Product[] = [
     provider: "People's Bank",
     category: "Fixed deposit · 12-month LKR",
     kind: "fixed-deposit",
-    rate: "8.50%",
+    rate: "8.75%",
+    aer: "8.75%",
+    termMonths: 12,
     basis: "Annual rate and AER; paid at maturity",
-    date: "Effective 9 June 2026",
+    date: "Effective 27 November 2026",
     note: "Standard FD minimum LKR 5,000.",
-    // Ordinary LKR FD table: "12 Months 8.50% (8.50% AER) at maturity",
-    // "Minimum deposit Rs. 5,000/-", "w.e.f 09th June 2026" — all three match.
-    source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-11-18" },
+    // Ordinary LKR FD table: "Fixed deposits (Minimum deposit Rs. 5,000/-)
+    // (w.e.f 27th November 2026) ... 12 Months 8.75% 8.75%(AER)" — rate, AER,
+    // minimum and effective date all match.
+    source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-12-25" },
   },
   {
     provider: "Seylan Bank",
     category: "Fixed deposit · 12-month LKR",
     kind: "fixed-deposit",
     rate: "10.00%",
+    aer: "10.00%",
+    termMonths: 12,
     basis: "Annual rate and AER; paid at maturity",
     date: "Effective 21 October 2026",
     note: "Standard minimum not stated for this term — verify with provider.",
     // "12 MONTHS 10.00, AER 10.00" under "w.e.f. 21.10.2026" — rate, AER and
     // date all match. The page states a minimum only for the 5- and 7-month
     // terms (LKR 0.5 million), so none is claimed here.
-    source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-11-18" },
+    source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-12-25" },
   },
   {
     provider: "NSB",
     category: "Fixed deposit · 12-month LKR",
     kind: "fixed-deposit",
-    rate: "7.25%",
+    rate: "8.00%",
+    // The page prints the same figure twice, under "Rate" and under the
+    // effective-rate column, which is why this is copied and not derived.
+    aer: "8.00%",
+    termMonths: 12,
     basis: "Annual rate and effective rate; paid at maturity",
-    date: "Effective 2 June 2026",
+    date: "Effective 3 December 2026",
     note: "Minimum LKR 1,000.",
-    // "Fixed Deposit 12 Months | 1000/- | 07.25 ... | 07.25" under the heading
-    // "Term Deposits W.E.F. 02/06/2026" — rate, minimum and date all match.
-    source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-11-18" },
+    // "Fixed Deposit 12 Months | 1000/- | 08.00 | Maturity | Maturity | 08.00"
+    // under the heading "Term Deposits W.E.F. 03/12/2026" — rate, effective
+    // rate, minimum and date all match.
+    source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-12-25" },
   },
   // The three NDB Wealth rows come from the issuer's own live "Fund Prices (LKR)"
-  // table on ndbwealth.com, read 2026-11-18, which was headed
-  // "As at 2026-11-17 | Return YTD (Non Annualized)" — the same measure as the
+  // table on ndbwealth.com, read 2026-12-25, which was headed
+  // "As at 2026-12-23 | Return YTD (Non Annualized)" — the same measure as the
   // `basis` below, which is why that table and not the monthly factsheets is the
-  // source here. The factsheets state a differently-measured YTD yield (31-Oct-26:
-  // 6.88 / 6.91 / -10.58) and the two are not interchangeable; mixing them would
-  // put a number next to a basis it does not belong to.
+  // source here. The factsheets state a differently-measured YTD yield and the two
+  // are not interchangeable; mixing them would put a number next to a basis it
+  // does not belong to, so a factsheet figure is never copied into these rows.
   //
   // These are live fund figures, not contracted rates: they move every day, so the
   // row carries the issuer's own as-at date and the date it was read. The fund
@@ -98,30 +133,30 @@ export const products: Product[] = [
     provider: "NDB Wealth",
     category: "Money Fund",
     kind: "money-market-fund",
-    rate: "7.3%",
+    rate: "8.2%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 17 November 2026",
+    date: "As at 23 December 2026",
     note: "Variable fund return, not a contracted deposit rate.",
-    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-12-25" },
   },
   {
     provider: "NDB Wealth",
     category: "Money Plus Fund",
     kind: "money-market-fund",
-    rate: "7.4%",
+    rate: "8.3%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 17 November 2026",
+    date: "As at 23 December 2026",
     note: "Verify fund minimum, fees and redemption terms.",
-    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-12-25" },
   },
   {
     provider: "NDB Wealth",
     category: "Growth Fund",
     kind: "growth-fund",
-    rate: "-4.3%",
+    rate: "-8.0%",
     basis: "Historical YTD, non-annualized",
-    date: "As at 17 November 2026",
+    date: "As at 23 December 2026",
     note: "Evidence that growth investments can lose value.",
-    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-11-18" },
+    source: { url: "https://www.ndbwealth.com/", checkedOn: "2026-12-25" },
   },
 ];

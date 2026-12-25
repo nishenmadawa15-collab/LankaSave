@@ -76,15 +76,83 @@ export interface Dictionary {
     filterGrowth: string;
     colProvider: string;
     colRate: string;
+    /** Also the "Basis" term inside each row's source panel. */
     colBasis: string;
+    /** Also the "Date" term inside each row's source panel — the provider's own effective date. */
     colDate: string;
+    /** Column for what the typed amount actually earns, in rupees. */
+    colReturn: string;
+    /** Column holding each row's source panel. */
+    colSource: string;
     /** "Verified on {date}" — the day the provider's page was last read. */
     verifiedOn: string;
+    /** The same fact as a label inside the source panel, with no date in it. */
+    verifiedOnLabel: string;
     sourceLink: string;
     /** Accessible name for the source link, e.g. "Rate source for {provider}". */
     sourceAria: string;
     /** Shown instead of a link when no provider page could be verified. */
     sourceMissing: string;
+    /** Visible text on each row's source disclosure. */
+    sourceDetails: string;
+    /**
+     * Its accessible name, which carries the freshness so a screen reader hears how
+     * old the figure is without opening the panel:
+     * "Source details for {provider}, {category}. Last checked {date}."
+     */
+    sourceDetailsAria: string;
+    /** The "Conditions" term inside the source panel — minimums and caveats. */
+    conditions: string;
+    /** How stale the snapshot as a whole is: "Oldest check in this table: {date}." */
+    snapshotChecked: string;
+    /** Link from the table to the methodology page. */
+    methodologyLink: string;
+
+    // ---- the controls the reader drives the table with ----
+    amountLabel: string;
+    amountHelp: string;
+    /** The withholding-tax toggle. */
+    netOfTax: string;
+    /** The AER / listed-rate toggle. */
+    aerToggle: string;
+    /** Shown while the tax toggle is on. */
+    taxOnHint: string;
+    /** Shown while it is off. */
+    taxOffHint: string;
+    /** Shown while the AER toggle is on and every provider's AER equals its listed rate. */
+    aerOnHint: string;
+    /** Shown instead once some product publishes an AER that differs. */
+    aerOnHintDiffers: string;
+    /** Shown while the AER toggle is off. */
+    aerOffHint: string;
+
+    // ---- the answer above the table ----
+    bestBadge: string;
+    leadEyebrow: string;
+    /** "{amount} at {provider}." */
+    leadHeadline: string;
+    /** "{pct} a year on {principal}, after the 10% withholding tax." */
+    leadDetailNet: string;
+    /** "{pct} a year on {principal}, before tax." */
+    leadDetailGross: string;
+    /** "That is {amount} more a year than the lowest row shown." */
+    leadGap: string;
+    /** Shown when no amount has been entered, so nothing can be ranked. */
+    leadUnavailable: string;
+
+    // ---- honest absences ----
+    /** In the rate column when the provider publishes no figure on that basis. */
+    rateUnavailable: string;
+    /** In the money column when a row carries nothing to price it with. */
+    returnUnavailable: string;
+    /** Under the money figure: deposit interest, tax applied. */
+    returnNoteTaxed: string;
+    /** Under the money figure: deposit interest, tax not applied. */
+    returnNoteGross: string;
+    /** Under the money figure for a unit trust, which the deposit tax does not reach. */
+    returnNoteFund: string;
+    /** When a filter leaves nothing to show. */
+    empty: string;
   };
   howItWorks: {
     heading: string;
