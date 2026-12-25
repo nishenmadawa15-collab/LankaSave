@@ -358,8 +358,7 @@ const en: Dictionary = {
       "Enter your income and expenses, set a target, and see an affordable monthly contribution — plus verified, dated Sri Lankan savings and deposit options to compare. No bank credentials, no NIC, no obligation.",
     ctaPrimary: "Plan my goal",
     ctaSecondary: "See how it works",
-    disclaimer:
-      "Research and product specification stage. Calculations shown are illustrative; live product data and accounts are not yet active.",
+    disclaimer: "Figures are estimates, not advice. Confirm the current rate with the bank before you deposit.",
     liveBadgeLine1: "Your result, live",
     liveBadgeLine2: "Updates as you type",
   },
