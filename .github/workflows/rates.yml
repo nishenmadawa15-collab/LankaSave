@@ -1,0 +1,58 @@
+# Compares every published rate with the provider's own page, weekly, and opens a
+# pull request when one has moved. To refresh now: Actions > "Refresh rates" >
+# Run workflow.
+#
+# Merging that pull request is the approval: it updates the live site. Nothing
+# reaches the site without it.
+#
+# Needs one repository setting: Settings > Actions > General > "Allow GitHub
+# Actions to create and approve pull requests".
+name: Refresh rates
+
+on:
+  schedule:
+    - cron: "30 2 * * 1" # Mondays, 08:00 in Sri Lanka
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: rates
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Compare with the providers' pages
+        run: npm run rates -- --write
+        env:
+          RATES_REPORT: ${{ runner.temp }}/report.md
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/report.md
+        run: |
+          if git diff --quiet; then echo "No rate has moved."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c rates-refresh
+          git commit -am "Update rates that have moved"
+          git push --force origin rates-refresh
+          if [ -n "$(gh pr list --head rates-refresh --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit rates-refresh --body-file "$REPORT"
+          else
+            gh pr create --head rates-refresh --base main --title "Rates have moved" --body-file "$REPORT"
+          fi
+      - name: Fail if a page could not be read, so GitHub emails about it
+        env:
+          REPORT: ${{ runner.temp }}/report.md
+        run: "! grep -q 'Could not be read' \"$REPORT\""

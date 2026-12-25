@@ -66,6 +66,8 @@ export function parseRatePct(rate: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+// `npm run rates` compares every row with its source page; a new row needs a
+// reader in scripts/check-rates.mjs. A test fails without one.
 export const products: Product[] = [
   {
     provider: "People's Bank",
@@ -78,9 +80,8 @@ export const products: Product[] = [
     basis: "Annual rate and AER; paid at maturity",
     date: "Effective 27 November 2026",
     note: "Standard FD minimum LKR 5,000.",
-    // Ordinary LKR FD table: "Fixed deposits (Minimum deposit Rs. 5,000/-)
-    // (w.e.f 27th November 2026) ... 12 Months 8.75% 8.75%(AER)" — rate, AER,
-    // minimum and effective date all match.
+    // The ordinary LKR table, headed "Fixed deposits (Minimum deposit Rs. 5,000/-)".
+
     source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-12-25" },
   },
   {
@@ -95,7 +96,7 @@ export const products: Product[] = [
     basis: "Annual rate and AER; paid monthly",
     date: "Effective 27 November 2026",
     note: "Standard FD minimum LKR 5,000.",
-    // The "Monthly p.a." column of the same table: "12 Months ... 8.45% 8.79%(AER)".
+    // The "Monthly p.a." column of the same table.
     source: { url: "https://www.peoplesbank.lk/interest-rates/", checkedOn: "2026-12-25" },
   },
   {
@@ -108,9 +109,8 @@ export const products: Product[] = [
     basis: "Annual rate and AER; paid at maturity",
     date: "Effective 21 October 2026",
     note: "Standard minimum not stated for this term — verify with provider.",
-    // "12 MONTHS 10.00, AER 10.00" under "w.e.f. 21.10.2026" — rate, AER and
-    // date all match. The page states a minimum only for the 5- and 7-month
-    // terms (LKR 0.5 million), so none is claimed here.
+    // "Fixed Deposits - Interest Paid At Maturity". The page states a minimum only
+    // for the 5- and 7-month terms, so none is claimed here.
     source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-12-25" },
   },
   {
@@ -126,7 +126,7 @@ export const products: Product[] = [
     date: "Effective 21 October 2026",
     note: "Only for deposits of over LKR 25,000.",
     // "Rupee Fixed Deposit Interest Paid Monthly (Only for deposits of over LKR
-    // 25,000/-) w.e.f. 21.10.2026 ... 12 MONTHS 9.50 9.92". Over, so 25,001.
+    // 25,000/-)". Over, so 25,001.
     source: { url: "https://www.seylan.lk/interest-rates", checkedOn: "2026-12-25" },
   },
   {
@@ -142,9 +142,7 @@ export const products: Product[] = [
     basis: "Annual rate and effective rate; paid at maturity",
     date: "Effective 3 December 2026",
     note: "Minimum LKR 1,000.",
-    // "Fixed Deposit 12 Months | 1000/- | 08.00 | Maturity | Maturity | 08.00"
-    // under the heading "Term Deposits W.E.F. 03/12/2026" — rate, effective
-    // rate, minimum and date all match.
+    // "Term Deposits" table, "Fixed Deposit 12 Months", minimum 1000/-.
     source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-12-25" },
   },
   {
@@ -159,13 +157,93 @@ export const products: Product[] = [
     basis: "Annual rate and effective rate; paid monthly",
     date: "Effective 3 December 2026",
     note: "Minimum LKR 25,000.",
-    // "12 Months -Monthly | 25,000/- | 07.75 | Monthly | Monthly | 08.03" under
-    // "Term Deposits W.E.F. 03/12/2026".
+    // "Term Deposits" table, "12 Months -Monthly", minimum 25,000/-.
     source: { url: "https://www.nsb.lk/rates-tarriffs/rupee-deposit-rates", checkedOn: "2026-12-25" },
   },
+  {
+    provider: "Bank of Ceylon",
+    category: "Fixed deposit · 12-month LKR",
+    kind: "fixed-deposit",
+    rate: "8.00%",
+    aer: "8.00%",
+    termMonths: 12,
+    basis: "Annual rate and AER; paid at maturity",
+    date: "Effective 26 November 2026",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // "FIXED DEPOSITS" table, "1 Year - Interest at maturity".
+    source: { url: "https://www.boc.lk/rates-tariff", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "Bank of Ceylon",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "7.75%",
+    aer: "8.03%",
+    termMonths: 12,
+    payout: "monthly",
+    basis: "Annual rate and AER; paid monthly",
+    date: "Effective 26 November 2026",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // "FIXED DEPOSITS" table, "1 Year - Interest paid monthly".
+    source: { url: "https://www.boc.lk/rates-tariff", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "Commercial Bank",
+    category: "Fixed deposit · 12-month LKR",
+    kind: "fixed-deposit",
+    rate: "10.00%",
+    aer: "10.00%",
+    termMonths: 12,
+    basis: "Annual rate and effective rate; paid at maturity",
+    date: "Date not stated by the provider",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // "Fixed Deposits" table, branch columns. The eFD column (online) pays more.
+    source: { url: "https://www.combank.lk/rates-tariff", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "Commercial Bank",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "9.55%",
+    aer: "9.98%",
+    termMonths: 12,
+    payout: "monthly",
+    basis: "Annual rate and effective rate; paid monthly",
+    date: "Date not stated by the provider",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // Same table, "12 Months - Interest paid monthly (LKR)".
+    source: { url: "https://www.combank.lk/rates-tariff", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "Cargills Bank",
+    category: "Fixed deposit · 12-month LKR",
+    kind: "fixed-deposit",
+    rate: "10.25%",
+    aer: "10.25%",
+    termMonths: 12,
+    basis: "Annual rate and AER; paid at maturity",
+    date: "Date not stated by the provider",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // "Fixed Deposits (LKR)" table, "1 Year", Maturity and its A.E.R.
+    source: { url: "https://www.cargillsbank.com/deposit-interest-rates", checkedOn: "2026-12-25" },
+  },
+  {
+    provider: "Cargills Bank",
+    category: "Fixed deposit · 12-month LKR, monthly interest",
+    kind: "fixed-deposit",
+    rate: "9.80%",
+    aer: "10.25%",
+    termMonths: 12,
+    payout: "monthly",
+    basis: "Annual rate and AER; paid monthly",
+    date: "Date not stated by the provider",
+    note: "Minimum not stated beside the rate — verify with provider.",
+    // Same row, Monthly and its A.E.R.
+    source: { url: "https://www.cargillsbank.com/deposit-interest-rates", checkedOn: "2026-12-25" },
+  },
   // The three NDB Wealth rows come from the issuer's own live "Fund Prices (LKR)"
-  // table on ndbwealth.com, read 2026-12-25, which was headed
-  // "As at 2026-12-23 | Return YTD (Non Annualized)" — the same measure as the
+  // table on ndbwealth.com, which is headed
+  // "As at (date) | Return YTD (Non Annualized)" — the same measure as the
   // `basis` below, which is why that table and not the monthly factsheets is the
   // source here. The factsheets state a differently-measured YTD yield and the two
   // are not interchangeable; mixing them would put a number next to a basis it

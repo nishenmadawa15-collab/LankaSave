@@ -26,9 +26,9 @@ test("ranks the table in rupees and states the best in words", async ({ page }) 
   // direction that flatters, so it is not the default.
   await expect(page.getByRole("button", { name: TAX_TOGGLE })).toHaveAttribute("aria-pressed", "true");
 
-  // LKR 100,000 at Seylan's 10.00% for a year is 10,000, less 10% tax.
-  await expect(page.locator(topRowReturn)).toContainText("LKR 9,000.00");
-  await expect(page.locator("#products table tbody tr:first-child")).toContainText("Seylan Bank");
+  // LKR 100,000 at Cargills Bank's 10.25% for a year is 10,250, less 10% tax.
+  await expect(page.locator(topRowReturn)).toContainText("LKR 9,225.00");
+  await expect(page.locator("#products table tbody tr:first-child")).toContainText("Cargills Bank");
   await expect(page.getByText("Best for your money")).toBeVisible();
 });
 
@@ -43,7 +43,7 @@ test("the amount field re-prices the table and lands in the URL", async ({ page 
     await amount.fill("1000000");
     await expect(amount).toHaveValue("1,000,000", { timeout: 1_000 });
   }).toPass();
-  await expect(page.locator(topRowReturn)).toContainText("LKR 90,000.00");
+  await expect(page.locator(topRowReturn)).toContainText("LKR 92,250.00");
 
   // Shareable over WhatsApp: no account, nothing stored, the state is the link.
   await expect(page).toHaveURL(/amount=1000000/);
@@ -57,14 +57,14 @@ test("the tax toggle changes a real number and is a real button", async ({ page 
 
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   // The same deposit, before tax.
-  await expect(page.locator(topRowReturn)).toContainText("LKR 10,000.00");
+  await expect(page.locator(topRowReturn)).toContainText("LKR 10,250.00");
   await expect(page).toHaveURL(/tax=0/);
 
   // Operable from the keyboard, not only the mouse.
   await toggle.focus();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(topRowReturn)).toContainText("LKR 9,000.00");
+  await expect(page.locator(topRowReturn)).toContainText("LKR 9,225.00");
 });
 
 test("a shared link opens the table someone else was looking at", async ({ page }) => {
@@ -72,10 +72,10 @@ test("a shared link opens the table someone else was looking at", async ({ page 
 
   await expect(page.getByLabel(AMOUNT)).toHaveValue("500,000");
   await expect(page.getByRole("button", { name: TAX_TOGGLE })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(topRowReturn)).toContainText("LKR 50,000.00");
+  await expect(page.locator(topRowReturn)).toContainText("LKR 51,250.00");
 
-  // Only the six verified fixed deposits survive that filter.
-  await expect(page.locator("#products table tbody tr")).toHaveCount(6);
+  // Only the twelve verified fixed deposits survive that filter.
+  await expect(page.locator("#products table tbody tr")).toHaveCount(12);
 });
 
 test("the AER toggle changes the rate of a deposit that pays monthly", async ({ page }) => {
@@ -120,9 +120,9 @@ test("a fund's past return is never called the best for your money", async ({ pa
   await expect(page.locator("#products table tbody tr")).toHaveCount(2);
   await expect(page.getByText("Best for your money")).toHaveCount(0);
 
-  // With everything shown, the six deposits come first.
+  // With everything shown, the twelve deposits come first.
   await page.goto("/en");
-  for (const n of [1, 2, 3, 4, 5, 6]) {
+  for (let n = 1; n <= 12; n++) {
     await expect(page.locator(`#products table tbody tr:nth-child(${n})`)).toContainText("Fixed deposit");
   }
 });
