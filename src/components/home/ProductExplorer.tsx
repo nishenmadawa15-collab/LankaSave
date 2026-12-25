@@ -44,16 +44,16 @@ export default function ProductExplorer({ locale }: { locale: Locale }) {
   const head = (
     <thead>
       <tr className="bg-primary text-left text-primary-foreground">
-        <th scope="col" className="px-5 py-3.5 font-semibold">
+        <th scope="col" className="px-3 py-3.5 sm:px-5 font-semibold">
           {p.colProvider}
         </th>
-        <th scope="col" className="px-5 py-3.5 text-right font-semibold">
+        <th scope="col" className="px-3 py-3.5 sm:px-5 text-right font-semibold">
           {p.colRate}
         </th>
-        <th scope="col" className="px-5 py-3.5 text-right font-semibold">
+        <th scope="col" className="px-3 py-3.5 sm:px-5 text-right font-semibold">
           {p.colReturn}
         </th>
-        <th scope="col" className="px-5 py-3.5 font-semibold">
+        <th scope="col" className="px-3 py-3.5 sm:px-5 font-semibold">
           {p.colSource}
         </th>
       </tr>

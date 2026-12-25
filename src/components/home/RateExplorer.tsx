@@ -228,7 +228,7 @@ export default function RateExplorer({
         // reader loses the comparison the page exists for, and no site in the
         // researched sample does it.
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border-soft bg-surface-card shadow-sm">
-          <table className="w-full min-w-[44rem] border-collapse text-sm">
+          <table className="w-full min-w-[28rem] sm:min-w-[44rem] border-collapse text-sm">
             <caption className="sr-only">{caption}</caption>
             {head}
             <tbody key={state.kind}>
@@ -237,16 +237,16 @@ export default function RateExplorer({
                   key={entry.row.key}
                   className="rate-row border-t border-border-soft align-top transition-colors even:bg-surface-sunken/60 hover:bg-accent-soft/60"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-3 py-4 sm:px-5">
                     {entry.row.identity}
                     {index === 0 && ranked.length > 1 && entry.result?.contracted ? (
                       <BestBadge label={labels.bestBadge} />
                     ) : null}
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-3 py-4 sm:px-5 text-right">
                     <RateBadge row={entry.row} basis={state.basis} unavailable={labels.rateUnavailable} />
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-3 py-4 sm:px-5 text-right">
                     <Money
                       entry={entry}
                       money={money}
@@ -254,7 +254,7 @@ export default function RateExplorer({
                       unavailable={labels.returnUnavailable}
                     />
                   </td>
-                  <td className="px-5 py-4 text-xs font-medium text-ink-muted">{entry.row.provenance}</td>
+                  <td className="px-3 py-4 sm:px-5 text-xs font-medium text-ink-muted">{entry.row.provenance}</td>
                 </tr>
               ))}
             </tbody>
@@ -318,7 +318,7 @@ function RateBadge({
   }
   return (
     <span
-      className={`tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${
+      className={`tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm font-bold sm:px-3 ${
         row.negative ? "bg-danger-soft text-danger" : "bg-accent-soft text-primary"
       }`}
     >
