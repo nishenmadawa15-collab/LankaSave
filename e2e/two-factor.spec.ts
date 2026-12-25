@@ -27,6 +27,10 @@ test("two-step enrolment offers a QR code and the same key as text", async ({ pa
     return route.fulfill({ json: [] });
   });
 
+  // The real server would answer 401, and the page would rightly leave for the
+  // sign-in form: on a slow machine, in the middle of this test.
+  await page.route("**/api/plans", (route) => route.fulfill({ json: { plans: [] } }));
+
   // The secret is in the code, so nothing may fetch it from anywhere else.
   const leaks: string[] = [];
   page.on("request", (request) => {
