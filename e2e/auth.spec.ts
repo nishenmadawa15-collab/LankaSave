@@ -19,8 +19,11 @@ test("sign-up rejects a bad email without calling the server", async ({ page }) 
   // toggle is pure client state, so a toggle that works is proof that typed
   // values will now stay typed.
   const reveal = page.getByRole("button", { name: "Show password" });
-  await reveal.click();
-  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+  // Clicked until it takes: a click that lands before hydration is simply lost.
+  await expect(async () => {
+    await reveal.click({ timeout: 1_000 });
+    await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text", { timeout: 1_000 });
+  }).toPass();
 
   // Everything else valid, so the email is the only thing left to complain about.
   await page.getByLabel("Your name").fill("Smoke Test");

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { housingLoan } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useMoney } from "@/lib/i18n/useMoney";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 const MONTHS_PER_YEAR = 12;
 
@@ -52,8 +52,7 @@ export default function HousingLoanCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading above is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.instalmentRow} value={money(result.monthlyInstalment)} strong />
             <ResultRow label={t.totalInterestRow} value={money(result.totalInterest)} />
@@ -61,8 +60,8 @@ export default function HousingLoanCalculator() {
             <ResultRow label={t.firstInterestRow} value={money(result.firstPaymentInterest)} />
             <ResultRow label={t.firstPrincipalRow} value={money(result.firstPaymentPrincipal)} />
           </dl>
-          <p className="mt-3 text-sm text-ink-muted">{t.variableRateNote}</p>
-        </div>
+          <p data-static="" className="mt-3 text-sm text-ink-muted">{t.variableRateNote}</p>
+        </LiveResults>
       </div>
     </form>
   );

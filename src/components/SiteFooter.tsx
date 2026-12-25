@@ -23,7 +23,7 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
   // No id on the footer any more: "Methodology" in the nav is a real page
   // (/methodology), not an anchor to this element.
   return (
-    <footer className={`bg-hero relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}>
+    <footer className={`bg-footer relative overflow-hidden text-white ${reserveMobileBar ? "pb-24 md:pb-0" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
 
@@ -35,7 +35,7 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-gold">{dict.footer.methodologyHeading}</h3>
+            <h2 className="text-sm font-bold text-gold">{dict.footer.methodologyHeading}</h2>
             <ul className="mt-4 space-y-2.5 text-sm text-white/75">
               {dict.footer.methodologyItems.map((item) => (
                 <li key={item} className="flex gap-2">
@@ -47,7 +47,7 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-gold">{dict.footer.planningToolsHeading}</h3>
+            <h2 className="text-sm font-bold text-gold">{dict.footer.planningToolsHeading}</h2>
             <ul className="mt-3 space-y-1 text-sm">
               <li>
                 <Link href={`${path()}#calculator`} className={linkClass}>
@@ -99,16 +99,16 @@ export default function SiteFooter({ reserveMobileBar = false }: { reserveMobile
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-gold">{dict.footer.languagesHeading}</h3>
+            <h2 className="text-sm font-bold text-gold">{dict.footer.languagesHeading}</h2>
             <p className="mt-4 text-xs text-white/75">{dict.footer.languagesDetail}</p>
             {/* The switcher uses theme tokens; re-map them so it reads on the dark band. */}
-            <div className="mt-3 [--border-soft:rgb(255_255_255/0.2)] [--ink-muted:rgb(255_255_255/0.75)] [--ink:#fff] [--primary:var(--gold)] [--primary-foreground:var(--gold-foreground)]">
+            <div className="mt-3 [--border-control:rgb(255_255_255/0.5)] [--ink-muted:rgb(255_255_255/0.85)] [--ink:#fff] [--primary:var(--gold)] [--primary-foreground:var(--gold-foreground)]">
               <LanguageSwitcher />
             </div>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
+        <div className="mt-12 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/75">
           {/*
             The anti-scam promise, on every page rather than only on /disclaimer.
             A reader who has landed on a clone of this site will never open our

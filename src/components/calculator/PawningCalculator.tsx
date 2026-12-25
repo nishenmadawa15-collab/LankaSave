@@ -4,7 +4,7 @@ import { useState } from "react";
 import { pawning } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useMoney } from "@/lib/i18n/useMoney";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 /** Well past any real pawning quote, but low enough to catch a yearly rate typed in by mistake. */
 const MAX_MONTHLY_RATE_PCT = 25;
@@ -64,8 +64,7 @@ export default function PawningCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading above is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.advanceRow} value={money(result.advance)} strong />
             <ResultRow label={t.monthlyInterestRow} value={money(result.monthlyInterest)} />
@@ -75,8 +74,8 @@ export default function PawningCalculator() {
             <ResultRow label={t.annualSimpleRow} value={formatPct(result.annualSimpleRatePct)} />
             <ResultRow label={t.effectiveAnnualRow} value={formatPct(result.effectiveAnnualRatePct)} />
           </dl>
-          <p className="mt-3 text-sm font-medium text-warn">{t.rolledUpNote}</p>
-        </div>
+          <p data-static="" className="mt-3 text-sm font-medium text-warn">{t.rolledUpNote}</p>
+        </LiveResults>
       </div>
     </form>
   );

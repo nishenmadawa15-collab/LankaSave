@@ -17,6 +17,8 @@
   --primary-hover: #086445;
   --primary-foreground: #ffffff;
   --border-soft: #dfe7e2;
+  /* Edges of things you operate: 3:1 against the card (WCAG 1.4.11). */
+  --border-control: #7b8f86;
   --gold: #f6b93b;
   --gold-hover: #eca722;
   --gold-foreground: #241a00;
@@ -45,6 +47,7 @@
   --primary-hover: #52d6a4;
   --primary-foreground: #03140d;
   --border-soft: #223731;
+  --border-control: #5b7a6f;
   --gold: #f6c453;
   --gold-hover: #ffd270;
   --gold-foreground: #241a00;
@@ -68,6 +71,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-border-soft: var(--border-soft);
+  --color-border-control: var(--border-control);
   --color-gold: var(--gold);
   --color-gold-hover: var(--gold-hover);
   --color-gold-foreground: var(--gold-foreground);
@@ -112,6 +116,15 @@ html:lang(si) body,
 html:lang(ta) body {
   line-height: 1.7;
 }
+/* Every Tailwind text size sets its own line height, so the inherited 1.7 above
+   never reaches them. Raise the sizes used for reading; an explicit leading-*
+   still wins. */
+html:lang(si),
+html:lang(ta) {
+  --text-xs--line-height: 1.7;
+  --text-sm--line-height: 1.7;
+  --text-base--line-height: 1.7;
+}
 html:lang(si) :is(h1, h2, h3, h4),
 html:lang(ta) :is(h1, h2, h3, h4) {
   letter-spacing: 0;
@@ -130,6 +143,11 @@ html:lang(ta) :is(h1, h2, h3, h4) {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* The hero gradient is too light at its far end for gold or small white text. */
+.bg-footer {
+  background: linear-gradient(135deg, var(--hero-from), color-mix(in srgb, var(--hero-from) 55%, var(--hero-via)));
 }
 
 .bg-hero {
@@ -451,8 +469,10 @@ html:lang(ta) :is(h1, h2, h3, h4) {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
   /* The rule above only removes the easing, so also hold the hero flat — this is

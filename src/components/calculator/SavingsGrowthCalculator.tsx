@@ -4,7 +4,7 @@ import { useState } from "react";
 import { savingsGrowth } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useMoney } from "@/lib/i18n/useMoney";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 // Third copy of this line in this folder, deliberately. Two percentages
 // formatted the same way is not a shared concern worth a module.
@@ -39,8 +39,6 @@ export default function SavingsGrowthCalculator() {
     inflationPct: numberError(v, t.inflationLabel, inflationPct, { min: 0, max: 50 }),
   };
 
-  // Out-of-range values read as zero in the engine, so a half-filled form still
-  // shows a sane result beside the error rather than blanking out.
   const result = savingsGrowth({
     startingAmount: toNumber(starting),
     monthlyContribution: toNumber(monthly),
@@ -74,8 +72,7 @@ export default function SavingsGrowthCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.contributedRow} value={money(result.contributed)} />
             <ResultRow label={t.nominalRow} value={money(result.nominalValue)} />
@@ -94,7 +91,7 @@ export default function SavingsGrowthCalculator() {
               <ResultRow label={t.realGainRow} value={money(result.realGain)} />
               <ResultRow label={t.realReturnRow} value={formatPct(result.realAnnualReturnPct)} />
             </dl>
-            <p className="mt-3 text-sm text-ink-muted">{t.realHelp}</p>
+            <p data-static="" className="mt-3 text-sm text-ink-muted">{t.realHelp}</p>
           </div>
 
           {/*
@@ -105,7 +102,7 @@ export default function SavingsGrowthCalculator() {
           <p className={`mt-3 text-sm font-medium ${result.losesPurchasingPower ? "text-warn" : "text-primary"}`}>
             {result.losesPurchasingPower ? t.losesNote : t.keepsNote}
           </p>
-        </div>
+        </LiveResults>
       </div>
     </form>
   );

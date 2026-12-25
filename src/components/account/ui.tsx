@@ -18,7 +18,7 @@ export const dangerButton =
 export const textLink = "font-semibold text-primary underline-offset-4 hover:underline";
 
 const inputClass =
-  "min-h-11 w-full min-w-0 rounded-lg border border-border-soft bg-surface-card px-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-danger disabled:opacity-60";
+  "min-h-11 w-full min-w-0 rounded-lg border border-border-control bg-surface-card px-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-danger disabled:opacity-60";
 
 /** Brand band with the page title, and the content card overlapping it. */
 export function AuthShell({
@@ -102,7 +102,7 @@ export function PasswordField({ label, help, error, id, ...input }: FieldProps) 
       <label htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </label>
-      <div className="flex items-center rounded-lg border border-border-soft bg-surface-card transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 has-[input[aria-invalid=true]]:border-danger">
+      <div className="flex items-center rounded-lg border border-border-control bg-surface-card transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 has-[input[aria-invalid=true]]:border-danger">
         <input
           id={inputId}
           type={visible ? "text" : "password"}
@@ -151,7 +151,7 @@ export function PasswordChecklist({ password, email, name }: { password: string;
   return (
     <div className="mt-1">
       <p className="text-xs font-medium text-ink-muted">{r.heading}</p>
-      <ul className="mt-1 grid gap-1">
+      <ul className="mt-1 grid gap-1" aria-live="polite" aria-relevant="all">
         {items.map((item) => (
           <li key={item.label} className={`flex items-start gap-2 text-xs ${item.ok ? "text-primary" : "text-ink-muted"}`}>
             <span

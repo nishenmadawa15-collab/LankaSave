@@ -215,7 +215,7 @@ function LanguagePreference() {
             className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors disabled:opacity-60 ${
               locale === code
                 ? "border-primary bg-primary text-primary-foreground"
-                : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
             }`}
           >
             {LOCALE_LABELS[code]}

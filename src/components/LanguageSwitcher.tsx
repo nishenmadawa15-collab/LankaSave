@@ -21,7 +21,7 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
 
   return (
     <div className={className} role="group" aria-label={dict.header.languageSwitcherLabel}>
-      <div className="inline-flex items-center gap-0.5 rounded-full border border-border-soft p-0.5">
+      <div className="inline-flex items-center gap-0.5 rounded-full border border-border-control p-0.5">
         {LOCALES.map((code) => {
           const active = locale === code;
           const tone = active ? "bg-primary text-primary-foreground" : "text-ink-muted hover:text-ink";

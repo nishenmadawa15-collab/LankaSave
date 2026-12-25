@@ -4,7 +4,7 @@ import { useState } from "react";
 import { fixedDeposit, type FixedDepositInputs } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useMoney } from "@/lib/i18n/useMoney";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 function formatPct(value: number): string {
   return `${value.toFixed(2)}%`;
@@ -74,7 +74,7 @@ export default function FixedDepositCalculator() {
               className={`min-h-12 flex cursor-pointer items-center justify-center rounded-2xl border-2 px-3 py-2 text-center text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
                 payout === opt.value
                   ? "border-primary bg-accent-soft text-primary"
-                  : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                  : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
               }`}
             >
               <input
@@ -93,8 +93,7 @@ export default function FixedDepositCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading above is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.grossInterestRow} value={money(result.grossInterest)} />
             <ResultRow label={t.taxRow} value={money(result.tax)} />
@@ -107,8 +106,8 @@ export default function FixedDepositCalculator() {
             )}
             <ResultRow label={t.netAerRow} value={formatPct(result.netEffectiveAnnualPct)} />
           </dl>
-          <p className="mt-3 text-sm text-ink-muted">{t.taxNote}</p>
-        </div>
+          <p data-static="" className="mt-3 text-sm text-ink-muted">{t.taxNote}</p>
+        </LiveResults>
       </div>
     </form>
   );

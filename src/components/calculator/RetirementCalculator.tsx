@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { retirement } from "@/lib/calculatorTools";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useMoney } from "@/lib/i18n/useMoney";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 // The chart is an aid below the figures, so it loads as its own chunk after the
 // form is usable — the same arrangement that keeps the calculator itself out of
@@ -38,8 +38,6 @@ export default function RetirementCalculator() {
     years: numberError(v, t.yearsLabel, years, { min: 1, max: 50 }),
   };
 
-  // Out-of-range or half-typed values are read as zero by the engine, so the
-  // result stays a real number beside the error instead of disappearing.
   const inputs = {
     currentAge: toNumber(currentAge),
     retirementAge: toNumber(retirementAge),
@@ -91,8 +89,7 @@ export default function RetirementCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading above is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.requiredRow} value={money(result.requiredPot)} strong />
             <ResultRow label={t.projectedRow} value={money(result.projectedPot)} strong />
@@ -109,12 +106,12 @@ export default function RetirementCalculator() {
           ) : result.onTrack ? (
             <p className="mt-3 text-sm font-medium text-primary">{t.onTrackNote}</p>
           ) : null}
-          {result.requiredPot > 0 && <p className="mt-2 text-xs text-ink-muted">{t.nominalNote}</p>}
-        </div>
+          {result.requiredPot > 0 && <p data-static="" className="mt-2 text-xs text-ink-muted">{t.nominalNote}</p>}
+        </LiveResults>
       </div>
 
       {/* Nothing to plot until there is an income to pay, and so a pot to need. */}
-      {result.requiredPot > 0 && <RetirementProjectionChart inputs={inputs} />}
+      {!Object.values(errors).some(Boolean) && result.requiredPot > 0 && <RetirementProjectionChart inputs={inputs} />}
     </form>
   );
 }

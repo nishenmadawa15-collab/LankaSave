@@ -30,7 +30,7 @@ type Feedback =
   | null;
 
 const fieldShell =
-  "min-h-11 w-full min-w-0 rounded-lg border border-border-soft bg-surface-card px-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-danger";
+  "min-h-11 w-full min-w-0 rounded-lg border border-border-control bg-surface-card px-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-danger";
 
 export default function SaveToAccount({
   inputs,

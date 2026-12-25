@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import { AnimatePresence, animate, m, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import {
   calculate,
@@ -303,7 +304,10 @@ export default function CalculatorWizard() {
   }, [form.liquidityNeed, form.lossTolerance, form.months]);
 
   function goNext() {
-    setTouchedSteps((prev) => new Set(prev).add(step));
+    // Flushed, so the error summary is in the page by the time it is focused
+    // below. An effect on it would also steal focus from a field that turns
+    // invalid while someone is typing in it.
+    flushSync(() => setTouchedSteps((prev) => new Set(prev).add(step)));
     const errs = errorsForStep(step);
     if (Object.keys(errs).length > 0) {
       summaryRef.current?.focus();
@@ -403,7 +407,7 @@ export default function CalculatorWizard() {
       {restoredNotice && (
         <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-accent-soft px-4 py-2 text-xs text-ink">
           <span>{dict.wizard.restoredNotice}</span>
-          <button type="button" onClick={() => setRestoredNotice(false)} className="font-semibold text-primary">
+          <button type="button" onClick={() => setRestoredNotice(false)} className="min-h-10 shrink-0 font-semibold text-primary">
             {dict.wizard.dismiss}
           </button>
         </div>
@@ -443,7 +447,7 @@ export default function CalculatorWizard() {
         </div>
       )}
 
-      <div className="mt-6" aria-labelledby={headingId}>
+      <div className="mt-6" role="group" aria-labelledby={headingId}>
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={step}
@@ -570,7 +574,7 @@ export default function CalculatorWizard() {
                     className={`min-h-12 flex cursor-pointer items-center justify-center rounded-2xl border-2 px-3 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
                       form.liquidityNeed === opt.value
                         ? "border-primary bg-accent-soft text-primary"
-                        : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                        : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
                     }`}
                   >
                     <input
@@ -597,7 +601,7 @@ export default function CalculatorWizard() {
                     className={`min-h-12 flex cursor-pointer items-center justify-center rounded-2xl border-2 px-3 py-2 text-center text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
                       form.lossTolerance === opt.value
                         ? "border-primary bg-accent-soft text-primary"
-                        : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                        : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
                     }`}
                   >
                     <input
@@ -696,9 +700,10 @@ function LivePreviewPanel({
   const dict = useDictionary();
   const money = useMoney();
   const lp = dict.wizard.livePreview;
+  const badgeId = useId();
 
   return (
-    <aside className="lg:sticky lg:top-24">
+    <aside aria-labelledby={badgeId} className="lg:sticky lg:top-24">
       <div className="relative overflow-hidden rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5">
         {/* Brand-band header strip */}
         <div className="bg-hero relative -mx-5 -mt-5 mb-1 flex items-center gap-2 overflow-hidden px-5 py-3.5 text-white">
@@ -710,7 +715,7 @@ function LivePreviewPanel({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
           </span>
-          <h4 className="relative text-xs font-bold uppercase tracking-wider">{lp.badge}</h4>
+          <h4 id={badgeId} className="relative text-xs font-bold uppercase tracking-wider">{lp.badge}</h4>
         </div>
 
         {!preview ? (
@@ -1014,7 +1019,7 @@ function DeadlineInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               className={`relative min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 active
                   ? "border-primary text-primary-foreground"
-                  : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                  : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
               }`}
             >
               {active && (
@@ -1105,7 +1110,7 @@ function AnnualReturnInput({ value, onChange, id, ...rest }: SimpleInputProps) {
               className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 active
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border-soft text-ink-muted hover:border-primary/40 hover:text-ink"
+                  : "border-border-control text-ink-muted hover:border-primary/40 hover:text-ink"
               }`}
             >
               {preset}%

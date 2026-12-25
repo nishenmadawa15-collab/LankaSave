@@ -29,3 +29,14 @@ test("the homepage calculator can be filled through to a result", async ({ page 
   await expect(preview.getByText("Projected balance")).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Projected progress toward target" })).toBeVisible();
 });
+
+test("the first press of Next on an empty step moves focus to what is wrong", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByLabel("Target amount").fill("2000000");
+  await next(page).click();
+  // The budget step starts out blank, so it needs no clearing to be wrong.
+  await expect(page.getByLabel("Monthly income")).toBeVisible();
+  await next(page).click();
+  // Once, not twice: the summary used to be focused before it existed.
+  await expect(page.getByRole("alert").filter({ hasText: "Please fix the following" })).toBeFocused();
+});

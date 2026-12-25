@@ -137,9 +137,9 @@ test("the compound interest calculator shows the real value beside the nominal o
   // rate's monthly equivalent for 120 months is exactly 1.12^10, so
   // 100,000 -> 310,584.82, and 1.06^10 of inflation leaves 173,428.94 of it.
   // Real return is 1.12/1.06 - 1 = 5.66%, not the 6% a subtraction would give.
-  // The aria-live region, not "dl": this page has two of those on purpose, the
+  // The results block, not "dl": this page has two of those on purpose, the
   // nominal figures and the real ones, and the region wraps both.
-  const results = page.locator('[aria-live="polite"]');
+  const results = page.locator("[data-results]");
   await expect(results).toContainText("310,584.82");
   await expect(results).toContainText("173,428.94");
   await expect(results).toContainText("5.66%");
@@ -147,7 +147,7 @@ test("the compound interest calculator shows the real value beside the nominal o
   // The page's whole argument is that both numbers are present. If the real
   // one is ever dropped or hidden, the nominal one alone is the misleading
   // half, so this asserts the reassurance line as well as the figures.
-  await expect(page.getByText("After inflation this still buys more than you paid in.")).toBeVisible();
+  await expect(results.getByText("After inflation this still buys more than you paid in.")).toBeVisible();
 });
 
 test("the compound interest calculator warns when inflation outruns the return", async ({ page }) => {
@@ -155,7 +155,7 @@ test("the compound interest calculator warns when inflation outruns the return",
   await page.getByLabel("Assumed annual return").fill("4");
   await page.getByLabel("Assumed annual inflation").fill("15");
 
-  await expect(page.getByText(/ends up buying less than you paid in/)).toBeVisible();
+  await expect(page.locator("[data-results]").getByText(/ends up buying less than you paid in/)).toBeVisible();
 });
 
 test("a calculator page carries its language and its prose in the served HTML", async ({ request }) => {
@@ -164,4 +164,23 @@ test("a calculator page carries its language and its prose in the served HTML", 
   const html = await (await request.get("/si/calculators/pawning")).text();
   expect(html).toContain('lang="si"');
   expect(html).toContain("ග්‍රෑම් 8");
+});
+
+test("an invalid rate shows what is wrong instead of an answer", async ({ page }) => {
+  await page.goto("/en/calculators/fixed-deposit");
+  const results = page.locator("[data-results]");
+  const announced = page.locator('[aria-live="polite"]');
+  await expect(results).toContainText("LKR");
+
+  const rate = page.locator('input[aria-describedby][inputmode="decimal"]').nth(1);
+  await rate.fill("257");
+  await expect(rate).toHaveAttribute("aria-invalid", "true");
+  await expect(results).toContainText("must be at most 50");
+  await expect(results).not.toContainText("LKR");
+  await expect(announced).toContainText("must be at most 50");
+
+  // And the figures come back, seen and announced, once the rate is possible.
+  await rate.fill("10");
+  await expect(results).toContainText("LKR");
+  await expect(announced).toContainText("LKR");
 });

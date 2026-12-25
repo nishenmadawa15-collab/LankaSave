@@ -5,7 +5,7 @@ import { emergencyFund } from "@/lib/calculatorTools";
 import { formatDuration } from "@/lib/i18n/format";
 import { useMoney } from "@/lib/i18n/useMoney";
 import { useDictionary } from "@/lib/i18n/useDictionary";
-import { CurrencyInput, Field, numberError, ResultRow, toNumber, UnitInput } from "./fields";
+import { CurrencyInput, Field, LiveResults, numberError, ResultRow, toNumber, UnitInput } from "./fields";
 
 /** Months of cover worth planning for: below one is not a fund, above five years is not an emergency. */
 const MAX_COVER_MONTHS = 60;
@@ -28,8 +28,6 @@ export default function EmergencyFundCalculator() {
     monthly: numberError(v, t.monthlyLabel, monthly, { min: 0 }),
   };
 
-  // The engine reads anything out of range as zero, so a half-filled form still
-  // shows a sane result beside the error rather than blanking out.
   const result = emergencyFund({
     monthlyEssentials: toNumber(essentials),
     monthsOfCover: toNumber(cover),
@@ -59,8 +57,7 @@ export default function EmergencyFundCalculator() {
 
       <div className="mt-7 rounded-2xl border border-border-soft bg-surface-sunken p-5">
         <h2 className="text-lg font-bold text-ink">{dict.tools.resultHeading}</h2>
-        {/* Only the figures are announced as they change — the heading above is static. */}
-        <div aria-live="polite">
+        <LiveResults errors={errors}>
           <dl className="mt-3">
             <ResultRow label={t.targetRow} value={money(result.targetFund)} strong />
             <ResultRow label={t.coveredRow} value={formatDuration(dict.duration, result.monthsCovered)} />
@@ -79,7 +76,7 @@ export default function EmergencyFundCalculator() {
           ) : result.monthsToFund === null ? (
             <p className="mt-3 text-sm font-medium text-warn">{t.noSavingNote}</p>
           ) : null}
-        </div>
+        </LiveResults>
       </div>
     </form>
   );

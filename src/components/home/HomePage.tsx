@@ -135,7 +135,9 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
               <p className="mt-3 text-ink-muted">{dict.calculatorSection.workedExampleParagraph}</p>
             </Reveal>
 
-            <Reveal className="mt-6 overflow-x-auto rounded-2xl border border-border-soft bg-surface-card shadow-sm">
+            <Reveal className="mt-6 rounded-2xl border border-border-soft bg-surface-card shadow-sm">
+              {/* Focusable, so a keyboard can scroll it in browsers that do not do that themselves. */}
+              <div tabIndex={0} role="region" aria-label={dict.calculatorSection.tableCaption} className="overflow-x-auto rounded-2xl">
               <table className="w-full min-w-[540px] border-collapse text-sm">
                 <caption className="sr-only">{dict.calculatorSection.tableCaption}</caption>
                 <thead>
@@ -172,6 +174,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                   ))}
                 </tbody>
               </table>
+              </div>
             </Reveal>
             <p className="mt-3 text-xs text-ink-muted">{dict.calculatorSection.tableFootnote}</p>
 
