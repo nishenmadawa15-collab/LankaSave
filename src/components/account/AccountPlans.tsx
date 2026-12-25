@@ -15,6 +15,7 @@ import { deletePlan, getPlan, listPlans, updatePlan } from "./plansApi";
 import { SIGN_IN_FOR_ACCOUNT } from "./config";
 import { Notice, primaryButton, secondaryButton, dangerButton, SectionCard, TextField } from "./ui";
 import { useLocalePath } from "@/lib/i18n/useLocalePath";
+import TillGauge from "@/components/TillGauge";
 
 type LoadState = "loading" | "error" | "ready";
 type Feedback = { tone: "success" | "error"; text: string } | null;
@@ -91,6 +92,7 @@ export default function AccountPlans() {
 
       {loadState === "ready" && plans.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-soft bg-surface-sunken px-5 py-8 text-center">
+          <TillGauge ratio={0} className="w-28" />
           <p className="text-base font-semibold text-ink">{t.empty}</p>
           <p className="max-w-md text-sm text-ink-muted">{t.emptyBody}</p>
           <Link href={`${path()}#calculator`} className={`${primaryButton} mt-1`}>
@@ -252,6 +254,13 @@ function PlanCard({
     </div>
   );
 
+  // What the reader would put in, against the target. A starting balance is not
+  // in the summary, so this says "monthly saving" and nothing wider.
+  const covered =
+    plan.targetAmount && plan.months && plan.monthlyContribution
+      ? Math.min(1, (plan.months * plan.monthlyContribution) / plan.targetAmount)
+      : null;
+
   return (
     <article className="rounded-2xl border border-border-soft bg-surface p-4 transition-colors hover:border-primary/30 sm:p-5">
       {mode === "rename" ? (
@@ -297,6 +306,13 @@ function PlanCard({
               {formatTemplate(t.updated, { date: formatShortDate(plan.updatedAt, locale) })}
             </p>
           </div>
+
+          {covered !== null && (
+            <div className="mt-3 flex items-center gap-4">
+              <TillGauge ratio={covered} className="w-20 shrink-0 sm:w-24" />
+              <p className="text-lg font-bold leading-snug text-ink">{formatTemplate(t.covers, { pct: Math.floor(covered * 100) })}</p>
+            </div>
+          )}
 
           <dl className="mt-3 grid gap-2 border-t border-border-soft pt-3 sm:grid-cols-3 sm:gap-4">
             {stat(t.target, plan.targetAmount === null ? "—" : money(plan.targetAmount))}

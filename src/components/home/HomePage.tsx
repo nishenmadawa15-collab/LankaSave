@@ -1,18 +1,14 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import HeroVisual from "@/components/home/HeroVisual";
 import ProductExplorer from "@/components/home/ProductExplorer";
 import { BusinessCollage, FloatingActions, WizardIsland } from "@/components/home/HomeIslands";
-import { Reveal, RevealItem } from "@/components/motion/Reveal";
+import { Reveal } from "@/components/motion/Reveal";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { formatTemplate } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locale";
 import { localePath } from "@/lib/i18n/routes";
-
-const cardHover =
-  "transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40";
 
 const scenarioRows = [
   { monthly: "LKR 5,000", share: "11.1%", zero: "16y 8m", eight: "10y 9m", ten: "10y 1m" },
@@ -167,7 +163,6 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
             {/* Business goals panel */}
             <Reveal className="mt-16 grid items-center gap-10 overflow-hidden rounded-3xl border border-border-soft bg-surface-card p-6 shadow-sm sm:p-10 lg:grid-cols-2 lg:gap-12">
               <div className="order-2 lg:order-1">
-                <span className="block h-1 w-10 rounded-full bg-gold" aria-hidden="true" />
                 <h3 className="mt-4 text-xl font-bold text-ink sm:text-2xl">{dict.calculatorSection.businessHeading}</h3>
                 <p className="mt-3 leading-relaxed text-ink-muted">{dict.calculatorSection.businessParagraph}</p>
                 <a
@@ -196,58 +191,47 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="defer-layout py-14 sm:py-20">
+        <section id="how-it-works" className="defer-layout bg-footer py-16 text-white sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeading title={dict.howItWorks.heading} lead={dict.howItWorks.paragraph} />
+            <SectionHeading title={dict.howItWorks.heading} lead={dict.howItWorks.paragraph} onDark />
 
-            <Reveal stagger={0.07} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" as="ol">
+            <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {dict.howItWorks.steps.map((step, index) => (
-                <RevealItem
-                  key={step.title}
-                  as="li"
-                  className={`group relative overflow-hidden rounded-2xl border border-border-soft bg-surface-card p-6 ${cardHover}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gold transition-transform duration-500 group-hover:scale-x-100"
-                  />
-                  <span className="tabular-nums inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-lg font-extrabold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+                <li key={step.title} className="flex gap-5">
+                  <span aria-hidden="true" className="coin-number tabular-nums flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-extrabold">
                     {index + 1}
                   </span>
-                  <h3 className="mt-4 text-lg font-bold text-ink">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{step.detail}</p>
-                </RevealItem>
+                  <div>
+                    <h3 className="text-xl font-bold leading-snug">{step.title}</h3>
+                    <p className="mt-2 leading-relaxed text-white/80">{step.detail}</p>
+                  </div>
+                </li>
               ))}
-            </Reveal>
+            </ol>
           </div>
         </section>
 
         {/* Learning guides */}
-        <section id="learning" className="defer-layout bg-surface-sunken py-14 sm:py-20">
+        <section id="learning" className="defer-layout py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading title={dict.learning.heading} lead={dict.learning.paragraph} />
 
-            <Reveal stagger={0.05} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" as="ul">
+            <ul className="mt-10 grid border-t border-border-soft sm:grid-cols-2 sm:gap-x-12">
               {guideCards.map((guide) => (
-                <RevealItem key={guide.slug} as="li">
+                <li key={guide.slug} className="border-b border-border-soft">
                   <Link
                     href={path(`/guides/${guide.slug}`)}
-                    className={`group flex h-full flex-col rounded-2xl border border-border-soft bg-surface-card p-5 ${cardHover}`}
+                    className="group flex min-h-16 items-center justify-between gap-6 py-4 text-ink transition-colors hover:text-primary"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-primary">
-                      <BookIcon />
-                    </span>
-                    <span className="mt-4 font-bold leading-snug text-ink">{guide.title}</span>
-                    <span className="mt-auto flex items-center justify-between pt-4 text-xs font-medium text-ink-muted">
+                    <span className="text-lg font-bold leading-snug">{guide.title}</span>
+                    <span className="flex shrink-0 items-center gap-3 text-sm text-ink-muted">
                       {formatTemplate(dict.learning.minRead, { n: guide.readMinutes })}
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border-soft text-primary transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                        <ArrowIcon />
-                      </span>
+                      <ArrowIcon />
                     </span>
                   </Link>
-                </RevealItem>
+                </li>
               ))}
-            </Reveal>
+            </ul>
           </div>
         </section>
       </main>
@@ -258,17 +242,15 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
   );
 }
 
-function SectionHeading({ title, lead }: { title: string; lead?: string }) {
+function SectionHeading({ title, lead, onDark = false }: { title: string; lead?: string; onDark?: boolean }) {
   return (
     <Reveal className="max-w-2xl">
-      <span className="block h-1 w-12 rounded-full bg-gold" aria-hidden="true" />
-      <h2 className="mt-4 text-2xl font-bold text-ink sm:text-[2.1rem]">{title}</h2>
-      {lead && <p className="mt-3 leading-relaxed text-ink-muted sm:text-lg">{lead}</p>}
+      <h2 className={`text-3xl font-extrabold leading-tight sm:text-[2.6rem] ${onDark ? "text-white" : "text-ink"}`}>{title}</h2>
+      {lead && <p className={`mt-4 leading-relaxed sm:text-lg ${onDark ? "text-white/80" : "text-ink-muted"}`}>{lead}</p>}
     </Reveal>
   );
 }
 
-/** Sweeping gold/teal arcs behind the hero, drawn in on load. */
 function ArrowIcon() {
   return (
     <svg
@@ -290,16 +272,3 @@ function CheckIcon({ className = "" }: { className?: string }) {
   );
 }
 
-function BookIcon(): ReactNode {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-      <path
-        d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}

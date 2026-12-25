@@ -283,9 +283,9 @@ function Lead({ eyebrow, text }: { eyebrow: string; text: string }) {
   }, [text]);
 
   return (
-    <div className="mt-4 rounded-2xl border border-primary bg-accent-soft/60 p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-primary">{eyebrow}</p>
-      <p className="tabular-nums mt-2 text-lg font-semibold leading-snug text-ink sm:text-xl" aria-hidden="true">
+    <div className="bg-footer mt-4 rounded-2xl p-5 sm:p-6">
+      <p className="text-base font-bold text-gold">{eyebrow}</p>
+      <p className="tabular-nums mt-1 text-xl font-bold leading-snug text-white sm:text-2xl" aria-hidden="true">
         {text}
       </p>
       <p className="sr-only" aria-live="polite">

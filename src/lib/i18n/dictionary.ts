@@ -274,6 +274,7 @@ export interface Dictionary {
       lossYes: string;
     };
     livePreview: {
+      progressLabel: string;
       badge: string;
       placeholder: string;
       requiredOnlyLead: string; // "To reach your goal in {years}, save"
@@ -660,6 +661,7 @@ export interface AccountDictionary {
   plans: {
     heading: string;
     count: string; // "{count} of {max} saved plans"
+    covers: string; // "Monthly saving covers {pct}% of the target"
     empty: string;
     emptyBody: string;
     emptyCta: string;

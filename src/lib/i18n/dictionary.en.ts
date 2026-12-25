@@ -150,6 +150,7 @@ const enAccount: AccountDictionary = {
   plans: {
     heading: "Saved plans",
     count: "{count} of {max} saved plans",
+    covers: "Monthly saving covers {pct}% of the target",
     empty: "No saved plans yet",
     emptyBody: "Work through the calculator, then choose “Save to my account” on the review step.",
     emptyCta: "Plan a goal",
@@ -445,7 +446,7 @@ const en: Dictionary = {
   howItWorks: {
     heading: "How planning works",
     paragraph:
-      "Seven steps from budget to tracked progress. Up to three suitable plans are shown — never the same three investments for every person, and never a forced risk escalation to hit an unrealistic date.",
+      "Six steps from your budget to a plan you can keep. Up to three suitable plans are shown — never the same three investments for every person, and never a forced risk escalation to hit an unrealistic date.",
     steps: [
       { title: "Enter your budget", detail: "Income, recurring costs and an affordable monthly buffer." },
       { title: "Set your goal", detail: "Target amount, deadline, starting balance and liquidity needs." },
@@ -455,7 +456,7 @@ const en: Dictionary = {
       },
       { title: "Select and inspect a plan", detail: "See candidate products, assumptions, fees and stress scenarios before choosing." },
       { title: "Download or save", detail: "A dated PDF/CSV of the exact plan you selected." },
-      { title: "Update progress", detail: "Track actual contributions against the original forecast." },
+      { title: "Come back and adjust", detail: "Open a saved plan and change the numbers whenever life does." },
     ],
   },
   learning: {
@@ -554,6 +555,7 @@ const en: Dictionary = {
       lossYes: "Yes — I can accept temporary drops",
     },
     livePreview: {
+      progressLabel: "Projected progress toward target",
       badge: "Live preview",
       placeholder: "Enter your target amount — your result appears here instantly, no need to finish the form first.",
       requiredOnlyLead: "To reach your goal in {years}, save",

@@ -14,6 +14,7 @@ import { clearDraft, hasSaveConsent, loadDraft, saveDraft, setSaveConsent } from
 import { buildPlanCsv, downloadTextFile, planFileBaseName } from "@/lib/exportPlan";
 import { matchPlans, type PlanMatch } from "@/lib/plans";
 import { useDictionary } from "@/lib/i18n/useDictionary";
+import TillGauge from "@/components/TillGauge";
 import { useMoney } from "@/lib/i18n/useMoney";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { formatDuration, formatTemplate } from "@/lib/i18n/format";
@@ -704,62 +705,40 @@ function LivePreviewPanel({
 
   return (
     <aside aria-labelledby={badgeId} className="lg:sticky lg:top-24">
-      <div className="relative overflow-hidden rounded-3xl border border-border-soft bg-surface-card p-5 shadow-lg shadow-primary/5">
-        {/* Brand-band header strip */}
-        <div className="bg-hero relative -mx-5 -mt-5 mb-1 flex items-center gap-2 overflow-hidden px-5 py-3.5 text-white">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[14px] border-white/10"
-          />
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
-          </span>
-          <h4 id={badgeId} className="relative text-xs font-bold uppercase tracking-wider">{lp.badge}</h4>
-        </div>
+      <div className="bg-footer relative overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-primary/20">
+        <h4 id={badgeId} className="text-base font-bold">{lp.badge}</h4>
 
         {!preview ? (
           <div className="mt-4 flex flex-col items-center gap-3 py-6 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-primary">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6">
-                <path
-                  d="M4 19V10M10 19V5M16 19v-7M22 19H2"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <p className="text-sm text-ink-muted">{lp.placeholder}</p>
+            <TillGauge ratio={0} className="w-32" />
+            <p className="text-sm text-white/80">{lp.placeholder}</p>
           </div>
         ) : preview.mode === "required-only" ? (
           <div className="mt-4">
-            <p className="text-xs text-ink-muted">
+            <TillGauge ratio={1} className="mx-auto mb-5 w-32" />
+            <p className="text-xs text-white/80">
               {formatTemplate(lp.requiredOnlyLead, { years: formatDuration(dict.duration, preview.months) })}
             </p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-ink">
+            <p className="tabular-nums mt-1 text-3xl font-extrabold text-gold">
               <AnimatedLKR value={preview.requiredContribution} />
-              <span className="text-sm font-medium text-ink-muted">{lp.perMonth}</span>
+              <span className="text-sm font-medium text-white/80">{lp.perMonth}</span>
             </p>
-            <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.requiredOnlyNote}</p>
-            <p className="mt-3 text-xs text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
+            <p className="mt-3 rounded-md bg-white/10 px-3 py-2 text-xs text-white">{lp.requiredOnlyNote}</p>
+            <p className="mt-3 text-xs text-white/80">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         ) : (
           <div className="mt-4">
-            <p className="text-xs text-ink-muted">{lp.projectedBalance}</p>
-            <p className="tabular-nums mt-1 text-2xl font-bold text-ink">
+            <GoalTill
+              label={lp.progressLabel}
+              ratio={preview.targetAmount > 0 ? preview.result.projectedBalance / preview.targetAmount : 0}
+            />
+            <p className="text-xs text-white/80">{lp.projectedBalance}</p>
+            <p className="tabular-nums mt-1 text-3xl font-extrabold text-gold">
               <AnimatedLKR value={preview.result.projectedBalance} />
             </p>
 
-            <GoalProgress
-              ratio={preview.targetAmount > 0 ? preview.result.projectedBalance / preview.targetAmount : 0}
-              onTrack={preview.result.onTrack}
-            />
-
             <p
-              className={`mt-2 text-xs font-medium ${preview.result.onTrack ? "text-primary" : "text-warn"}`}
+              className={`mt-2 text-xs font-medium ${preview.result.onTrack ? "text-gold" : "text-white"}`}
             >
               {preview.result.onTrack
                 ? preview.result.monthsToTarget !== null
@@ -768,27 +747,27 @@ function LivePreviewPanel({
                 : formatTemplate(lp.shortBy, { amount: money(preview.targetAmount - preview.result.projectedBalance) })}
             </p>
 
-            <dl className="mt-4 space-y-2 border-t border-border-soft pt-4 text-xs">
+            <dl className="mt-4 space-y-2 border-t border-white/20 pt-4 text-xs">
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-ink-muted">{lp.monthlyContribution}</dt>
-                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{money(preview.monthlyContribution)}</dd>
+                <dt className="text-white/80">{lp.monthlyContribution}</dt>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-white">{money(preview.monthlyContribution)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-ink-muted">{lp.totalContributed}</dt>
-                <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">{money(preview.result.contributed)}</dd>
+                <dt className="text-white/80">{lp.totalContributed}</dt>
+                <dd className="tabular-nums shrink-0 text-right font-semibold text-white">{money(preview.result.contributed)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-ink-muted">{lp.modeledGrowth}</dt>
+                <dt className="text-white/80">{lp.modeledGrowth}</dt>
                 <dd
-                  className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-danger" : "text-ink"}`}
+                  className={`tabular-nums font-semibold ${preview.result.modeledGrowth < 0 ? "text-[#ffb4ab]" : "text-white"}`}
                 >
                   {money(preview.result.modeledGrowth)}
                 </dd>
               </div>
               {!preview.result.onTrack && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-ink-muted">{lp.needInstead}</dt>
-                  <dd className="tabular-nums shrink-0 text-right font-semibold text-ink">
+                  <dt className="text-white/80">{lp.needInstead}</dt>
+                  <dd className="tabular-nums shrink-0 text-right font-semibold text-white">
                     {money(preview.result.requiredContribution)}
                     {lp.perMonth}
                   </dd>
@@ -797,10 +776,10 @@ function LivePreviewPanel({
             </dl>
 
             {preview.usingAffordable && (
-              <p className="mt-3 rounded-md bg-accent-soft px-3 py-2 text-xs text-ink">{lp.usingAffordableNote}</p>
+              <p className="mt-3 rounded-md bg-white/10 px-3 py-2 text-xs text-white">{lp.usingAffordableNote}</p>
             )}
 
-            <p className="mt-3 text-xs text-ink-muted">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
+            <p className="mt-3 text-xs text-white/80">{formatTemplate(lp.hypotheticalNote, { rate: annualReturnPct })}</p>
           </div>
         )}
       </div>
@@ -1143,28 +1122,11 @@ function AnimatedLKR({ value }: { value: number }) {
   return <span>{Number.isFinite(value) ? text : money(value)}</span>;
 }
 
-function GoalProgress({ ratio, onTrack }: { ratio: number; onTrack: boolean }) {
-  const pct = Math.max(0, Math.min(1, ratio));
+function GoalTill({ ratio, label }: { ratio: number; label: string }) {
   return (
-    <div className="mt-3">
-      <div
-        role="progressbar"
-        aria-label="Projected progress toward target"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(pct * 100)}
-        className="h-2 overflow-hidden rounded-full bg-accent-soft"
-      >
-        <m.div
-          className={`h-full rounded-full ${onTrack ? "bg-primary" : "bg-gold"}`}
-          initial={{ width: 0 }}
-          animate={{ width: `${pct * 100}%` }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </div>
-      <p className="tabular-nums mt-1 text-right text-xs font-medium text-ink-muted">
-        {Math.min(999, Math.round(ratio * 100))}%
-      </p>
+    <div className="mb-5 flex items-end justify-center gap-4">
+      <TillGauge ratio={ratio} label={label} className="w-32" />
+      <p className="tabular-nums pb-2 text-3xl font-extrabold">{Math.min(999, Math.round(ratio * 100))}%</p>
     </div>
   );
 }
