@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useDictionary } from "@/lib/i18n/useDictionary";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { ACCOUNTS_ENABLED } from "./account/config";
@@ -34,7 +34,7 @@ export default function SiteHeader() {
   const dict = useDictionary();
   const path = useLocalePath();
   const rowRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLAnchorElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -91,6 +91,7 @@ export default function SiteHeader() {
   // segment has to come off before the comparison.
   const currentPath = stripLocale(usePathname());
   const isHome = currentPath === "/";
+  const router = useRouter();
   // A page of its own gets aria-current="page" when you are on it; a homepage
   // section gets "location" while it is the one in view.
   const ariaCurrent = (link: (typeof navLinks)[number]) => {
@@ -169,9 +170,30 @@ export default function SiteHeader() {
           {dict.skipToContent}
         </a>
         <div ref={rowRef} className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link ref={logoRef} href={path()} className="flex min-h-11 shrink-0 items-center" aria-label={dict.header.homeLabel}>
-            <BrandLogo priority className="h-8 w-auto sm:h-9" />
-          </Link>
+          <div ref={logoRef} className="flex shrink-0 items-center gap-2">
+            {!isHome && (
+              // A plain link up a level, for a visitor who landed here from a
+              // search or has no script. With pages of ours behind this one it
+              // goes back instead: canGoBack counts only this site's own pages,
+              // so it never sends anyone off it.
+              <Link
+                href={path(/^\/guides\/./.test(currentPath) ? "/guides" : "/")}
+                onClick={(event) => {
+                  const { navigation } = window as { navigation?: { canGoBack: boolean } };
+                  if (!navigation?.canGoBack || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  router.back();
+                }}
+                className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-border-soft px-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+              >
+                <ArrowIcon back />
+                <span className="sr-only sm:not-sr-only">{dict.header.back}</span>
+              </Link>
+            )}
+            <Link href={path()} className="flex min-h-11 items-center" aria-label={dict.header.homeLabel}>
+              <BrandLogo priority className="h-8 w-auto sm:h-9" />
+            </Link>
+          </div>
 
           <nav
             ref={navRef}
@@ -285,12 +307,12 @@ export default function SiteHeader() {
   );
 }
 
-function ArrowIcon() {
+function ArrowIcon({ back = false }: { back?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+      className={`h-4 w-4 ${back ? "rotate-180" : "transition-transform duration-200 group-hover:translate-x-0.5"}`}
     >
       <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

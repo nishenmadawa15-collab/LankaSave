@@ -339,6 +339,7 @@ const si: Dictionary = {
     methodology: "ක්‍රමවේදය",
   },
   header: {
+    back: "ආපසු",
     homeLabel: "LankaSave මුල් පිටුව",
     primaryNavLabel: "ප්‍රධාන මෙනුව",
     mobileNavLabel: "ජංගම මෙනුව",

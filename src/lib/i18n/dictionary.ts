@@ -36,6 +36,7 @@ export interface Dictionary {
     methodology: string;
   };
   header: {
+    back: string;
     homeLabel: string;
     primaryNavLabel: string;
     mobileNavLabel: string;

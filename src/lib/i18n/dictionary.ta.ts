@@ -339,6 +339,7 @@ const ta: Dictionary = {
     methodology: "முறையியல்",
   },
   header: {
+    back: "பின்செல்",
     homeLabel: "LankaSave முகப்பு",
     primaryNavLabel: "முதன்மைப் பட்டி",
     mobileNavLabel: "கைபேசிப் பட்டி",

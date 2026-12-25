@@ -335,6 +335,7 @@ const en: Dictionary = {
     methodology: "Methodology",
   },
   header: {
+    back: "Back",
     homeLabel: "LankaSave home",
     primaryNavLabel: "Main menu",
     mobileNavLabel: "Mobile menu",
