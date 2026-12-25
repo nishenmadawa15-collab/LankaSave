@@ -350,7 +350,6 @@ const en: Dictionary = {
     backToTop: "Back to top",
   },
   hero: {
-    eyebrow: "Sri Lanka's savings goal planner",
     trustNoSignup: "No sign-up",
     trustNoBankDetails: "No bank details",
     heading: "Know how much to save, and when you'll reach your goal.",
@@ -359,8 +358,9 @@ const en: Dictionary = {
     ctaPrimary: "Plan my goal",
     ctaSecondary: "See how it works",
     disclaimer: "Figures are estimates, not advice. Confirm the current rate with the bank before you deposit.",
-    liveBadgeLine1: "Your result, live",
-    liveBadgeLine2: "Updates as you type",
+    saverLabel: "If I save this much a month",
+    saverResult: "In 5 years that is",
+    saverNote: "Your own money only, before any interest.",
   },
   calculatorSection: {
     heading: "Plan your goal",

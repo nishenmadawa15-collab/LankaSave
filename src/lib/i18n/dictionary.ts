@@ -52,7 +52,6 @@ export interface Dictionary {
     backToTop: string;
   };
   hero: {
-    eyebrow: string;
     trustNoSignup: string;
     trustNoBankDetails: string;
     heading: string;
@@ -60,8 +59,11 @@ export interface Dictionary {
     ctaPrimary: string;
     ctaSecondary: string;
     disclaimer: string;
-    liveBadgeLine1: string;
-    liveBadgeLine2: string;
+    /** The savings slider under the clay till. */
+    saverLabel: string;
+    /** Followed by the amount on its own line. */
+    saverResult: string;
+    saverNote: string;
   };
   calculatorSection: {
     heading: string;

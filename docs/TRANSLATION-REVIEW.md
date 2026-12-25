@@ -49,6 +49,7 @@ In `dictionary.si.ts` and `dictionary.ta.ts`:
   `returnNoteMonthly*` and `belowMinimum` are the newest.
 - `account.twoFactor`: `setupBody`, `qrAlt`, `keyLabel`, `keyHelp` (scanning the QR code).
 - `hero.disclaimer` (the small print under the homepage buttons).
+- `hero.saverLabel`, `saverResult` (the amount follows it), `saverNote` (the slider under the till).
 - `tools.fixedDeposit`: assumptions 1, 2 and 4, `payoutHelp`, `taxHelp` and
   `taxNote`. The meaning changed: maturity interest is **simple**, not compound.
 - `header`: `homeLabel`, `primaryNavLabel`, `mobileNavLabel`; `wizard`:

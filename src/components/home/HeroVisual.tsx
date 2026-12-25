@@ -1,93 +1,62 @@
-/* eslint-disable @next/next/no-img-element -- deliberate: the <img> below still
-   goes through Next's image optimizer, it just builds the srcset at build time
-   instead of shipping 42.6 KB of client runtime to do it. See the note on the
-   component. */
+/* eslint-disable @next/next/no-img-element -- static files at fixed sizes;
+   next/image's client runtime costs 42.6 KB of first-load JS. See BrandLogo. */
 
-import HeroTilt from "@/components/home/HeroTilt";
-
-/** Widths the Next image optimizer is configured to serve (its default deviceSizes). */
-const PHOTO = "/images/family-planning-together.jpg";
-const optimized = (width: number) => `/_next/image?url=${encodeURIComponent(PHOTO)}&w=${width}&q=75`;
+import type { CSSProperties } from "react";
+import { HeroSaver } from "@/components/home/HomeIslands";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import type { Locale } from "@/lib/i18n/locale";
 
 /**
- * Hero photo with layered motion: a slow zoom-in on load, scroll parallax, a gentle
- * pointer tilt on desktop, and two floating info cards.
+ * A kataya, the clay till Sri Lankan children save coins in, with a slider that
+ * feeds it. The renders were made in Figma ("LankaSave 3D redesign").
  *
- * Every animation here is CSS (globals.css, `hero-*`), not framer-motion: this is
- * the one visual above the fold on the homepage, and anything it imports lands in
- * that route's first-load JS. prefers-reduced-motion is honoured by the global
- * reduce rule in globals.css, as <MotionConfig reducedMotion="user"> used to do.
- *
- * The markup is all server-rendered for the same reason: the only thing here
- * that needs the browser is the pointer tilt, which is HeroTilt — the outermost
- * element below, and the one client component on this whole visual.
- *
- * The photo is a plain <img> pointed at the image optimizer rather than
- * next/image, for the same reason BrandLogo is: next/image's client runtime costs
- * 42.6 KB of first-load JS to produce the srcset below, which is static.
- * ponytail: the optimizer runs on the server, so a static export would need
- * pre-generated WebP files here instead.
+ * Server markup, apart from HeroSaver, which arrives after hydration. It drops
+ * its coins into #hero-coin-drop, whose bottom edge is the till's slot.
  */
-export default function HeroVisual({ badgeLine1, badgeLine2 }: { badgeLine1: string; badgeLine2: string }) {
+export default function HeroVisual({
+  locale,
+  labels,
+}: {
+  locale: Locale;
+  labels: Pick<Dictionary["hero"], "saverLabel" | "saverResult" | "saverNote">;
+}) {
+  const { saverLabel, saverResult, saverNote } = labels;
   return (
-    <HeroTilt>
-      {/* Soft colour wash behind the photo */}
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10">
-        <div className="hero-blob-a absolute right-0 top-0 h-48 w-48 rounded-full bg-gold/25 blur-3xl" />
-        <div className="hero-blob-b absolute bottom-0 left-4 h-40 w-40 rounded-full bg-teal-300/20 blur-3xl" />
-      </div>
+    <div data-hero-scene="" className="relative mx-auto max-w-md">
+      <div aria-hidden="true" className="relative mx-auto w-[56%] pt-[12%] [perspective:1000px] sm:w-[62%] lg:w-[76%]">
+        <div className="absolute -inset-x-[45%] -top-[5%] bottom-[-15%] bg-[radial-gradient(closest-side,rgb(246_185_59/0.26),transparent)]" />
+        <div className="absolute -bottom-[3%] left-[14%] h-[9%] w-[72%] rounded-[50%] bg-black/45 blur-lg" />
 
-      <div className="hero-tilt relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-accent-soft shadow-2xl shadow-black/30 ring-1 ring-white/15">
-        {/* Two nested elements because each animates `transform`: the outer one
-            drifts with the scroll, the inner one settles out of its zoom. */}
-        <div className="hero-parallax absolute inset-[-8%]">
-          <div className="hero-photo h-full w-full">
-            <img
-              src={optimized(1200)}
-              srcSet={`${optimized(640)} 640w, ${optimized(828)} 828w, ${optimized(1200)} 1200w`}
-              sizes="(min-width: 1024px) 600px, 100vw"
-              alt="A Sri Lankan family — a girl, her mother and father — smiling together as they plan their savings with a notebook and laptop at home"
-              fetchPriority="high"
-              decoding="async"
-              className="h-full w-full object-cover object-[70%_center]"
-            />
-          </div>
+        <div className="till-layer absolute -left-[36%] top-[34%] w-[25%]" style={{ "--depth": "-34px" } as CSSProperties}>
+          <img src="/images/coin-tilt.webp" alt="" width={200} height={205} className="w-full" />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
-      </div>
+        <div className="till-layer absolute -right-[27%] top-[14%] w-[13%]" style={{ "--depth": "-18px" } as CSSProperties}>
+          <img src="/images/coin-edge.webp" alt="" width={110} height={254} className="w-full" />
+        </div>
 
-      {/* Goal ring card */}
-      <div aria-hidden="true" className="hero-card-top absolute right-3 top-3 sm:-right-5 sm:-top-5">
-        <div className="hero-bob-up flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
-          <svg viewBox="0 0 40 40" className="h-10 w-10 -rotate-90">
-            <circle cx="20" cy="20" r="16" fill="none" stroke="var(--accent-soft)" strokeWidth="5" />
-            {/* 68% of the circle, drawn on with stroke-dashoffset — see .hero-ring. */}
-            <circle className="hero-ring" cx="20" cy="20" r="16" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" />
-          </svg>
-          <div className="leading-tight">
-            <p className="tabular-nums text-sm font-bold text-ink">1,000,000.00 LKR</p>
-            <p className="tabular-nums text-xs font-semibold text-primary">68%</p>
-          </div>
+        <div className="till-body relative">
+          <img
+            src="/images/hero-till.webp"
+            srcSet="/images/hero-till-sm.webp 400w, /images/hero-till.webp 640w"
+            sizes="(min-width: 1024px) 340px, 240px"
+            alt=""
+            width={640}
+            height={713}
+            fetchPriority="high"
+            decoding="async"
+            className="w-full"
+          />
+          <div id="hero-coin-drop" className="absolute bottom-[70.6%] left-[37.5%] top-[-40%] w-[24%] overflow-hidden" />
+        </div>
+
+        <div className="till-layer absolute -right-[30%] bottom-[6%] w-[31%]" style={{ "--depth": "46px" } as CSSProperties}>
+          <img src="/images/coin-face.webp" alt="" width={220} height={225} className="w-full drop-shadow-xl" />
         </div>
       </div>
 
-      {/* Live calculator badge */}
-      <div className="hero-card-bottom absolute -bottom-6 left-3 sm:-bottom-7 sm:-left-6">
-        <div className="hero-bob-down flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-card/95 px-4 py-3 shadow-lg backdrop-blur">
-          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-            <span className="absolute inset-0 animate-ping rounded-full bg-primary/15 motion-reduce:animate-none" />
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="relative h-6 w-6">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-              <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" strokeWidth="2" />
-              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-            </svg>
-          </span>
-          <div>
-            <p className="text-xs font-medium text-ink-muted">{badgeLine1}</p>
-            <p className="text-sm font-bold text-ink">{badgeLine2}</p>
-          </div>
-        </div>
+      <div className="mt-7">
+        <HeroSaver locale={locale} label={saverLabel} result={saverResult} note={saverNote} />
       </div>
-    </HeroTilt>
+    </div>
   );
 }

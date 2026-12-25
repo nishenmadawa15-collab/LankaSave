@@ -55,26 +55,18 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
       <main id="main-content" className="flex-1">
         {/* Hero — full-bleed brand band */}
         <section className="bg-hero relative overflow-hidden text-white">
-          <HeroSwoosh />
-
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-32 lg:pt-20">
-            {/* No <Reveal> up here: it hides its content until JavaScript has
-                loaded, and this is the first thing anyone came to read. */}
-            <div>
-              <div>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur">
-                  <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
-                  {dict.hero.eyebrow}
-                </p>
-              </div>
-              <div>
-                <h1 className="mt-5 text-[2rem] font-bold leading-[1.15] sm:text-5xl lg:text-[3.25rem]">
-                  {dict.hero.heading}
-                </h1>
-              </div>
-              <div>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{dict.hero.paragraph}</p>
-              </div>
+          {/* No <Reveal> up here: it hides its content until JavaScript has
+              loaded, and this is the first thing anyone came to read. On a phone
+              the till comes straight after the heading. */}
+          <div className="relative mx-auto grid max-w-6xl gap-x-14 px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
+            <h1 className="text-[2.15rem] font-extrabold leading-[1.12] sm:text-5xl lg:self-end lg:text-[3.6rem]">
+              {dict.hero.heading}
+            </h1>
+            <div className="mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-center">
+              <HeroVisual locale={locale} labels={dict.hero} />
+            </div>
+            <div className="mt-8 lg:mt-0">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{dict.hero.paragraph}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="#calculator"
@@ -90,8 +82,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                   {dict.hero.ctaSecondary}
                 </a>
               </div>
-              <div>
-                <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
+              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
                   {[dict.hero.trustNoSignup, dict.hero.trustNoBankDetails, "සිංහල · English · தமிழ்"].map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <CheckIcon className="text-gold" />
@@ -99,14 +90,7 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div>
-                <p className="mt-6 max-w-lg text-xs leading-relaxed text-white/60">{dict.hero.disclaimer}</p>
-              </div>
-            </div>
-
-            <div className="px-2 sm:px-6 lg:px-0">
-              <HeroVisual badgeLine1={dict.hero.liveBadgeLine1} badgeLine2={dict.hero.liveBadgeLine2} />
+              <p className="mt-6 max-w-lg text-xs leading-relaxed text-white/60">{dict.hero.disclaimer}</p>
             </div>
           </div>
 
@@ -285,23 +269,6 @@ function SectionHeading({ title, lead }: { title: string; lead?: string }) {
 }
 
 /** Sweeping gold/teal arcs behind the hero, drawn in on load. */
-function HeroSwoosh() {
-  // pathLength="1" lets one CSS dash of length 1 cover any path — see
-  // .hero-swoosh in globals.css. The delays stagger the three strokes.
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 800 600"
-      preserveAspectRatio="xMidYMid slice"
-      className="hero-swoosh pointer-events-none absolute inset-0 h-full w-full opacity-60"
-    >
-      <path d="M-40 520C160 380 360 420 520 260S760 40 860 -20" pathLength={1} fill="none" stroke="var(--gold)" strokeWidth="2" style={{ animationDelay: "200ms" }} />
-      <path d="M-40 580C200 440 400 500 560 320S800 100 900 40" pathLength={1} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="36" strokeLinecap="round" />
-      <path d="M-60 460C120 330 320 340 470 200S700 -20 800 -60" pathLength={1} fill="none" stroke="rgb(94 234 212 / 0.35)" strokeWidth="1.5" style={{ animationDelay: "400ms" }} />
-    </svg>
-  );
-}
-
 function ArrowIcon() {
   return (
     <svg

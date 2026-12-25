@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 
 /**
- * The homepage's three on-demand islands. They live here, behind a client
+ * The homepage's on-demand islands. They live here, behind a client
  * boundary, because HomePage itself is a server component now and
  * `dynamic(..., { ssr: false })` has to be declared on the client.
  *
- * This module is the only part of them in the homepage's first-load JS: three
+ * This module is the only part of them in the homepage's first-load JS: the
  * `dynamic()` calls and the placeholders below. Everything they import —
  * framer-motion, next/image, the wizard's form state, chart and CSV export —
  * arrives in its own chunk after hydration.
@@ -40,4 +40,11 @@ export const FloatingActions = dynamic(() => import("@/components/home/FloatingA
 export const BusinessCollage = dynamic(() => import("@/components/home/BusinessCollage"), {
   ssr: false,
   loading: () => <div aria-hidden="true" className="relative pb-[22%] pr-[14%]"><div className="aspect-[16/10] w-full rounded-2xl bg-accent-soft" /></div>,
+});
+
+// The slider that drops coins into the hero's clay till. The till itself is
+// server-rendered, so the hero is complete before this arrives.
+export const HeroSaver = dynamic(() => import("@/components/home/HeroSaver"), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="h-[11.5rem]" />,
 });
