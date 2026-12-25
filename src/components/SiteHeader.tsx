@@ -81,8 +81,8 @@ export default function SiteHeader() {
   // it takes no part in the active-section underline (and works off the
   // homepage, which the old "#methodology" anchor did not).
   const navLinks = [
+    { id: "money", href: path("/money"), label: dict.nav.money, page: true },
     { id: "products", href: `${path()}#products`, label: dict.nav.products, page: false },
-    { id: "how-it-works", href: `${path()}#how-it-works`, label: dict.nav.howItWorks, page: false },
     { id: "learning", href: `${path()}#learning`, label: dict.nav.learning, page: false },
     { id: "methodology", href: path("/methodology"), label: dict.nav.methodology, page: true },
   ];

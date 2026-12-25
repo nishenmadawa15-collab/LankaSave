@@ -329,7 +329,7 @@ const en: Dictionary = {
     yearsMonths: "{y}y {m}m",
   },
   nav: {
-    howItWorks: "How it works",
+    money: "My money",
     products: "Verified products",
     learning: "Learning",
     methodology: "Methodology",
@@ -352,6 +352,7 @@ const en: Dictionary = {
     backToTop: "Back to top",
   },
   hero: {
+    moneyLink: "Or see what you can spend each day",
     trustNoSignup: "No sign-up",
     trustNoBankDetails: "No bank details",
     heading: "Know how much to save, and when you'll reach your goal.",

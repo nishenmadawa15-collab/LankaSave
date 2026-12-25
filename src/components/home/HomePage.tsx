@@ -78,7 +78,13 @@ export default function Home({ locale, guideCards }: { locale: Locale; guideCard
                   {dict.hero.ctaSecondary}
                 </a>
               </div>
-              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
+              <Link
+                href={localePath(locale, "/money")}
+                className="mt-3 inline-flex min-h-11 items-center font-semibold text-gold underline underline-offset-4 hover:text-gold-hover"
+              >
+                {dict.hero.moneyLink}
+              </Link>
+              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
                   {[dict.hero.trustNoSignup, dict.hero.trustNoBankDetails, "සිංහල · English · தமிழ்"].map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <CheckIcon className="text-gold" />

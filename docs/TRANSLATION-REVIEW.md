@@ -148,6 +148,11 @@ settles it.
 
 These were machine-translated and never checked against anything:
 
+- The whole **My money** page, both languages (`src/lib/moneyCopy.ts`), plus
+  `nav.money`, `hero.moneyLink` and the My money line in the privacy policy.
+  Written 2026-12-25. Worth asking about first: `කැටය කඩන්න` / `உண்டியலை உடை`
+  for closing a till, `අතේ ඇති මුදල` / `கையில் உள்ள பணம்` for cash and bank
+  balance together, and `උපස්ථයක්` / `காப்புப் பிரதி` for a backup.
 - `tools.pawning.*` — the whole block, both languages.
 - `tools.retirement.chart.summary`.
 - The **Visitor statistics** section of the privacy policy

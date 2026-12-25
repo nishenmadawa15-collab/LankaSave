@@ -30,7 +30,7 @@ export interface Dictionary {
     yearsMonths: string; // "{y}y {m}m"
   };
   nav: {
-    howItWorks: string;
+    money: string;
     products: string;
     learning: string;
     methodology: string;
@@ -53,6 +53,7 @@ export interface Dictionary {
     backToTop: string;
   };
   hero: {
+    moneyLink: string;
     trustNoSignup: string;
     trustNoBankDetails: string;
     heading: string;

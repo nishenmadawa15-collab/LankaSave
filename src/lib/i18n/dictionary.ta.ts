@@ -333,7 +333,7 @@ const ta: Dictionary = {
     yearsMonths: "{y} ஆண்டு {m} மாதம்",
   },
   nav: {
-    howItWorks: "இது எவ்வாறு செயல்படுகிறது",
+    money: "என் பணம்",
     products: "சரிபார்க்கப்பட்ட தயாரிப்புகள்",
     learning: "கற்றல்",
     methodology: "முறையியல்",
@@ -356,6 +356,7 @@ const ta: Dictionary = {
     backToTop: "மேலே செல்",
   },
   hero: {
+    moneyLink: "அல்லது ஒரு நாளைக்கு எவ்வளவு செலவிடலாம் என்று பாருங்கள்",
     trustNoSignup: "பதிவு தேவையில்லை",
     trustNoBankDetails: "வங்கி விவரங்கள் தேவையில்லை",
     heading: "எவ்வளவு சேமிக்க வேண்டும், எப்போது உங்கள் இலக்கை அடைவீர்கள் என்பதை அறியுங்கள்.",

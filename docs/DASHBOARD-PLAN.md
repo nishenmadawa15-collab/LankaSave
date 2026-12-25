@@ -4,6 +4,9 @@ Written 2026-12-25, after the owner approved the direction of the clickable
 prototype (`docs/prototypes/dashboard-demo.html`). It covers what gets built, in
 what order, what is stored, and how that is protected.
 
+> **2026-12-25:** steps A1 and A2 are built, at `/en/money`, `/si/money` and
+> `/ta/money`. A3 (the owner's two weeks of use) is next.
+
 ## The decision that shapes everything: device first, account second
 
 The prototype needs no server. Neither does a useful first version. So the
@@ -64,9 +67,11 @@ Missing from the prototype, needed for real use:
 
 All in a pure module, `src/lib/moneyPlan.ts`, used by the screen and by tests.
 
-- **Balance** = opening amount + every entry. Never stored, so it cannot disagree
+- **Balance** = opening amount + every entry dated on or after the first day. An
+  expense from before it had already left the opening amount. Never stored, so it cannot disagree
   with the entries. A till's content is worked out the same way.
-- **Set aside** = unpaid bills and till instalments due before the next income.
+- **Set aside** = unpaid bills and till instalments due before the next income,
+  counting every month a bill has been missed.
 - **Per day** = (balance − set aside) ÷ days until the next income, rounded down,
   never below 0. When it would be negative, say how much is short.
 - **Pace** = everyday spending over the last 28 days ÷ days recorded. With fewer

@@ -16,7 +16,7 @@ import type { Locale } from "./i18n/locale";
 import { UMAMI } from "./umami";
 
 /** ISO date of the current version (used in the sitemap). */
-export const LEGAL_LAST_UPDATED = "2026-11-20";
+export const LEGAL_LAST_UPDATED = "2026-12-25";
 
 /** A paragraph, or a bulleted list. */
 export type LegalBlock = string | { list: string[] };
@@ -96,7 +96,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     disclaimerLink: "Financial disclaimer",
     termsLink: "Terms of use",
     lastUpdatedLabel: "Last updated",
-    lastUpdatedDate: "20 November 2026",
+    lastUpdatedDate: "25 December 2026",
     inShort: "In short",
     onThisPage: "On this page",
     draftNotice: "Draft — to be reviewed by a qualified legal professional before launch.",
@@ -121,7 +121,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     disclaimerLink: "මූල්‍ය වගකීම් ප්‍රතික්ෂේපය",
     termsLink: "භාවිත නියම",
     lastUpdatedLabel: "අවසන් වරට යාවත්කාලීන කළේ",
-    lastUpdatedDate: "2026 නොවැම්බර් 20",
+    lastUpdatedDate: "2026 දෙසැම්බර් 25",
     inShort: "කෙටියෙන්",
     onThisPage: "මෙම පිටුවේ",
     draftNotice: "කෙටුම්පතකි — දියත් කිරීමට පෙර සුදුසුකම් ලත් නීති වෘත්තිකයෙකු විසින් සමාලෝචනය කළ යුතුය.",
@@ -147,7 +147,7 @@ export const legalUi: Record<Locale, LegalUi> = {
     disclaimerLink: "நிதி மறுப்பு அறிக்கை",
     termsLink: "பயன்பாட்டு விதிமுறைகள்",
     lastUpdatedLabel: "கடைசியாகப் புதுப்பிக்கப்பட்டது",
-    lastUpdatedDate: "20 நவம்பர் 2026",
+    lastUpdatedDate: "25 டிசம்பர் 2026",
     inShort: "சுருக்கமாக",
     onThisPage: "இந்தப் பக்கத்தில்",
     draftNotice: "வரைவு — வெளியீட்டுக்கு முன் தகுதிவாய்ந்த சட்ட நிபுணர் ஒருவரால் மதிப்பாய்வு செய்யப்பட வேண்டும்.",
@@ -241,6 +241,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
               "your language choice (English, Sinhala or Tamil);",
               "your light or dark theme choice;",
               "your calculator draft — only if you turn on “Save my progress in this browser”. Turning it off removes the draft;",
+              "the figures on the My money page — only if you choose “Keep this on this device”. “Erase from this device” on that page removes them;",
               "when you open a saved plan from your account, its inputs are handed to the calculator through the browser's session storage and removed straight after.",
             ],
           },
@@ -423,6 +424,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
               "ඔබේ භාෂා තේරීම (සිංහල, English හෝ தமிழ்);",
               "ඔබේ ආලෝක හෝ අඳුරු තේමා තේරීම;",
               "ඔබේ ගණක කෙටුම්පත — ඔබ “මෙම බ්‍රව්සරයේ මගේ ප්‍රගතිය සුරකින්න” සක්‍රිය කළහොත් පමණි. එය අක්‍රිය කළ විට කෙටුම්පත ඉවත් වේ;",
+              "මගේ මුදල් පිටුවේ ගණන් — ඔබ “මේ උපාංගයේ සුරකින්න” තේරුවහොත් පමණි. එම පිටුවේ “මේ උපාංගයෙන් මකන්න” මඟින් ඒවා ඉවත් කළ හැක;",
               "ඔබේ ගිණුමෙන් සුරැකි සැලැස්මක් විවෘත කරන විට, එහි ආදාන බ්‍රව්සරයේ session storage හරහා ගණකයට ලබා දී වහාම ඉවත් කෙරේ.",
             ],
           },
@@ -601,6 +603,7 @@ export const privacyContent: Record<Locale, LegalDocument> = {
               "உங்கள் மொழித் தேர்வு (සිංහල, English அல்லது தமிழ்);",
               "உங்கள் வெளிர் அல்லது இருண்ட தீம் தேர்வு;",
               "உங்கள் கணிப்பான் வரைவு — “இந்த உலாவியில் என் முன்னேற்றத்தைச் சேமிக்கவும்” என்பதை நீங்கள் இயக்கினால் மட்டுமே. அதை அணைத்தால் வரைவு நீக்கப்படும்;",
+              "என் பணம் பக்கத்தின் தொகைகள் — நீங்கள் “இந்தச் சாதனத்தில் சேமிக்கவும்” என்பதைத் தேர்ந்தெடுத்தால் மட்டும். அந்தப் பக்கத்தின் “இந்தச் சாதனத்திலிருந்து அழி” அவற்றை நீக்கும்;",
               "உங்கள் கணக்கிலிருந்து சேமித்த திட்டத்தைத் திறக்கும்போது, அதன் உள்ளீடுகள் உலாவியின் session storage வழியாகக் கணிப்பானுக்கு அனுப்பப்பட்டு உடனே நீக்கப்படும்.",
             ],
           },

@@ -333,7 +333,7 @@ const si: Dictionary = {
     yearsMonths: "අවු. {y} මාස {m}",
   },
   nav: {
-    howItWorks: "මෙය ක්‍රියා කරන ආකාරය",
+    money: "මගේ මුදල්",
     products: "තහවුරු කළ නිෂ්පාදන",
     learning: "ඉගෙනුම",
     methodology: "ක්‍රමවේදය",
@@ -356,6 +356,7 @@ const si: Dictionary = {
     backToTop: "ඉහළට",
   },
   hero: {
+    moneyLink: "නැතහොත් දිනකට කීයක් වියදම් කළ හැකිද බලන්න",
     trustNoSignup: "ලියාපදිංචියක් අවශ්‍ය නැත",
     trustNoBankDetails: "බැංකු විස්තර අවශ්‍ය නැත",
     heading: "කොපමණ ඉතිරි කළ යුතුද, ඔබේ ඉලක්කයට කවදා ළඟා වේද යන්න දැන ගන්න.",

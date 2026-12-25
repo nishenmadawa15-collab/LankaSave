@@ -120,6 +120,7 @@ export interface SitemapEntry {
 export function buildSitemap(siteUrl: string, guideSlugs: string[], legalUpdated: string): SitemapEntry[] {
   const pages: { path: string; changeFrequency: SitemapEntry["changeFrequency"]; priority: number; lastModified?: string }[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/money", changeFrequency: "monthly", priority: 0.9 },
     { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
     // The standalone calculators: tools, so they change with the engine, not
     // with a date. Read from the same list the route builds its pages from, so
