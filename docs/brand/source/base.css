@@ -1,0 +1,17 @@
+@import url(node_modules/@fontsource/yaldevi/700.css);
+@import url(node_modules/@fontsource/noto-sans-sinhala/500.css);
+@import url(node_modules/@fontsource/noto-sans-sinhala/700.css);
+@import url(node_modules/@fontsource/plus-jakarta-sans/500.css);
+@import url(node_modules/@fontsource/plus-jakarta-sans/700.css);
+@import url(node_modules/@fontsource/plus-jakarta-sans/800.css);
+@import url(node_modules/@fontsource/anek-tamil/600.css);
+:root{--deep:#043a2b;--green:#0b7a55;--gold:#f6b93b;--clay:#8f3a17;--ink:#10201b;--mute:#52645d;--paper:#f6f8f5;--soft:#e3f3ea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans","Noto Sans Sinhala","Anek Tamil",sans-serif;font-weight:500;color:var(--ink)}
+.h{font-family:"Plus Jakarta Sans","Yaldevi","Anek Tamil",sans-serif;font-weight:700;line-height:1.28;font-variant-numeric:tabular-nums}
+.art{position:relative;overflow:hidden;background:var(--deep);color:#fff}
+.g{color:var(--gold)}
+.band{position:absolute;left:0;right:0;background:var(--clay);display:flex;align-items:center}
+.band:before,.band:after{content:"";position:absolute;left:0;right:0;height:5px;background:var(--gold)}
+.band:before{top:10px}.band:after{bottom:10px}
+.abs{position:absolute}

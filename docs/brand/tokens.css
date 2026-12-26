@@ -1,0 +1,12 @@
+/* LankaSave brand tokens. Same values as src/app/globals.css, plus --clay for social pieces. */
+:root {
+  --deep: #043a2b;   /* site: --hero-from */
+  --green: #0b7a55;  /* site: --primary */
+  --gold: #f6b93b;   /* site: --gold */
+  --clay: #8f3a17;   /* new: the band only */
+  --ink: #10201b;
+  --muted: #52645d;
+  --paper: #f6f8f5;
+  --font-head: "Plus Jakarta Sans", "Yaldevi", "Anek Tamil", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+}

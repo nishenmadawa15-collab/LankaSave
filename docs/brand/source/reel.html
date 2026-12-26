@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>#s{width:1080px;height:1920px}.t{position:absolute;left:84px;width:900px;opacity:0}.tw{position:absolute;width:0;height:0}.tw img{position:absolute}
+#fine{position:absolute;left:84px;top:176px;font-size:34px;line-height:1.5;color:rgba(255,255,255,.85);opacity:0}</style>
+<div id=s class=art>
+ <div id=till style="position:absolute;left:190px;top:800px;width:700px;height:780px;transform-origin:50% 100%"><img id=ghost src=../../../public/images/hero-till.webp style="position:absolute;width:700px;filter:grayscale(1) brightness(.62)"><img id=full src=../../../public/images/hero-till.webp style="position:absolute;width:700px"></div>
+ <div id=coins></div>
+ <div id=t0 class="t h" style="top:250px;font-size:117px">ඔයාගේ කැටේ <span class=g>කවදද</span> පිරෙන්නේ?</div>
+ <div id=t1 class=t style="top:250px"><div style="font-size:50px;line-height:1.6">ඉලක්කයක් ගමු</div><div class="h g" style="font-size:150px">රු. 300,000</div></div>
+ <div id=t2 class=t style="top:250px"><div style="font-size:50px;line-height:1.6">මාසෙකට දැම්මොත්</div><div id=amt class=h style="font-size:136px">රු. 5,000</div><div id=yr class="h g" style="font-size:112px;margin-top:14px"></div></div>
+ <div id=t4 class="t h" style="top:270px;font-size:122px">ගාණ දන්නවා නම් <span class=g>දවසත් දන්නවා.</span></div>
+ <div id=t5 class=t style="top:250px"><div class=h style="font-size:104px">ඒ ගාණ හදලා දෙන්න <span class=g>LankaSave</span></div><div style="font-size:46px;line-height:1.75;margin-top:28px">ලියාපදිංචියක් නෑ<br>බැංකු විස්තර නෑ<br>සිංහල · தமிழ் · English</div></div>
+ <div id=fine>උදාහරණයක් විතරයි. පොලිය එකතු කරලා නෑ.</div>
+ <div id=band class=band style="top:560px;height:420px;justify-content:center;flex-direction:column;transform:scaleX(0);transform-origin:0 50%"><img id=lg src=../../../public/images/lankasave-logo-light.png style="width:800px;filter:brightness(0) invert(1)"></div>
+ <div id=t6 class=t style="top:1060px;text-align:center;left:90px"><div class="h g" style="font-size:120px">ළඟදීම</div><div style="font-size:52px;line-height:1.7">Page එක follow කරලා ඉන්න</div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),3),io=x=>{x=cl(x);return x*x*(3-2*x)};
+const C=[];// coin landings: [time]
+for(const t of [.55,1.15])C.push(t);
+for(let i=0;i<6;i++)C.push(6.5+i*.5);
+for(let i=0;i<9;i++)C.push(11.1+i*.22);
+for(const t of [15.1])C.push(t);
+window.COINS=C;
+const box=$('coins');C.forEach((_,i)=>{const e=new Image();e.src='../../../public/images/coin-face.webp';e.style.cssText='position:absolute;width:150px;left:465px;display:none';box.append(e)});
+function show(id,t,a,b){const i=out((t-a)/.4),o=1-io((t-b+.25)/.25),e=$(id);e.style.opacity=i*o;e.style.transform=`translateY(${(1-i)*50}px)`}
+window.render=t=>{
+ show('t0',t,-.35,2.9);show('t1',t,2.9,5.5);show('t2',t,5.5,14.4);show('t4',t,14.4,17.6);show('t5',t,17.6,21.3);show('t6',t,21.9,99);
+ $('fine').style.opacity=io((t-3.1)/.3)*(1-io((t-14.2)/.2));
+ // fill of the till
+ let f=1;if(t>=2.9&&t<5.5)f=1-io((t-2.9)/.6);else if(t>=5.5&&t<9.9)f=cl((t-6.5)/3);else if(t>=9.9&&t<14.4)f=t<10.6?1-io((t-9.9)/.5):cl((t-11.1)/2);
+ $('full').style.clipPath=`inset(${(1-f)*100}% 0 0 0)`;
+ const second=t>=9.9;$('amt').textContent=second?'රු. 10,000':'රු. 5,000';
+ const m=Math.round(f*(second?30:60)),y=Math.floor(m/12),r=m%12;let s='';
+ if(t>=6.5&&t<9.9||t>=11.1&&t<14.6){s=m>=(second?30:60)?(second?'අවුරුදු 2යි මාස 6යි':'අවුරුදු 5යි'):`අවුරුදු ${y} · මාස ${r}`}
+ $('yr').textContent=s;const done=second?13.1:9.5,k=t>=done&&t<14.4?1+.10*Math.exp(-(t-done)*7)*Math.cos((t-done)*18):1;$('yr').style.transform=`scale(${k})`;$('yr').style.transformOrigin='0 50%';
+ // coins fall behind nothing, vanish into the slot
+ let hit=0;C.forEach((c,i)=>{const e=box.children[i],d=.42,u=(t-(c-d))/d;if(u<0||u>1){e.style.display='none'}else{e.style.display='block';const y0=600,y1=945;e.style.top=(y0+(y1-y0)*u*u)+'px';e.style.transform=`rotate(${-18+u*14}deg) scale(${u>.86?1-(u-.86)*4:1})`;e.style.opacity=u<.15?u/.15:(u>.86?1-(u-.86)/.14:1)}
+  if(t>=c&&t<c+.3)hit=Math.max(hit,1-(t-c)/.3)});
+ const g=t>=17.6?1-.28*io((t-17.6)/.5):1,down=t>=21.2?io((t-21.2)/.5)*1000:0;
+ $('till').style.transform=`translateY(${down}px) scale(${g*(1+hit*.012)},${g*(1-hit*.022)})`;
+ $('band').style.transform=`scaleX(${io((t-21.3)/.45)})`;$('lg').style.opacity=io((t-21.65)/.3);
+};
+</script>
